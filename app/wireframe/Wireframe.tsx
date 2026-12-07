@@ -37,30 +37,30 @@ type Recipe = {
 };
 
 const TODAY: Recipe[] = [
-  { name: "참치 김치볶음밥", time: "20분", pot: "팬 1개", serving: "2인 1끼", kind: "today" },
-  { name: "버섯 들깨 칼국수", time: "25분", pot: "냄비 1개", serving: "2인 1끼", kind: "today" },
-  { name: "소고기 청경채 덮밥", time: "20분", pot: "팬 1개", serving: "2인 1끼", kind: "today" },
-  { name: "닭고기 달걀 덮밥", time: "20분", pot: "팬 1개", serving: "2인 1끼", kind: "today" },
-  { name: "돼지고기 김치 우동", time: "20분", pot: "냄비 1개", serving: "2인 1끼", kind: "today" },
-  { name: "새우 달걀 볶음밥", time: "15분", pot: "팬 1개", serving: "2인 1끼", kind: "today" },
-  { name: "두부 마파 덮밥", time: "25분", pot: "팬 1개", serving: "2인 1끼", kind: "today" },
-  { name: "어묵 우동", time: "15분", pot: "냄비 1개", serving: "2인 1끼", kind: "today" },
-  { name: "원팬 토마토 파스타", time: "25분", pot: "팬 1개", serving: "2인 1끼", kind: "today" },
-  { name: "참치 마요 덮밥", time: "10분", pot: "팬 1개", serving: "2인 1끼", kind: "today" },
+  { name: "참치 김치볶음밥", time: "20분", pot: "팬 1개", serving: "1번 분량", kind: "today" },
+  { name: "버섯 들깨 칼국수", time: "25분", pot: "냄비 1개", serving: "1번 분량", kind: "today" },
+  { name: "소고기 청경채 덮밥", time: "20분", pot: "팬 1개", serving: "1번 분량", kind: "today" },
+  { name: "닭고기 달걀 덮밥", time: "20분", pot: "팬 1개", serving: "1번 분량", kind: "today" },
+  { name: "돼지고기 김치 우동", time: "20분", pot: "냄비 1개", serving: "1번 분량", kind: "today" },
+  { name: "새우 달걀 볶음밥", time: "15분", pot: "팬 1개", serving: "1번 분량", kind: "today" },
+  { name: "두부 마파 덮밥", time: "25분", pot: "팬 1개", serving: "1번 분량", kind: "today" },
+  { name: "어묵 우동", time: "15분", pot: "냄비 1개", serving: "1번 분량", kind: "today" },
+  { name: "원팬 토마토 파스타", time: "25분", pot: "팬 1개", serving: "1번 분량", kind: "today" },
+  { name: "참치 마요 덮밥", time: "10분", pot: "팬 1개", serving: "1번 분량", kind: "today" },
 ];
 // 오늘 저녁은 두 사람 입맛에 맞는 순서로 정렬했다고 가정하고, 위 3개에 "오늘의 추천" 태그를 붙임
 const TOP_PICKS = 3;
 const WEEKEND: Recipe[] = [
-  { name: "된장찌개", time: "40분", pot: "냄비 1개", serving: "2인 4끼", kind: "weekend" },
-  { name: "무 소고기국", time: "50분", pot: "냄비 1개", serving: "2인 4끼", note: "12월 제철 무", kind: "weekend" },
-  { name: "닭볶음탕", time: "55분", pot: "냄비 1개", serving: "2인 3끼", kind: "weekend" },
-  { name: "돼지고기 김치찜", time: "60분", pot: "냄비 1개", serving: "2인 4끼", kind: "weekend" },
-  { name: "닭고기 카레", time: "45분", pot: "냄비 1개", serving: "2인 4끼", kind: "weekend" },
-  { name: "소고기 버섯 덮밥 소스", time: "40분", pot: "팬 1개", serving: "2인 3끼", kind: "weekend" },
-  { name: "소고기 미역국", time: "50분", pot: "냄비 1개", serving: "2인 4끼", kind: "weekend" },
-  { name: "제육볶음", time: "30분", pot: "팬 1개", serving: "2인 3끼", kind: "weekend" },
-  { name: "토마토 미트볼", time: "50분", pot: "냄비 1개", serving: "2인 3끼", kind: "weekend" },
-  { name: "버섯 소불고기", time: "40분", pot: "팬 1개", serving: "2인 3끼", kind: "weekend" },
+  { name: "된장찌개", time: "40분", pot: "냄비 1개", serving: "4번 분량", kind: "weekend" },
+  { name: "무 소고기국", time: "50분", pot: "냄비 1개", serving: "4번 분량", note: "12월 제철 무", kind: "weekend" },
+  { name: "닭볶음탕", time: "55분", pot: "냄비 1개", serving: "3번 분량", kind: "weekend" },
+  { name: "돼지고기 김치찜", time: "60분", pot: "냄비 1개", serving: "4번 분량", kind: "weekend" },
+  { name: "닭고기 카레", time: "45분", pot: "냄비 1개", serving: "4번 분량", kind: "weekend" },
+  { name: "소고기 버섯 덮밥 소스", time: "40분", pot: "팬 1개", serving: "3번 분량", kind: "weekend" },
+  { name: "소고기 미역국", time: "50분", pot: "냄비 1개", serving: "4번 분량", kind: "weekend" },
+  { name: "제육볶음", time: "30분", pot: "팬 1개", serving: "3번 분량", kind: "weekend" },
+  { name: "토마토 미트볼", time: "50분", pot: "냄비 1개", serving: "3번 분량", kind: "weekend" },
+  { name: "버섯 소불고기", time: "40분", pot: "팬 1개", serving: "3번 분량", kind: "weekend" },
 ];
 // 주말 밀프렙 : 위 3개 = 큐레이션 규칙으로 고른 후보 3개라고 가정하고 "이번 주말 추천" 태그를 붙임. 나머지는 같은 규칙을 통과한 메뉴 (예시)
 const WEEKEND_TOP = 3;
@@ -194,6 +194,10 @@ export default function Wireframe() {
   const [seasonIng, setSeasonIng] = useState(SEASON[12][0].name); // 제철 식재료 : 고른 재료
   const [shareOpen, setShareOpen] = useState(false); // 레시피 공유 시트
   const [todayLabel, setTodayLabel] = useState(""); // 오늘 날짜 "12/7(월)" (화면에 들어온 뒤 계산)
+  const [limitAsk, setLimitAsk] = useState<{ kind: "todayPick" | "weekendPick" | "dinner"; items: string[]; incoming: string } | null>(null); // 3개 넘게 고를 때 팝업
+  const [askFor, setAskFor] = useState<"today" | "weekend">("today"); // 물어보기 창 : 어느 탭 후보인지
+  const [weekendAsked, setWeekendAsked] = useState<string[]>([]); // 주말 밀프렙 : 물어본 후보
+  const [shopView, setShopView] = useState<"item" | "menu">("item"); // 장보기 : 재료별 / 메뉴별
   const [dinnerShare, setDinnerShare] = useState(false); // 오늘 저녁 결정 메뉴 공유 창
   const [recFilter, setRecFilter] = useState<"all" | "today" | "weekend">("all"); // 기록 : 거르기
   const [recipeAsk, setRecipeAsk] = useState(false); // 오늘 저녁 레시피 : 공유 시트를 "물어보기"로 엶
@@ -265,6 +269,14 @@ export default function Wireframe() {
     if (q.get("demo") === "w3") { setMenus([WEEKEND[1], WEEKEND[0], WEEKEND[2]]); setStage("confirmed"); }
     if (q.get("shop")) setShopSheet(q.get("shop") as "today" | "weekend");
     if (q.get("dshare")) setDinnerShare(true);
+    if (q.get("askopen")) setAskOpen(true);
+    // ?demo=wpick : 주말 후보 2개 고름 / ?askfor=weekend : 물어보기 창을 주말로 / ?recipe=weekend : 주말 레시피 열기
+    if (q.get("demo") === "wpick") setPicks([0, 1]);
+    if (q.get("limit") === "weekend") { setPicks([0, 1, 2]); setLimitAsk({ kind: "weekendPick", items: [WEEKEND[0].name, WEEKEND[1].name, WEEKEND[2].name], incoming: WEEKEND[3].name }); }
+    if (q.get("limit") === "today") { setTodayPicks([TODAY[0].name, TODAY[1].name, TODAY[2].name]); setLimitAsk({ kind: "todayPick", items: [TODAY[0].name, TODAY[1].name, TODAY[2].name], incoming: TODAY[3].name }); }
+    if (q.get("recipe") === "season") { setRecipe({ ...WEEKEND[0], kind: "season" }); setScreen("recipe"); }
+    if (q.get("askfor") === "weekend") setAskFor("weekend");
+    if (q.get("recipe") === "weekend") { setRecipe(WEEKEND[0]); setScreen("recipe"); }
     const now = new Date();
     setTodayLabel(`${now.getMonth() + 1}/${now.getDate()}(${"일월화수목금토"[now.getDay()]})`);
     // ?demo=half : 주말 메뉴 2개 중 하나만 다 만든 상태
@@ -324,9 +336,28 @@ export default function Wireframe() {
   const made = menus.reduce((a, m) => a + (isDone(m) ? madeBy[m.name] ?? 0 : 0), 0);
   const eaten = menus.reduce((a, m) => a + (eatenBy[m.name] ?? 0), 0);
   const menuNames = menus.map((m) => m.name).join(" + ");
-  const servingOf = (r: Recipe) => (menus.length === 2 ? "2인 2끼씩 (적은 양)" : menus.length === 3 ? "적은 양" : r.serving);
+  const servingOf = (r: Recipe) => (menus.length === 2 ? "2번씩 분량 (적은 양)" : menus.length === 3 ? "적은 양" : r.serving);
   // 비회원이면 로그인 팝업을 띄우고, 로그인하면 하려던 일을 이어서 함
   const needLogin = (reason: string, then: () => void) => (guest ? setLoginAsk({ reason, then }) : then());
+  // 물어보기 창에서 보냄 (오늘 저녁 / 주말 밀프렙)
+  const sendAskAny = (msg: string) => {
+    if (askFor === "today") return sendAsk(msg);
+    setWeekendAsked(picks.map((i) => WEEKEND[i].name));
+    setPicks([]);
+    setStage("sent");
+    setAskOpen(false);
+    setToast(msg);
+  };
+  // 레시피 화면에서 이 메뉴 하나를 물어봄
+  const askRecipe = (msg: string) => {
+    if (!recipe) return;
+    if (recipe.kind === "today") return sendAsk(msg, [recipe.name]);
+    setWeekendAsked([recipe.name]);
+    setPicks([]);
+    setStage("sent");
+    setToast(msg);
+  };
+  const askList = askFor === "today" ? todayPicks : picks.map((i) => WEEKEND[i].name);
   // 오늘 저녁 후보를 상대에게 보냄
   const sendAsk = (msg: string, list: string[] = todayPicks) => {
     setAsked(list);
@@ -600,10 +631,10 @@ export default function Wireframe() {
                     <p className="text-sm font-semibold">오늘 저녁 결정 메뉴 {dinner.length}개 공유하기</p>
                     <p className="text-[11px] text-neutral-500">{dinner.join(" · ")} · 레시피와 장보기 목록이 함께 가요</p>
                     {connected ? (
-                      <Btn onClick={() => { setDinnerShare(false); setToast("OO님에게 오늘 저녁 메뉴를 알렸어요"); }}>OO님에게 알리기 (앱 알림)</Btn>
+                      <Btn onClick={() => { setDinnerShare(false); setToast("OO님에게 오늘 저녁 메뉴를 보냈어요"); }}>OO님에게 보내기 (앱 알림)</Btn>
                     ) : (
                       <div className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">
-                        상대를 초대하면 앱 안에서 바로 알릴 수 있어요{" "}
+                        상대를 초대하면 앱 안에서 바로 보낼 수 있어요{" "}
                         <button className="font-semibold text-neutral-800 underline" onClick={() => { setDinnerShare(false); go("invite"); }}>초대하기</button>
                       </div>
                     )}
@@ -612,6 +643,29 @@ export default function Wireframe() {
                     <p className="pt-1 text-[11px] text-neutral-400">링크를 받은 사람은 로그인 없이 메뉴·레시피를 볼 수 있어요 [가정]</p>
                   </div>
                 </div>
+              )}
+              {made === 0 && (
+                <Card>
+                  {stage === "confirmed" ? (
+                    <>
+                      <p className="text-[11px] text-neutral-400">이번 주말 밀프렙 · 결정 메뉴 {menus.length}개</p>
+                      <p className="mt-0.5 text-sm font-semibold">{menuNames} 만들어요</p>
+                      <p className="mt-0.5 text-[11px] text-neutral-500">다 만들어 담아 두면 평일 저녁엔 여기서 꺼내 먹어요</p>
+                      <button className="mt-2 text-xs text-neutral-600 underline" onClick={() => setTab("weekend")}>장보기·완료하러 가기 ›</button>
+                    </>
+                  ) : stage === "sent" ? (
+                    <>
+                      <p className="text-sm font-semibold">상대가 이번 주말 메뉴를 고르는 중이에요</p>
+                      <button className="mt-2 text-xs text-neutral-600 underline" onClick={() => setTab("weekend")}>주말 밀프렙 보기 ›</button>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm font-semibold">주말에 넉넉히 만들어 두면 평일이 편해요</p>
+                      <p className="mt-0.5 text-[11px] text-neutral-500">한 번 만들어 3~4번 꺼내 먹어요 · 두 사람 입맛에 맞춰 골라 드려요</p>
+                      <div className="mt-2"><Btn onClick={() => setTab("weekend")}>주말 메뉴 고르기 ›</Btn></div>
+                    </>
+                  )}
+                </Card>
               )}
               {made > 0 && (
                 <Card>
@@ -709,8 +763,10 @@ export default function Wireframe() {
                         onClick={(e) => {
                           e.stopPropagation();
                           const room = 3 - dinner.length; // 결정 메뉴와 합쳐 최대 3개
-                          if (!on && room <= 0) { setToast("오늘 저녁은 최대 3개까지 정할 수 있어요"); return; }
-                          setTodayPicks(on ? todayPicks.filter((n) => n !== r.name) : todayPicks.length < room ? [...todayPicks, r.name] : [...todayPicks.slice(1), r.name]);
+                          if (on) { setTodayPicks(todayPicks.filter((n) => n !== r.name)); return; }
+                          if (room <= 0) { setLimitAsk({ kind: "dinner", items: dinner, incoming: r.name }); return; }
+                          if (todayPicks.length >= room) { setLimitAsk({ kind: "todayPick", items: todayPicks, incoming: r.name }); return; }
+                          setTodayPicks([...todayPicks, r.name]);
                         }}
                         className={"flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs " + (on ? "border-neutral-800 bg-neutral-800 text-white" : "border-neutral-300 text-transparent")}
                       >
@@ -723,60 +779,113 @@ export default function Wireframe() {
               {todayPicks.length > 0 && (
                 <div className="sticky bottom-2 grid grid-cols-2 gap-2 pt-1">
                   <Btn ghost onClick={() => needLogin("메뉴를 정하려면 로그인이 필요해요", () => { setDinner([...dinner, ...todayPicks].slice(0, 3)); setTodayPicks([]); setToast(dinner.length ? "결정 메뉴에 더했어요" : "오늘 저녁 메뉴를 정했어요"); })}>바로 정하기</Btn>
-                  <Btn onClick={() => needLogin("상대에게 물어보려면 로그인이 필요해요", () => setAskOpen(true))}>{todayPicks.length}개 물어보기</Btn>
+                  <Btn onClick={() => needLogin("상대에게 물어보려면 로그인이 필요해요", () => { setAskFor("today"); setAskOpen(true); })}>{todayPicks.length}개 물어보기</Btn>
                 </div>
               )}
-              {askOpen && (
+
+            </div>
+          )}
+
+{askOpen && (
                 <div className="absolute inset-0 z-30 flex flex-col bg-black/40" onClick={() => setAskOpen(false)}>
                   <div className="mt-auto space-y-2 rounded-t-2xl bg-white p-4" onClick={(e) => e.stopPropagation()}>
-                    <p className="text-sm font-semibold">오늘 저녁 후보 {todayPicks.length}개 물어보기</p>
-                    <p className="text-[11px] text-neutral-500">{todayPicks.join(" · ")}</p>
+                    <p className="text-sm font-semibold">{askFor === "today" ? "오늘 저녁" : "주말 밀프렙"} 후보 {askList.length}개 물어보기</p>
+                    <p className="text-[11px] text-neutral-500">{askList.join(" · ")}</p>
+                    <Btn onClick={() => sendAskAny("공유 창이 열려요 · 카카오톡을 고르면 돼요")}>카카오톡·메신저로 물어보기</Btn>
                     {connected ? (
-                      <Btn onClick={() => sendAsk("OO님에게 물어봤어요 · 답이 오면 알려 드려요")}>OO님에게 물어보기 (앱 알림)</Btn>
+                      <Btn ghost onClick={() => sendAskAny("OO님에게 물어봤어요 · 앱을 열면 보여요")}>OO님에게 물어보기 (앱 알림)</Btn>
                     ) : (
                       <div className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">
-                        상대를 초대하면 앱 안에서 바로 물어볼 수 있어요{" "}
+                        상대를 초대하면 앱 안에서도 물어볼 수 있어요{" "}
                         <button className="font-semibold text-neutral-800 underline" onClick={() => { setAskOpen(false); go("invite"); }}>초대하기</button>
                       </div>
                     )}
-                    <Btn ghost onClick={() => sendAsk("공유 창이 열려요 · 카카오톡을 고르면 돼요")}>카카오톡·메신저로 링크 보내기</Btn>
-                    <Btn ghost onClick={() => sendAsk("링크를 복사했어요")}>링크 복사</Btn>
+                    <Btn ghost onClick={() => sendAskAny("링크를 복사했어요")}>링크 복사</Btn>
                     <p className="pt-1 text-[11px] text-neutral-400">링크를 받은 사람은 로그인 없이 마음에 드는 걸 고를 수 있어요 [가정]</p>
                   </div>
                 </div>
               )}
-            </div>
-          )}
 
-{shopSheet && (() => {
+          {shopSheet && (() => {
             const list = shopSheet === "today" ? dinner.map((n) => TODAY.find((x) => x.name === n)!) : menus;
-            const keys = list.flatMap((m) => (SHOP[m.name] ?? ["재료 1", "재료 2", "재료 3", "양념"]).map((it) => m.name + ":" + it));
+            const itemsOf = (m: Recipe) => SHOP[m.name] ?? ["재료 1", "재료 2", "재료 3", "양념"];
+            const keys = list.flatMap((m) => itemsOf(m).map((it) => m.name + ":" + it));
             const doneN = keys.filter((k) => shop.has(k)).length;
+            // 재료별로 합치기 : "대파 1대" + "대파 1대" → "대파 2대" (단위가 같을 때만 더함)
+            const num = (s: string) => s.split("/").reduce((a, b, i) => (i === 0 ? Number(b) : a / Number(b)), 0);
+            const merged = new Map<string, { qty: { n: number; u: string }[]; raw: string[]; menus: string[]; keys: string[] }>();
+            list.forEach((m) => itemsOf(m).forEach((it) => {
+              const p = it.match(/^(.+?)\s([\d./]+)\s?([^\s\d()]*)\s*(\(.+\))?$/);
+              const name = p ? p[1] : it;
+              const row = merged.get(name) ?? { qty: [], raw: [], menus: [], keys: [] };
+              if (p) row.qty.push({ n: num(p[2]), u: p[3] });
+              row.raw.push(it);
+              row.menus.push(m.name);
+              row.keys.push(m.name + ":" + it);
+              merged.set(name, row);
+            }));
+            const qtyText = (r: { qty: { n: number; u: string }[]; raw: string[] }) => {
+              if (r.qty.length === 0) return "";
+              if (r.raw.length === 1) return r.raw[0].replace(/^.+?\s(?=[\d./]+)/, ""); // 하나뿐이면 원래 표기 그대로 (1/2개, (볶음탕용))
+              if (r.qty.length === r.raw.length && r.qty.every((q) => q.u === r.qty[0].u)) {
+                const s = r.qty.reduce((a, q) => a + q.n, 0);
+                return (Number.isInteger(s) ? s : Math.round(s * 100) / 100) + r.qty[0].u;
+              }
+              return r.qty.map((q) => q.n + q.u).join(" + ");
+            };
+            const toggleAll = (ks: string[]) => {
+              const n = new Set(shop);
+              const all = ks.every((k) => n.has(k));
+              ks.forEach((k) => (all ? n.delete(k) : n.add(k)));
+              setShop(n);
+            };
             return (
               <div className="absolute inset-0 z-30 flex flex-col bg-black/40" onClick={() => setShopSheet(null)}>
                 <div className="mt-auto max-h-[80%] overflow-y-auto rounded-t-2xl bg-white p-4" onClick={(e) => e.stopPropagation()}>
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-semibold">장보기 · {shopSheet === "today" ? "오늘 저녁" : "주말 밀프렙"} {list.length}개 메뉴</p>
+                    <p className="text-sm font-semibold">장보기 · {shopSheet === "today" ? "오늘 저녁" : "주말 밀프렙"} 결정 메뉴 {list.length}개</p>
                     <button className="text-xs text-neutral-400" onClick={() => setShopSheet(null)}>닫기</button>
                   </div>
                   <p className="mt-0.5 text-[11px] text-neutral-500">{list.map((m) => m.name).join(" + ")} · {doneN}/{keys.length} 담음</p>
-                  <div className="mt-3 space-y-3">
-                    {list.map((m) => (
-                      <div key={m.name}>
-                        <p className="text-[11px] text-neutral-400">{m.name}</p>
-                        {(SHOP[m.name] ?? ["재료 1", "재료 2", "재료 3", "양념"]).map((it) => {
-                          const k = m.name + ":" + it;
-                          return (
-                            <label key={k} className="flex items-center gap-2 py-1 text-sm">
-                              <input type="checkbox" checked={shop.has(k)} onChange={() => toggle(shop, setShop, k)} />
-                              <span className={shop.has(k) ? "text-neutral-400 line-through" : ""}>{it}</span>
-                            </label>
-                          );
-                        })}
-                      </div>
+                  <div className="mt-3 flex gap-1.5">
+                    {([["item", "재료별"], ["menu", "메뉴별"]] as const).map(([k, l]) => (
+                      <button key={k} onClick={() => setShopView(k)} className={"rounded-full px-3 py-1 text-xs " + (shopView === k ? "bg-neutral-800 text-white" : "border border-neutral-300 text-neutral-500")}>{l}</button>
                     ))}
                   </div>
-                  <p className="mt-3 text-[11px] text-neutral-400">예시 재료 · 두 사람이 같은 체크 상태를 봄</p>
+                  {shopView === "item" ? (
+                    <div className="mt-2">
+                      {[...merged.entries()].map(([name, r]) => {
+                        const on = r.keys.every((k) => shop.has(k));
+                        return (
+                          <label key={name} className="flex items-start gap-2 py-1.5 text-sm">
+                            <input type="checkbox" className="mt-1" checked={on} onChange={() => toggleAll(r.keys)} />
+                            <span className="flex-1">
+                              <span className={on ? "text-neutral-400 line-through" : ""}>{name} {qtyText(r)}</span>
+                              {r.menus.length > 1 && <span className="block text-[11px] text-neutral-400">{r.menus.join(" · ")}</span>}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="mt-2 space-y-3">
+                      {list.map((m) => (
+                        <div key={m.name}>
+                          <p className="text-[11px] text-neutral-400">{m.name}</p>
+                          {itemsOf(m).map((it) => {
+                            const k = m.name + ":" + it;
+                            return (
+                              <label key={k} className="flex items-center gap-2 py-1 text-sm">
+                                <input type="checkbox" checked={shop.has(k)} onChange={() => toggle(shop, setShop, k)} />
+                                <span className={shop.has(k) ? "text-neutral-400 line-through" : ""}>{it}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <p className="mt-3 text-[11px] text-neutral-400">예시 재료 · 같은 재료는 합쳐서 보여요 · 두 사람이 같은 체크 상태를 봄</p>
                 </div>
               </div>
             );
@@ -791,39 +900,50 @@ export default function Wireframe() {
                       <p className="text-sm font-semibold">이번 주말에 넉넉히 만들 메뉴</p>
                       <p className="text-[11px] text-neutral-400">{WEEKEND.length}개</p>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-neutral-400">1시간 안 · 얼려 둘 수 있어요 · 최대 3개 골라 각각 적은 양으로</p>
+                    <p className="mt-0.5 text-[11px] text-neutral-400">1시간 안 · 얼려 둘 수 있어요 · 동그라미로 최대 3개 골라 정하거나 물어봐요</p>
                   </div>
-                  {WEEKEND.map((r, i) => (
-                    <Card key={r.name} selected={picks.includes(i)} onClick={() => setPicks(picks.includes(i) ? picks.filter((x) => x !== i) : picks.length < 3 ? [...picks, i] : [...picks.slice(1), i])}>
-                      <div className="flex gap-3">
-                        <div className="h-16 w-16 shrink-0 rounded-lg bg-neutral-200" />
-                        <div className="flex-1">
-                          {i < WEEKEND_TOP && <span className="mb-1 inline-block rounded-full bg-neutral-800 px-2 py-0.5 text-[10px] text-white">이번 주말 추천</span>}
-                          <p className="text-sm font-semibold">{r.name}</p>
-                          <Meta r={r} />
+                  {WEEKEND.map((r, i) => {
+                    const on = picks.includes(i);
+                    return (
+                      <Card key={r.name} selected={on} onClick={() => openRecipe(r)}>
+                        <div className="flex items-center gap-3">
+                          <div className="h-16 w-16 shrink-0 rounded-lg bg-neutral-200" />
+                          <div className="flex-1">
+                            {i < WEEKEND_TOP && <span className="mb-1 inline-block rounded-full bg-neutral-800 px-2 py-0.5 text-[10px] text-white">이번 주말 추천</span>}
+                            <p className="text-sm font-semibold">{r.name}</p>
+                            <Meta r={r} />
+                          </div>
+                          <button
+                            aria-label={on ? "후보에서 빼기" : "후보로 고르기"}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (on) { setPicks(picks.filter((x) => x !== i)); return; }
+                              if (picks.length >= 3) { setLimitAsk({ kind: "weekendPick", items: picks.map((x) => WEEKEND[x].name), incoming: r.name }); return; }
+                              setPicks([...picks, i]);
+                            }}
+                            className={"flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs " + (on ? "border-neutral-800 bg-neutral-800 text-white" : "border-neutral-300 text-transparent")}
+                          >
+                            ✓
+                          </button>
                         </div>
-                        {picks.includes(i) && <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-neutral-800 text-[11px] text-white">{picks.indexOf(i) + 1}</span>}
-                      </div>
-                    </Card>
-                  ))}
-                  <div className={picks.length || connected ? "sticky bottom-2 pt-1" : "pt-1"}>
-                  {connected ? (
-                    <Btn onClick={() => needLogin("상대에게 보내려면 로그인이 필요해요", () => { setStage("sent"); setToast(`상대에게 후보 ${picks.length || WEEKEND_TOP}개를 보냈어요`); })}>상대에게 보내서 고르기</Btn>
-                  ) : (
-                    <Btn disabled={picks.length === 0} onClick={() => needLogin("이번 주 메뉴를 저장하려면 로그인이 필요해요", () => { setMenus(picks.map((i) => WEEKEND[i])); setActive(0); setMadeBy({}); setEatenBy({}); setDoneBy({}); setShop(new Set()); setStage("confirmed"); })}>
-                      {picks.length > 1 ? `${picks.length}개로 정하기 (각각 적은 양)` : "이걸로 정하기"}
-                    </Btn>
+                      </Card>
+                    );
+                  })}
+                  {picks.length > 0 && (
+                    <div className="sticky bottom-2 grid grid-cols-2 gap-2 pt-1">
+                      <Btn ghost onClick={() => needLogin("이번 주 메뉴를 저장하려면 로그인이 필요해요", () => { setMenus(picks.map((i) => WEEKEND[i])); setActive(0); setMadeBy({}); setEatenBy({}); setDoneBy({}); setShop(new Set()); setStage("confirmed"); setPicks([]); setToast(picks.length > 1 ? `${picks.length}개로 정했어요 · 각각 적은 양` : "이번 주말 메뉴를 정했어요"); })}>바로 정하기</Btn>
+                      <Btn onClick={() => needLogin("상대에게 물어보려면 로그인이 필요해요", () => { setAskFor("weekend"); setAskOpen(true); })}>{picks.length}개 물어보기</Btn>
+                    </div>
                   )}
-                  </div>
                   <p className="text-center text-[11px] text-neutral-400">마음에 드는 게 없으면? (PRD 미정)</p>
                 </>
               )}
               {stage === "sent" && (
                 <Card>
                   <p className="text-sm font-semibold">상대가 고르는 중이에요</p>
-                  <p className="text-xs text-neutral-500">{WEEKEND.slice(0, WEEKEND_TOP).map((r) => r.name).join(" · ")}</p>
+                  <p className="text-xs text-neutral-500">{(weekendAsked.length ? weekendAsked : WEEKEND.slice(0, WEEKEND_TOP).map((r) => r.name)).join(" · ")}</p>
                   <div className="mt-3 space-y-2">
-                    <Btn onClick={() => { setMenus([WEEKEND[1]]); setActive(0); setStage("confirmed"); setToast("상대가 무 소고기국을 골랐어요 (예시)"); }}>[예시] 상대가 골랐다고 치기</Btn>
+                    <Btn onClick={() => { const n = weekendAsked[0] ?? WEEKEND[1].name; setMenus([WEEKEND.find((r) => r.name === n)!]); setActive(0); setStage("confirmed"); setToast(n + "을(를) 골랐어요 (예시)"); }}>[예시] 상대가 골랐다고 치기</Btn>
                     <Btn ghost onClick={() => { setStage("none"); }}>메신저로 답 받았어요 · 내가 대신 고르기</Btn>
                   </div>
                 </Card>
@@ -991,7 +1111,7 @@ export default function Wireframe() {
           )}
           <p className="text-[11px] text-neutral-400">{recipe.kind === "season" ? "출처 : 농촌진흥청 국립식량과학원 농식품 올바로 (원문)" : "출처 : 식품의약품안전처 레시피 DB를 우리 기준으로 고쳐 씀"}</p>
         </div>
-        {recipe.kind === "today" ? (
+        {recipe.kind === "today" || (recipe.kind === "weekend" && stage === "none") ? (
           <div className="flex shrink-0 gap-2 p-4">
             <button
               aria-label={scraps.includes(recipe.name) ? "스크랩 빼기" : "스크랩"}
@@ -1005,11 +1125,16 @@ export default function Wireframe() {
               {scraps.includes(recipe.name) ? "★" : "☆"}
             </button>
             <div className="flex-1">
-              {dinner.includes(recipe.name) ? (
-                <Btn ghost disabled>정한 메뉴 ✓</Btn>
+              {recipe.kind === "today" && dinner.includes(recipe.name) ? (
+                <Btn ghost disabled>결정 메뉴 ✓</Btn>
               ) : (
                 <Btn ghost onClick={() => needLogin("메뉴를 정하려면 로그인이 필요해요", () => {
-                  if (dinner.length >= 3) { setToast("오늘 저녁은 최대 3개까지 정할 수 있어요"); return; }
+                  if (recipe.kind === "weekend") {
+                    setMenus([recipe]); setActive(0); setMadeBy({}); setEatenBy({}); setDoneBy({}); setShop(new Set()); setPicks([]); setStage("confirmed");
+                    setToast("이번 주말 메뉴로 정했어요 · 주말 밀프렙 맨 위에 보여요");
+                    return;
+                  }
+                  if (dinner.length >= 3) { setLimitAsk({ kind: "dinner", items: dinner, incoming: recipe.name }); return; }
                   setDinner([...dinner, recipe.name]);
                   setTodayPicks(todayPicks.filter((n) => n !== recipe.name));
                   setToast("오늘 저녁 메뉴로 정했어요 · 홈 맨 위에 보여요");
@@ -1021,30 +1146,39 @@ export default function Wireframe() {
             </div>
           </div>
         ) : (
-        <div className="grid shrink-0 grid-cols-2 gap-2 p-4">
-          <Btn ghost onClick={() => needLogin("스크랩한 레시피를 모아 보려면 로그인이 필요해요", () => {
-            const on = scraps.includes(recipe.name);
-            setScraps(on ? scraps.filter((n) => n !== recipe.name) : [...scraps, recipe.name]);
-            setToast(on ? "스크랩을 뺐어요" : "스크랩했어요 · 프로필에서 모아 봐요");
-          })}>{scraps.includes(recipe.name) ? "★ 스크랩함" : "☆ 스크랩"}</Btn>
-          <Btn onClick={() => needLogin("공유하려면 로그인이 필요해요", () => { setRecipeAsk(false); setShareOpen(true); })}>공유하기</Btn>
+        <div className="flex shrink-0 gap-2 p-4">
+          <button
+            aria-label={scraps.includes(recipe.name) ? "스크랩 빼기" : "스크랩"}
+            onClick={() => needLogin("스크랩한 레시피를 모아 보려면 로그인이 필요해요", () => {
+              const on = scraps.includes(recipe.name);
+              setScraps(on ? scraps.filter((n) => n !== recipe.name) : [...scraps, recipe.name]);
+              setToast(on ? "스크랩을 뺐어요" : "스크랩했어요 · 프로필에서 모아 봐요");
+            })}
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-neutral-300 bg-white text-lg text-neutral-700"
+          >
+            {scraps.includes(recipe.name) ? "★" : "☆"}
+          </button>
+          <div className="flex-1">
+            <Btn onClick={() => needLogin("공유하려면 로그인이 필요해요", () => { setRecipeAsk(false); setShareOpen(true); })}>공유하기</Btn>
+          </div>
         </div>
         )}
         {shareOpen && (
           <div className="absolute inset-0 z-30 flex flex-col bg-black/40" onClick={() => setShareOpen(false)}>
             <div className="mt-auto space-y-2 rounded-t-2xl bg-white p-4" onClick={(e) => e.stopPropagation()}>
               <p className="text-sm font-semibold">{recipe.name} {recipeAsk ? "물어보기" : "공유하기"}</p>
-              {recipeAsk && <p className="text-[11px] text-neutral-500">상대가 좋아요·별로예요로 답하면 홈 맨 위에 보여요</p>}
+              {recipeAsk && <p className="text-[11px] text-neutral-500">{recipe.kind === "weekend" ? "상대가 고르면 주말 밀프렙 맨 위에 보여요" : "상대가 좋아요·별로예요로 답하면 홈 맨 위에 보여요"}</p>}
+              {recipeAsk && <Btn onClick={() => { setShareOpen(false); askRecipe("공유 창이 열려요 · 카카오톡을 고르면 돼요"); }}>카카오톡·메신저로 물어보기</Btn>}
               {connected ? (
-                <Btn onClick={() => { setShareOpen(false); if (recipeAsk) sendAsk("OO님에게 물어봤어요 · 답이 오면 알려 드려요", [recipe.name]); else setToast("OO님에게 알림을 보냈어요"); }}>{recipeAsk ? "OO님에게 물어보기 (앱 알림)" : "OO님에게 알리기 (앱 알림)"}</Btn>
+                <Btn ghost={recipeAsk} onClick={() => { setShareOpen(false); if (recipeAsk) askRecipe("OO님에게 물어봤어요 · 앱을 열면 보여요"); else setToast("OO님에게 보냈어요"); }}>{recipeAsk ? "OO님에게 물어보기 (앱 알림)" : "OO님에게 보내기 (앱 알림)"}</Btn>
               ) : (
                 <div className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">
-                  상대를 초대하면 앱 안에서 바로 알릴 수 있어요{" "}
+                  상대를 초대하면 앱 안에서 바로 보낼 수 있어요{" "}
                   <button className="font-semibold text-neutral-800 underline" onClick={() => { setShareOpen(false); go("invite"); }}>초대하기</button>
                 </div>
               )}
-              <Btn ghost onClick={() => { setShareOpen(false); if (recipeAsk) sendAsk("공유 창이 열려요 · 카카오톡을 고르면 돼요", [recipe.name]); else setToast("공유 창이 열려요 · 카카오톡을 고르면 돼요"); }}>카카오톡·메신저로 링크 보내기</Btn>
-              <Btn ghost onClick={() => { setShareOpen(false); if (recipeAsk) sendAsk("링크를 복사했어요", [recipe.name]); else setToast("링크를 복사했어요"); }}>링크 복사</Btn>
+              {!recipeAsk && <Btn ghost onClick={() => { setShareOpen(false); setToast("공유 창이 열려요 · 카카오톡을 고르면 돼요"); }}>카카오톡·메신저로 링크 보내기</Btn>}
+              <Btn ghost onClick={() => { setShareOpen(false); if (recipeAsk) askRecipe("링크를 복사했어요"); else setToast("링크를 복사했어요"); }}>링크 복사</Btn>
               <p className="pt-1 text-[11px] text-neutral-400">링크를 받은 사람은 로그인 없이 레시피를 볼 수 있어요 [가정]</p>
             </div>
           </div>
@@ -1243,12 +1377,14 @@ export default function Wireframe() {
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
           <div>
             <p className="text-sm font-semibold">{seasonMonth}월 제철 식재료</p>
-            <p className="text-[11px] text-neutral-400">재료를 누르면 그 재료로 만드는 레시피가 나와요 · 많이 찾을 것 같은 순서</p>
+            <p className="text-[11px] text-neutral-400">재료를 누르면 그 재료로 만드는 레시피가 나와요 · 레시피가 있는 재료만 보여요</p>
           </div>
-          {([["채소·고기", SEASON[seasonMonth]], ["수산물", SEAFOOD[seasonMonth]], ["과일", FRUIT[seasonMonth]]] as [string, { name: string; recipes: string[] }[]][]).map(([label, items]) => (
+          {([["채소·고기", SEASON[seasonMonth]], ["수산물", SEAFOOD[seasonMonth]], ["과일", FRUIT[seasonMonth]]] as [string, { name: string; recipes: string[] }[]][])
+            .map(([label, all]) => [label, all.filter((x) => x.recipes.length > 0)] as const) // 레시피가 있는 재료만 (막다른 화면 방지)
+            .filter(([, items]) => items.length > 0)
+            .map(([label, items]) => (
             <div key={label} className="space-y-2">
               <p className="text-xs font-semibold text-neutral-500">{label}</p>
-              {items.length === 0 && <p className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">이 달은 공식 목록에 제철 {label}이 없어요</p>}
               <div className="grid grid-cols-3 gap-2">
                 {items.map(({ name: ing, recipes }) => (
                   <button key={ing} onClick={() => { setSeasonIng(ing); go("seasonList"); }} className="text-left">
@@ -1363,6 +1499,40 @@ export default function Wireframe() {
 
   return (
     <div className={"flex min-h-screen items-center justify-center bg-neutral-100 sm:py-6" + (dark ? " wf-dark" : "")}>
+      {/* 3개 넘게 고를 때 : 지금 3개를 보여 주고 그대로 둘지, 하나 빼고 바꿀지 */}
+      {limitAsk && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={() => setLimitAsk(null)}>
+          <div className="w-full max-w-[390px] space-y-2 rounded-t-2xl bg-white p-5 text-neutral-900 sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+            <p className="text-base font-semibold">{limitAsk.kind === "dinner" ? "오늘 저녁 결정 메뉴는 최대 3개예요" : "최대 3개까지 고를 수 있어요"}</p>
+            <p className="text-sm text-neutral-500">
+              {limitAsk.kind === "todayPick" && dinner.length > 0 ? `결정 메뉴 ${dinner.length}개와 합쳐 3개예요. ` : ""}
+              <b className="text-neutral-800">{limitAsk.incoming}</b> 넣으려면 하나를 빼 주세요
+            </p>
+            <div className="space-y-1.5 pt-1">
+              {limitAsk.items.map((n) => (
+                <div key={n} className="flex items-center gap-3 rounded-lg bg-neutral-100 p-2">
+                  <span className="h-9 w-9 shrink-0 rounded-md bg-neutral-300" />
+                  <span className="flex-1 text-sm">{n}</span>
+                  <button
+                    className="shrink-0 rounded-lg border border-neutral-300 px-2.5 py-1.5 text-xs"
+                    onClick={() => {
+                      const inc = limitAsk.incoming;
+                      if (limitAsk.kind === "todayPick") setTodayPicks(todayPicks.map((x) => (x === n ? inc : x)));
+                      if (limitAsk.kind === "weekendPick") { const ni = WEEKEND.findIndex((r) => r.name === inc); setPicks(picks.map((i) => (WEEKEND[i].name === n ? ni : i))); }
+                      if (limitAsk.kind === "dinner") { setDinner(dinner.map((x) => (x === n ? inc : x))); setTodayPicks(todayPicks.filter((x) => x !== inc)); }
+                      setLimitAsk(null);
+                      setToast(`${n} 빼고 ${inc}(으)로 바꿨어요`);
+                    }}
+                  >
+                    빼고 교체
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="pt-1"><Btn ghost onClick={() => setLimitAsk(null)}>지금대로 두기</Btn></div>
+          </div>
+        </div>
+      )}
       {/* 로그인 필요 팝업 */}
       {loginAsk && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={() => setLoginAsk(null)}>
@@ -1421,7 +1591,7 @@ export default function Wireframe() {
                   <select value={stage} onChange={(e) => setStage(e.target.value as WeekStage)} className="rounded border px-2 py-1">
                     <option value="none">후보 고르기</option>
                     <option value="sent">상대가 고르는 중</option>
-                    <option value="confirmed">확정 (장보기)</option>
+                    <option value="confirmed">결정 (장보기)</option>
                     <option value="cooked">다 만듦</option>
                   </select>
                 </label>
