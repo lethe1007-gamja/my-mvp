@@ -66,6 +66,19 @@ const WEEKEND: Recipe[] = [
 ];
 // 주말 밀프렙 : 위 3개 = 큐레이션 규칙으로 고른 후보 3개라고 가정하고 "이번 주말 추천" 태그를 붙임. 나머지는 같은 규칙을 통과한 메뉴 (예시)
 const WEEKEND_TOP = 3;
+// 랜덤 메뉴 예시 10개. 태그는 서비스 안 기록으로 계산 (최근 7일 [가정]) : 스크랩·공유·30대(연령대)·꺼내 먹기·둘 다 좋아요·많이 정한·다시 만든
+const RANDOM: { r: Recipe; tags: string[] }[] = [
+  { r: WEEKEND[3], tags: ["스크랩 1위"] },
+  { r: TODAY[4], tags: ["30대 1위"] },
+  { r: WEEKEND[4], tags: ["공유 1위", "꺼내 먹기 1위"] },
+  { r: TODAY[6], tags: ["둘 다 좋아요 1위"] },
+  { r: WEEKEND[7], tags: ["이번 주 많이 정한"] },
+  { r: TODAY[8], tags: ["스크랩 3위"] },
+  { r: WEEKEND[8], tags: ["다시 만든 집 1위"] },
+  { r: TODAY[7], tags: [] },
+  { r: WEEKEND[9], tags: ["30대 2위", "공유 3위"] },
+  { r: TODAY[9], tags: ["스크랩 2위"] },
+];
 // 추천 멘트 : 추천 태그가 붙은 맨 위 3개에만, 메뉴 이름 윗줄에 (docs/04_prd.md 큐레이션 규칙 "추천 멘트")
 // 예시 상황 [가정] : 오늘 비, 주말 영하, 주말에 무 소고기국을 정해 소고기가 남음. 실제로는 추천 이유(점수표)에서 골라 붙임
 const REC_LINE: Record<string, string> = {
@@ -282,13 +295,18 @@ export default function Wireframe({ season }: { season: SeasonData }) {
   const [avatar, setAvatar] = useState<string | null>(null);
   const [nick, setNick] = useState<string>("");
   const [code, setCode] = useState("");
-  const [playing, setPlaying] = useState<Record<number, boolean>>({});
+  // 랜덤 메뉴 : 들어올 때마다 순서를 섞고, 좌우로 넘기면 끝없이 돎
+  const [rOrder, setROrder] = useState<number[]>(() => RANDOM.map((_, i) => i));
+  const [rIdx, setRIdx] = useState(0);
+  const [dragX, setDragX] = useState<number | null>(null);
+  const moveRandom = (d: number) => setRIdx((i) => (i + d + RANDOM.length) % RANDOM.length);
   const [rating, setRating] = useState<{ me?: string; you?: string }>({});
   const [shop, setShop] = useState<Set<string>>(new Set());
 
   // 제철 식재료 : 고른 달이 보이도록 달 목록을 옮김
   useEffect(() => {
     if (screen === "season") document.getElementById("season-m-" + seasonMonth)?.scrollIntoView({ inline: "center", block: "nearest" });
+    if (screen === "shorts") { setROrder(RANDOM.map((_, i) => i).sort(() => Math.random() - 0.5)); setRIdx(0); } // eslint-disable-line react-hooks/set-state-in-effect
   }, [screen, seasonMonth]);
 
   // 주소 뒤 ?s=화면이름 으로 바로 열기 (예 : /wireframe?s=onb1)
@@ -451,7 +469,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
           <Btn onClick={() => go(joiner ? "joinConfirm" : "onb1")}>카카오로 시작하기</Btn>
           <Btn ghost onClick={() => go(joiner ? "joinConfirm" : "onb1")}>Google로 시작하기</Btn>
           <button onClick={() => { setGuest(true); go("onb1"); }} className="w-full py-2 text-center text-sm text-neutral-500 underline">비회원으로 시작하기</button>
-          <p className="text-center text-[11px] text-neutral-400">비회원도 추천·레시피·영상을 모두 볼 수 있어요.</p>
+          <p className="text-center text-[11px] text-neutral-400">비회원도 추천·레시피·랜덤 메뉴를 모두 볼 수 있어요.</p>
           <p className="text-center text-[11px] text-neutral-400">시작하면 <span className="underline">이용약관</span>과 <span className="underline">개인정보 처리방침</span>에 동의한 것으로 봐요</p>        </div>
       </div>
     ),
@@ -1276,25 +1294,52 @@ export default function Wireframe({ season }: { season: SeasonData }) {
 
     shorts: (
       <div className="flex flex-1 flex-col overflow-hidden">
-        <Header title="추천 메뉴 (가칭)" />
-        <div className="flex flex-1 snap-x snap-mandatory gap-3 overflow-x-auto p-4">
-          {[1, 2, 3, 4, 5, 6].map((n) => (
-            <div key={n} className="flex w-[85%] shrink-0 snap-center flex-col gap-2">
-              <button
-                onClick={() => setPlaying({ ...playing, [n]: playing[n] === false })}
-                className="relative flex flex-1 items-center justify-center rounded-2xl bg-neutral-300 text-sm text-neutral-600"
+        <Header title="랜덤 메뉴" />
+        <p className="px-4 pt-3 text-center text-xs text-neutral-500">아무 생각 없이 넘겨 보세요 · 괜찮은 게 나올 때까지</p>
+        <div
+          className="relative flex-1 touch-pan-y select-none overflow-hidden"
+          onPointerDown={(e) => setDragX(e.clientX)}
+          onPointerUp={(e) => { if (dragX !== null) { const dx = e.clientX - dragX; if (dx < -40) moveRandom(1); if (dx > 40) moveRandom(-1); } setDragX(null); }}
+          onPointerLeave={() => setDragX(null)}
+        >
+          {rOrder.map((pi, i) => {
+            const n = rOrder.length;
+            const off = ((i - rIdx + n + Math.floor(n / 2)) % n) - Math.floor(n / 2); // 가운데 0, 왼쪽 -1, 오른쪽 +1 (끝과 처음이 이어짐)
+            const { r, tags } = RANDOM[pi];
+            const center = off === 0;
+            return (
+              <div
+                key={r.name}
+                onClick={() => { if (off === -1 || off === 1) moveRandom(off); }}
+                className="absolute left-1/2 top-1/2 w-[72%] rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm transition-all duration-300"
+                style={{ transform: `translate(calc(-50% + ${off * 84}%), -50%) scale(${center ? 1 : 0.86})`, opacity: Math.abs(off) > 1 ? 0 : center ? 1 : 0.5, zIndex: center ? 2 : 1, pointerEvents: Math.abs(off) > 1 ? "none" : "auto" }}
               >
-                {playing[n] === false ? "⏸ 일시정지 (누르면 재생)" : "▶ 자동 재생 중 (소리 끔)"}
-                <span className="absolute left-3 top-3 rounded bg-white/80 px-2 py-0.5 text-[10px]">인스타·틱톡 공식 퍼가기</span>
-              </button>
-              <div className="flex items-center justify-between text-xs">
-                <span>@크리에이터{n} · 예시 요리 {n}</span>
-                <span className="text-neutral-400 underline">원본 보기 ↗</span>
+                <div className="mb-2 flex min-h-[22px] flex-wrap gap-1">
+                  {tags.map((t, ti) => (
+                    <span key={t} className={"rounded-full px-2 py-0.5 text-[10px] " + (ti === 0 ? "bg-neutral-800 text-white" : "border border-neutral-400 text-neutral-600")}>{t}</span>
+                  ))}
+                </div>
+                <div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-neutral-200 text-[11px] text-neutral-400">완성 사진</div>
+                <p className="mt-3 text-[11px] text-neutral-400">{r.kind === "weekend" ? "주말 밀프렙" : "오늘 저녁 · 한 그릇"}</p>
+                <p className="text-lg font-semibold">{r.name}</p>
+                <Meta r={r} />
+                <div className={"mt-4 grid grid-cols-[auto_1fr] gap-2 " + (center ? "" : "pointer-events-none")}>
+                  <button
+                    aria-label={scraps.includes(r.name) ? "스크랩 빼기" : "스크랩"}
+                    onClick={(e) => { e.stopPropagation(); needLogin("스크랩한 레시피를 모아 보려면 로그인이 필요해요", () => { const on = scraps.includes(r.name); setScraps(on ? scraps.filter((x) => x !== r.name) : [...scraps, r.name]); setToast(on ? "스크랩을 뺐어요" : "스크랩했어요 · 프로필에서 모아 봐요"); }); }}
+                    className="h-11 w-11 rounded-xl border border-neutral-300 text-lg"
+                  >
+                    {scraps.includes(r.name) ? "★" : "☆"}
+                  </button>
+                  <Btn onClick={() => openRecipe(r)}>자세히 보기</Btn>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
-        <p className="pb-2 text-center text-[11px] text-neutral-400">좌우로 넘겨 보세요 · 고르거나 기록하지 않음</p>
+        <div className="shrink-0 space-y-2 px-4 pb-4">
+          <p className="text-center text-[11px] text-neutral-400">좌우로 넘겨 보세요 · 못 먹는 것·알레르기 메뉴는 안 나와요</p>
+        </div>
       </div>
     ),
 
@@ -1571,7 +1616,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
 
   const jump: [Screen, string][] = [
     ["login", "로그인"], ["onb1", "온보딩 1"], ["onb2", "온보딩 2"], ["invitePrompt", "초대 묻기"], ["invite", "초대 링크"],
-    ["code", "코드 입력"], ["home", "홈"], ["review", "평가"], ["shorts", "추천 메뉴"], ["season", "제철 식재료"], ["records", "기록"], ["profile", "프로필"], ["avatar", "이미지 고르기"], ["askVote", "상대 : 오늘 저녁 고르기"],
+    ["code", "코드 입력"], ["home", "홈"], ["review", "평가"], ["shorts", "랜덤 메뉴"], ["season", "제철 식재료"], ["records", "기록"], ["profile", "프로필"], ["avatar", "이미지 고르기"], ["askVote", "상대 : 오늘 저녁 고르기"],
   ];
 
   return (
@@ -1632,7 +1677,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
         {/* 아래 메뉴 : 앞 3개는 메뉴를 추천하는 영역, 뒤 2개는 관리하는 영역 */}
         {showNav && (
           <nav className="grid shrink-0 grid-cols-5 border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)]">
-            {([["home", "홈"], ["shorts", "추천 메뉴"], ["season", "제철 식재료"], ["records", "기록"], ["profile", "프로필"]] as [Screen, string][]).map(([s, l]) => (
+            {([["home", "홈"], ["shorts", "랜덤 메뉴"], ["season", "제철 식재료"], ["records", "기록"], ["profile", "프로필"]] as [Screen, string][]).map(([s, l]) => (
               <button key={s} onClick={() => reset(s)} className={"py-3 text-[11px] " + (s === "records" ? "border-l border-neutral-200 " : "") + (screen === s ? "font-semibold text-neutral-900" : "text-neutral-400")}>
                 <div className={"mx-auto mb-1 h-5 w-5 rounded " + (screen === s ? "bg-neutral-800" : "bg-neutral-300")} />
                 {l}
