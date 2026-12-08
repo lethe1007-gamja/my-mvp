@@ -52,7 +52,7 @@ const TODAY: Recipe[] = [
 const TOP_PICKS = 3;
 const WEEKEND: Recipe[] = [
   { name: "된장찌개", time: "40분", pot: "냄비 1개", serving: "4번 분량", kind: "weekend" },
-  { name: "무 소고기국", time: "50분", pot: "냄비 1개", serving: "4번 분량", note: "12월 제철 무", kind: "weekend" },
+  { name: "무 소고기국", time: "50분", pot: "냄비 1개", serving: "4번 분량", kind: "weekend" },
   { name: "닭볶음탕", time: "55분", pot: "냄비 1개", serving: "3번 분량", kind: "weekend" },
   { name: "돼지고기 김치찜", time: "60분", pot: "냄비 1개", serving: "4번 분량", kind: "weekend" },
   { name: "닭고기 카레", time: "45분", pot: "냄비 1개", serving: "4번 분량", kind: "weekend" },
@@ -65,27 +65,40 @@ const WEEKEND: Recipe[] = [
 // 주말 밀프렙 : 위 3개 = 큐레이션 규칙으로 고른 후보 3개라고 가정하고 "이번 주말 추천" 태그를 붙임. 나머지는 같은 규칙을 통과한 메뉴 (예시)
 const WEEKEND_TOP = 3;
 const SHOP: Record<string, string[]> = {
-  "된장찌개": ["두부 1모", "애호박 1/2개", "감자 1개", "된장", "대파 1대"],
+  "된장찌개": ["두부 1모", "애호박 1/2개", "감자 1개", "시금치 한 줌", "된장", "대파 1대"],
   "무 소고기국": ["소고기 국거리 400g", "무 1/2개", "대파 1대", "다진 마늘", "국간장"],
   "닭볶음탕": ["닭 1마리 (볶음탕용)", "감자 2개", "당근 1/2개", "양파 1개", "고춧가루"],
   "돼지고기 김치찜": ["돼지고기 목살 600g", "묵은지 1/4포기", "대파 1대", "양파 1개", "다진 마늘"],
-  "닭고기 카레": ["닭다리살 500g", "카레 가루 1봉", "감자 2개", "당근 1개", "양파 2개"],
+  "닭고기 카레": ["닭다리살 500g", "카레 가루 1봉", "감자 2개", "당근 1개", "브로콜리 1송이", "양파 2개"],
   "소고기 버섯 덮밥 소스": ["소고기 불고기용 400g", "표고버섯 4개", "양파 1개", "간장", "전분"],
   "소고기 미역국": ["소고기 국거리 300g", "마른 미역 한 줌", "국간장", "다진 마늘", "참기름"],
   "제육볶음": ["돼지고기 앞다리살 600g", "양파 1개", "대파 1대", "고추장", "고춧가루"],
   "토마토 미트볼": ["다진 소고기·돼지고기 500g", "토마토소스 1병", "양파 1개", "빵가루", "달걀 1개"],
   "버섯 소불고기": ["소고기 불고기용 600g", "느타리버섯 1팩", "양파 1개", "대파 1대", "간장"],
   "참치 김치볶음밥": ["참치캔 1개", "김치 1컵", "밥 2공기", "달걀 2개", "대파 1/2대"],
-  "버섯 들깨 칼국수": ["칼국수면 2인분", "느타리버섯 1팩", "들깻가루", "애호박 1/3개", "국간장"],
+  "버섯 들깨 칼국수": ["칼국수면 2인분", "느타리버섯 1팩", "들깻가루", "시금치 한 줌", "국간장"],
   "소고기 청경채 덮밥": ["소고기 불고기용 200g", "청경채 2포기", "양파 1/2개", "밥 2공기", "굴소스"],
   "닭고기 달걀 덮밥": ["닭다리살 300g", "달걀 3개", "양파 1개", "밥 2공기", "간장"],
   "돼지고기 김치 우동": ["우동면 2개", "돼지고기 앞다리살 150g", "김치 1컵", "대파 1/2대", "고춧가루"],
-  "새우 달걀 볶음밥": ["냉동 새우 1컵", "달걀 2개", "밥 2공기", "대파 1/2대", "굴소스"],
+  "새우 달걀 볶음밥": ["냉동 새우 1컵", "달걀 2개", "브로콜리 1/2송이", "밥 2공기", "대파 1/2대", "굴소스"],
   "두부 마파 덮밥": ["두부 1모", "다진 돼지고기 150g", "두반장", "대파 1/2대", "밥 2공기"],
   "어묵 우동": ["우동면 2개", "어묵 4장", "쑥갓 한 줌", "쯔유", "대파 1/2대"],
   "원팬 토마토 파스타": ["스파게티면 200g", "토마토소스 1병", "양파 1/2개", "베이컨 4줄", "마늘 3쪽"],
   "참치 마요 덮밥": ["참치캔 1개", "마요네즈", "김가루", "밥 2공기", "달걀 2개"],
 };
+// 제철 태그 : 레시피 재료(SHOP)에 그달 제철 식재료 탭에 보이는 재료가 있으면 그 재료 이름을 돌려줌
+// "굴소스"가 "굴"로 잡히지 않게 재료 이름이 통째로 같거나 "이름 + 띄어쓰기"로 시작할 때만 맞다고 봄
+function seasonOf(menu: string, month: number): string | null {
+  const ings = SHOP[menu] ?? [];
+  const list = [...(SEASON[month] ?? []), ...(SEAFOOD[month] ?? []), ...(FRUIT[month] ?? [])];
+  for (const x of list) {
+    const n = x.name.replace(/\(.*?\)/g, "").replace(/류$/, "").trim();
+    if (ings.some((g) => g === n || g.startsWith(n + " "))) return x.name;
+  }
+  return null;
+}
+const SEASON_TAG = "mb-1 mr-1 inline-block rounded-full border border-neutral-400 px-2 py-0.5 text-[10px] text-neutral-600";
+
 // 못 먹는 것 : 싫어하는 이유별로 묶음. 가지(패널나우 2021 싫어하는 채소 1위), 오이·고수(유전자 차이)만 근거 있고 나머지는 [가정]
 const CANT_GROUPS: [string, string[]][] = [
   ["채소·향", ["가지", "오이", "고수", "버섯", "당근", "피망·파프리카", "셀러리", "깻잎", "미나리"]],
@@ -193,6 +206,7 @@ export default function Wireframe() {
   const [seasonMonth, setSeasonMonth] = useState(12); // 제철 식재료 : 보고 있는 달 (실제는 이번 달로 시작)
   const [seasonIng, setSeasonIng] = useState(SEASON[12][0].name); // 제철 식재료 : 고른 재료
   const [shareOpen, setShareOpen] = useState(false); // 레시피 공유 시트
+  const [nowMonth, setNowMonth] = useState(12); // 지금 달 (제철 태그용, 화면에 들어온 뒤 계산)
   const [todayLabel, setTodayLabel] = useState(""); // 오늘 날짜 "12/7(월)" (화면에 들어온 뒤 계산)
   const [limitAsk, setLimitAsk] = useState<{ kind: "todayPick" | "weekendPick" | "dinner"; items: string[]; incoming: string } | null>(null); // 3개 넘게 고를 때 팝업
   const [askFor, setAskFor] = useState<"today" | "weekend">("today"); // 물어보기 창 : 어느 탭 후보인지
@@ -278,6 +292,7 @@ export default function Wireframe() {
     if (q.get("askfor") === "weekend") setAskFor("weekend");
     if (q.get("recipe") === "weekend") { setRecipe(WEEKEND[0]); setScreen("recipe"); }
     const now = new Date();
+    setNowMonth(now.getMonth() + 1);
     setTodayLabel(`${now.getMonth() + 1}/${now.getDate()}(${"일월화수목금토"[now.getDay()]})`);
     // ?demo=half : 주말 메뉴 2개 중 하나만 다 만든 상태
     if (q.get("demo") === "half") {
@@ -608,14 +623,17 @@ export default function Wireframe() {
                     {dinner.map((n) => {
                       const r = TODAY.find((x) => x.name === n)!;
                       return (
-                        <button key={n} onClick={() => openRecipe(r)} className="flex w-full items-center gap-3 rounded-lg bg-neutral-100 p-2 text-left">
-                          <span className="h-10 w-10 shrink-0 rounded-md bg-neutral-300" />
-                          <span className="flex-1">
-                            <span className="block text-sm font-semibold">{n}</span>
-                            <span className="block text-[11px] text-neutral-500">{r.time} · {r.pot}</span>
-                          </span>
-                          <span className="text-xs text-neutral-500">레시피 ›</span>
-                        </button>
+                        <div key={n} className="flex items-center gap-1 rounded-lg bg-neutral-100 p-2">
+                          <button onClick={() => openRecipe(r)} className="flex flex-1 items-center gap-3 text-left">
+                            <span className="h-10 w-10 shrink-0 rounded-md bg-neutral-300" />
+                            <span className="flex-1">
+                              <span className="block text-sm font-semibold">{n}</span>
+                              <span className="block text-[11px] text-neutral-500">{r.time} · {r.pot}</span>
+                            </span>
+                            <span className="text-xs text-neutral-500">레시피 ›</span>
+                          </button>
+                          <button aria-label={n + " 빼기"} onClick={() => { setDinner(dinner.filter((x) => x !== n)); setToast(n + " 뺐어요 · 아래 목록에 다시 보여요"); }} className="h-8 w-8 shrink-0 rounded-full text-base leading-none text-neutral-400">×</button>
+                        </div>
                       );
                     })}
                   </div>
@@ -754,7 +772,8 @@ export default function Wireframe() {
                     <div className="flex items-center gap-3">
                       <div className="h-16 w-16 shrink-0 rounded-lg bg-neutral-200" />
                       <div className="flex-1">
-                        {ti < TOP_PICKS && <span className="mb-1 inline-block rounded-full bg-neutral-800 px-2 py-0.5 text-[10px] text-white">오늘의 추천</span>}
+                        {ti < TOP_PICKS && <span className="mb-1 mr-1 inline-block rounded-full bg-neutral-800 px-2 py-0.5 text-[10px] text-white">오늘의 추천</span>}
+                        {seasonOf(r.name, nowMonth) && <span className={SEASON_TAG} title={"제철 : " + seasonOf(r.name, nowMonth)}>제철</span>}
                         <p className="text-sm font-semibold">{r.name}</p>
                         <Meta r={r} />
                       </div>
@@ -909,7 +928,8 @@ export default function Wireframe() {
                         <div className="flex items-center gap-3">
                           <div className="h-16 w-16 shrink-0 rounded-lg bg-neutral-200" />
                           <div className="flex-1">
-                            {i < WEEKEND_TOP && <span className="mb-1 inline-block rounded-full bg-neutral-800 px-2 py-0.5 text-[10px] text-white">이번 주말 추천</span>}
+                            {i < WEEKEND_TOP && <span className="mb-1 mr-1 inline-block rounded-full bg-neutral-800 px-2 py-0.5 text-[10px] text-white">이번 주말 추천</span>}
+                            {seasonOf(r.name, nowMonth) && <span className={SEASON_TAG} title={"제철 : " + seasonOf(r.name, nowMonth)}>제철</span>}
                             <p className="text-sm font-semibold">{r.name}</p>
                             <Meta r={r} />
                           </div>
@@ -969,8 +989,20 @@ export default function Wireframe() {
                       const mk = madeBy[m.name] ?? 0;
                       const et = eatenBy[m.name] ?? 0;
                       return (
-                        <div key={m.name} className={"w-[85%] shrink-0 snap-center rounded-xl border bg-white p-3 " + (active === i ? "border-neutral-800" : "border-neutral-200")}>
-                          <button onClick={() => openRecipe(m)} className="w-full text-left">
+                        <div key={m.name} className={"relative w-[85%] shrink-0 snap-center rounded-xl border bg-white p-3 " + (active === i ? "border-neutral-800" : "border-neutral-200")}>
+                          {stage === "confirmed" && !isDone(m) && (
+                            <button
+                              aria-label={m.name + " 빼기"}
+                              onClick={() => {
+                                const next = menus.filter((x) => x.name !== m.name);
+                                setMenus(next); setActive(0); setShop(new Set());
+                                if (next.length === 0) { setStage("none"); setToast(m.name + " 뺐어요 · 다시 골라요"); }
+                                else setToast(m.name + " 뺐어요 · " + next.length + "개 만들어요");
+                              }}
+                              className="absolute right-1.5 top-1.5 z-10 h-8 w-8 rounded-full text-base leading-none text-neutral-400"
+                            >×</button>
+                          )}
+                          <button onClick={() => openRecipe(m)} className="w-full pr-8 text-left">
                             <p className="text-[11px] text-neutral-400">{i + 1} / {menus.length} · 정했어요</p>
                             <p className="font-semibold">{m.name} ›</p>
                             <div className="mt-1 flex flex-wrap gap-1 text-[11px] text-neutral-500">
@@ -1031,11 +1063,6 @@ export default function Wireframe() {
                             </button>
                           </div>
                         ))}
-                        {menus.length >= 2 && active < menus.length && (
-                          <button onClick={() => { setMenus(menus.filter((_, i) => i !== active)); setActive(0); setShop(new Set()); }} className="text-[11px] text-neutral-500 underline">
-                            {menus[active].name} 빼고 {menus.length - 1}개만 만들기
-                          </button>
-                        )}
                         <p className="text-[11px] text-neutral-400">바꾸면 장보기 목록도 새 메뉴로 바뀌어요 · 위 [장보기]에서 봐요</p>
                       </div>
                       <div>
@@ -1243,7 +1270,7 @@ export default function Wireframe() {
         { d: "2026-12-06", t: "19:30", kind: "weekend", label: "꺼내 먹음", menu: "무 소고기국", sub: "남은 3번", right: "+1" },
         { d: "2026-12-05", t: "15:40", kind: "weekend", label: "다 만듦", menu: "무 소고기국", sub: "냉장·냉동에 담아 둠", right: "4번 담음" },
         { d: "2026-12-05", t: "10:20", kind: "weekend", label: "장보기 끝", menu: "무 소고기국", sub: "재료 5개 모두 담음", right: "5/5" },
-        { d: "2026-12-04", t: "21:00", kind: "weekend", label: "주말 메뉴 결정", menu: "무 소고기국", sub: "OO님이 고름 · 12월 제철 무", right: "결정" },
+        { d: "2026-12-04", t: "21:00", kind: "weekend", label: "주말 메뉴 결정", menu: "무 소고기국", sub: "OO님이 고름", right: "결정" },
         { d: "2026-12-04", t: "20:15", kind: "weekend", label: "평가", menu: "닭볶음탕", sub: "나 좋아요 · OO님 좋아요", right: "👍👍" },
         { d: "2026-12-04", t: "19:20", kind: "weekend", label: "꺼내 먹음", menu: "닭볶음탕", sub: "3번 다 먹었어요", right: "+1" },
         { d: "2026-12-03", t: "18:50", kind: "today", label: "오늘 저녁 결정", menu: "참치 김치볶음밥", sub: "바로 정함", right: "결정" },
