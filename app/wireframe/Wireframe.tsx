@@ -35,6 +35,7 @@ type Recipe = {
   serving: string;
   note?: string;
   kind: "today" | "weekend" | "season"; // season : 제철 식재료의 공공데이터 레시피 (원문)
+  src?: string; // 제철 레시피 출처 (재료마다 다름 : 농식품 올바로 / 해양수산부·식약처)
 };
 
 const TODAY: Recipe[] = [
@@ -120,6 +121,15 @@ const CANT_GROUPS: [string, string[]][] = [
 ];
 // 알레르기 : 식약처 「식품등의 표시기준」 알레르기 유발물질 표시 대상 (아황산류는 첨가물이라 뺌)
 const ALLERGY = ["달걀", "우유", "메밀", "땅콩", "대두", "밀", "고등어", "게", "새우", "돼지고기", "복숭아", "토마토", "호두", "닭고기", "쇠고기", "오징어", "조개류 (굴·전복·홍합)", "잣"];
+// 제철 식재료 : 알레르기와 관련된 재료 이름 (와이어프레임용 예시). 실제로는 재료 사전의 재료별 알레르기(ingredient_allergens, 사람이 확인)로 거름
+const ALLERGY_ING: Record<string, string[]> = {
+  "달걀": ["달걀", "계란"], "우유": ["우유", "요거트", "치즈"], "메밀": ["메밀"], "땅콩": ["땅콩"], "대두": ["대두", "두부", "된장"],
+  "밀": ["밀가루", "밀"], "고등어": ["고등어"], "게": ["게", "꽃게", "대게"], "새우": ["새우", "대하"], "돼지고기": ["돼지고기"],
+  "복숭아": ["복숭아"], "토마토": ["토마토"], "호두": ["호두"], "닭고기": ["닭고기"], "쇠고기": ["소고기", "쇠고기"], "오징어": ["오징어"],
+  "조개류 (굴·전복·홍합)": ["굴", "전복", "홍합", "조개", "가리비", "바지락", "꼬막", "재첩"], "잣": ["잣"],
+};
+// 출처 칸을 화면용으로 짧게 (받은 날짜·찾은 방법은 뺌)
+const srcText = (s: string) => s.replace(/에서 이름으로 찾음/, "").replace(/\s*\([^)]*받음[^)]*\)/, "").trim();
 const LIKES = [
   "김치찌개", "된장찌개", "카레", "제육볶음", "비빔밥", "쌀국수", "닭볶음탕", "불고기", "떡볶이",
   "파스타", "김치볶음밥", "순두부찌개", "부대찌개", "갈비찜", "잡채", "마파두부", "오므라이스", "돈가스",
@@ -257,6 +267,12 @@ export default function Wireframe({ season }: { season: SeasonData }) {
   // 입맛
   const [mine, setMine] = useState<Set<string>>(new Set());
   const [theirs, setTheirs] = useState<Set<string>>(new Set());
+  // 제철 식재료 : 두 사람이 고른 알레르기와 관련된 재료·레시피는 안 보여 줌
+  const allergyWords = [...mine, ...theirs].filter((k) => k.startsWith("알레르기:")).flatMap((k) => ALLERGY_ING[k.slice(5)] ?? []);
+  const blockedIng = (name: string) => { const n = name.replace(/\(.*?\)/g, "").trim(); return allergyWords.some((w) => n === w || (w.length >= 2 && n.includes(w))); };
+  const blockedRecipe = (name: string) => allergyWords.some((w) => w.length >= 2 && name.includes(w)); // 예시 : 이름으로만 거름. 실제는 레시피 재료로
+  const curIng = [...(season.veg[seasonMonth] ?? []), ...(season.sea[seasonMonth] ?? []), ...(season.fruit[seasonMonth] ?? [])].find((x) => x.name === seasonIng);
+  const seasonRecipes = (curIng?.recipes ?? []).filter((n) => !blockedRecipe(n));
   const [likes, setLikes] = useState<Set<string>>(new Set());
   const [likesTheirs, setLikesTheirs] = useState<Set<string>>(new Set());
   const [who, setWho] = useState<"me" | "you">("me"); // 좋아하는 메뉴 : 나 / 상대 전환
@@ -304,6 +320,9 @@ export default function Wireframe({ season }: { season: SeasonData }) {
     if (q.get("limit") === "today") { setTodayPicks([TODAY[0].name, TODAY[1].name, TODAY[2].name]); setLimitAsk({ kind: "todayPick", items: [TODAY[0].name, TODAY[1].name, TODAY[2].name], incoming: TODAY[3].name }); }
     if (q.get("recipe") === "season") { setRecipe({ ...WEEKEND[0], kind: "season" }); setScreen("recipe"); }
     if (q.get("askfor") === "weekend") setAskFor("weekend");
+    if (q.get("ing")) setSeasonIng(q.get("ing")!); // ?ing=굴 : 제철 재료 레시피 목록 바로 열기
+    // ?allergy=조개류,새우 : 알레르기를 고른 상태로 열기 (제철 식재료 확인용)
+    if (q.get("allergy")) setMine(new Set(q.get("allergy")!.split(",").map((a) => "알레르기:" + (ALLERGY.find((x) => x.startsWith(a)) ?? a))));
     if (q.get("recipe") === "weekend") { setRecipe(WEEKEND[0]); setScreen("recipe"); }
     const now = new Date();
     setNowMonth(now.getMonth() + 1);
@@ -432,7 +451,8 @@ export default function Wireframe({ season }: { season: SeasonData }) {
           <Btn onClick={() => go(joiner ? "joinConfirm" : "onb1")}>카카오로 시작하기</Btn>
           <Btn ghost onClick={() => go(joiner ? "joinConfirm" : "onb1")}>Google로 시작하기</Btn>
           <button onClick={() => { setGuest(true); go("onb1"); }} className="w-full py-2 text-center text-sm text-neutral-500 underline">비회원으로 시작하기</button>
-          <p className="text-center text-[11px] text-neutral-400">비회원도 추천·레시피·영상을 모두 볼 수 있어요.</p>        </div>
+          <p className="text-center text-[11px] text-neutral-400">비회원도 추천·레시피·영상을 모두 볼 수 있어요.</p>
+          <p className="text-center text-[11px] text-neutral-400">시작하면 <span className="underline">이용약관</span>과 <span className="underline">개인정보 처리방침</span>에 동의한 것으로 봐요</p>        </div>
       </div>
     ),
 
@@ -1152,7 +1172,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
               <Box label="냉장 며칠 · 냉동 몇 주 · 데우는 방법" h="h-14" />
             </div>
           )}
-          <p className="text-[11px] text-neutral-400">{recipe.kind === "season" ? "출처 : 농촌진흥청 국립식량과학원 농식품 올바로 (원문)" : "출처 : 식품의약품안전처 레시피 DB를 우리 기준으로 고쳐 씀"}</p>
+          <p className="text-[11px] text-neutral-400">{recipe.kind === "season" ? "출처 : " + (recipe.src ?? "농촌진흥청 국립식량과학원 농식품 올바로") + " (원문)" : "출처 : 식품의약품안전처 레시피 DB를 우리 기준으로 고쳐 씀"}</p>
         </div>
         {recipe.kind === "today" || (recipe.kind === "weekend" && stage === "none") ? (
           <div className="flex shrink-0 gap-2 p-4">
@@ -1282,17 +1302,17 @@ export default function Wireframe({ season }: { season: SeasonData }) {
       // 예시 기록 (금융 앱 거래내역처럼 날짜별 타임라인). 요일은 날짜로 계산함
       type Rec = { d: string; t: string; kind: "today" | "weekend"; label: string; menu: string; sub: string; right: string };
       const REC: Rec[] = [
-        { d: "2026-12-07", t: "19:10", kind: "today", label: "오늘 저녁 결정", menu: "버섯 들깨 칼국수", sub: "OO님에게 물어보고 정함", right: "결정" },
-        { d: "2026-12-06", t: "19:30", kind: "weekend", label: "꺼내 먹음", menu: "무 소고기국", sub: "남은 3번", right: "+1" },
-        { d: "2026-12-05", t: "15:40", kind: "weekend", label: "다 만듦", menu: "무 소고기국", sub: "냉장·냉동에 담아 둠", right: "4번 담음" },
-        { d: "2026-12-05", t: "10:20", kind: "weekend", label: "장보기 끝", menu: "무 소고기국", sub: "재료 5개 모두 담음", right: "5/5" },
-        { d: "2026-12-04", t: "21:00", kind: "weekend", label: "주말 메뉴 결정", menu: "무 소고기국", sub: "OO님이 고름", right: "결정" },
-        { d: "2026-12-04", t: "20:15", kind: "weekend", label: "평가", menu: "닭볶음탕", sub: "나 좋아요 · OO님 좋아요", right: "👍👍" },
-        { d: "2026-12-04", t: "19:20", kind: "weekend", label: "꺼내 먹음", menu: "닭볶음탕", sub: "3번 다 먹었어요", right: "+1" },
+        { d: "2026-12-07", t: "19:10", kind: "today", label: "오늘 저녁 결정", menu: "콩나물 김치국", sub: "OO님에게 물어보고 정함", right: "결정" },
+        { d: "2026-12-06", t: "19:30", kind: "weekend", label: "꺼내 먹음", menu: "소고기 장조림", sub: "남은 3번", right: "+1" },
+        { d: "2026-12-05", t: "15:40", kind: "weekend", label: "다 만듦", menu: "소고기 장조림", sub: "냉장·냉동에 담아 둠", right: "4번 담음" },
+        { d: "2026-12-05", t: "10:20", kind: "weekend", label: "장보기 끝", menu: "소고기 장조림", sub: "재료 5개 모두 담음", right: "5/5" },
+        { d: "2026-12-04", t: "21:00", kind: "weekend", label: "주말 메뉴 결정", menu: "소고기 장조림", sub: "OO님이 고름", right: "결정" },
+        { d: "2026-12-04", t: "20:15", kind: "weekend", label: "평가", menu: "닭개장", sub: "나 좋아요 · OO님 좋아요", right: "👍👍" },
+        { d: "2026-12-04", t: "19:20", kind: "weekend", label: "꺼내 먹음", menu: "닭개장", sub: "3번 다 먹었어요", right: "+1" },
         { d: "2026-12-03", t: "18:50", kind: "today", label: "오늘 저녁 결정", menu: "참치 김치볶음밥", sub: "바로 정함", right: "결정" },
-        { d: "2026-12-02", t: "19:40", kind: "weekend", label: "꺼내 먹음", menu: "닭볶음탕", sub: "남은 1번", right: "+1" },
-        { d: "2026-11-30", t: "19:05", kind: "weekend", label: "꺼내 먹음", menu: "닭볶음탕", sub: "남은 2번", right: "+1" },
-        { d: "2026-11-28", t: "16:00", kind: "weekend", label: "다 만듦", menu: "닭볶음탕", sub: "냉장·냉동에 담아 둠", right: "3번 담음" },
+        { d: "2026-12-02", t: "19:40", kind: "weekend", label: "꺼내 먹음", menu: "닭개장", sub: "남은 1번", right: "+1" },
+        { d: "2026-11-30", t: "19:05", kind: "weekend", label: "꺼내 먹음", menu: "닭개장", sub: "남은 2번", right: "+1" },
+        { d: "2026-11-28", t: "16:00", kind: "weekend", label: "다 만듦", menu: "닭개장", sub: "냉장·냉동에 담아 둠", right: "3번 담음" },
       ];
       const list = REC.filter((r) => recFilter === "all" || r.kind === recFilter);
       const days = [...new Set(list.map((r) => r.d))];
@@ -1403,6 +1423,15 @@ export default function Wireframe({ season }: { season: SeasonData }) {
             )}
             <p className="mt-2 text-[11px] text-neutral-400">연결 끊기는 다음 단계</p>
           </Card>
+          {!guest && (
+            <div className="space-y-1 pt-2 text-center">
+              <div className="flex justify-center gap-4 text-xs text-neutral-500">
+                <button className="underline" onClick={() => { setToast("로그아웃했어요"); setScreen("login"); setHistory([]); }}>로그아웃</button>
+                <button className="underline" onClick={() => setToast("탈퇴 확인 팝업 (와이어프레임에선 생략)")}>탈퇴하기</button>
+              </div>
+              <p className="text-[11px] text-neutral-400">탈퇴하면 내 입맛·스크랩이 지워져요 · 우리 집 기록은 상대에게 남아요 [가정]</p>
+            </div>
+          )}
         </div>
       </div>
     ),
@@ -1421,12 +1450,13 @@ export default function Wireframe({ season }: { season: SeasonData }) {
           <div>
             <p className="text-sm font-semibold">{seasonMonth}월 제철 식재료</p>
             <p className="text-[11px] text-neutral-400">재료를 누르면 그 재료로 만드는 레시피가 나와요 · 레시피가 있는 재료만 보여요</p>
+            {allergyWords.length > 0 && <p className="text-[11px] text-neutral-500">고른 알레르기와 관련된 재료는 빼고 보여 드려요</p>}
           </div>
           {season.error && (
             <p className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">제철 식재료를 불러오지 못했어요 · 잠시 뒤 다시 열어 주세요</p>
           )}
           {([["채소·고기", SEASON[seasonMonth] ?? []], ["수산물", SEAFOOD[seasonMonth] ?? []], ["과일", FRUIT[seasonMonth] ?? []]] as [string, { name: string; recipes: string[] }[]][])
-            .map(([label, all]) => [label, all.filter((x) => x.recipes.length > 0)] as const) // 레시피가 있는 재료만 (막다른 화면 방지)
+            .map(([label, all]) => [label, all.filter((x) => x.recipes.length > 0 && !blockedIng(x.name))] as const) // 레시피가 있는 재료만 (막다른 화면 방지), 알레르기 관련 재료는 뺌
             .filter(([, items]) => items.length > 0)
             .map(([label, items]) => (
             <div key={label} className="space-y-2">
@@ -1489,8 +1519,8 @@ export default function Wireframe({ season }: { season: SeasonData }) {
               <p className="mt-1">고르는 법 · 보관법 한 줄 (이달의 식재료 상세)</p>
             </div>
           </div>
-          {([...(SEASON[seasonMonth] ?? []), ...(SEAFOOD[seasonMonth] ?? []), ...(FRUIT[seasonMonth] ?? [])].find((x) => x.name === seasonIng)?.recipes ?? []).map((n) => (
-            <Card key={n} onClick={() => openRecipe({ name: n, time: "", pot: "", serving: "", kind: "season" })}>
+          {seasonRecipes.map((n) => (
+            <Card key={n} onClick={() => openRecipe({ name: n, time: "", pot: "", serving: "", kind: "season", src: curIng ? srcText(curIng.source) : undefined })}>
               <div className="flex gap-3">
                 <div className="h-16 w-16 shrink-0 rounded-lg bg-neutral-200" />
                 <div className="flex-1">
@@ -1500,10 +1530,11 @@ export default function Wireframe({ season }: { season: SeasonData }) {
               </div>
             </Card>
           ))}
-          {([...(SEASON[seasonMonth] ?? []), ...(SEAFOOD[seasonMonth] ?? []), ...(FRUIT[seasonMonth] ?? [])].find((x) => x.name === seasonIng)?.recipes.length ?? 0) === 0 && (
+          {seasonRecipes.length === 0 && (
             <p className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">이 재료 레시피는 준비 중이에요 (식약처 레시피 DB에서 채울 예정)</p>
           )}
-          <p className="text-[11px] text-neutral-400">못 먹는 것·알레르기 재료가 든 레시피는 여기서도 빼요</p>
+          <p className="text-[11px] text-neutral-400">재료·알레르기를 확인한 레시피만 보여요 · 고른 알레르기 재료가 든 레시피는 빼요</p>
+          {curIng?.source && <p className="text-[11px] text-neutral-400">출처 : {srcText(curIng.source)}</p>}
         </div>
       </div>
     ),

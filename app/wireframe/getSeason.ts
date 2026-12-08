@@ -4,11 +4,11 @@
 import { createClient } from "@supabase/supabase-js";
 import { cacheLife } from "next/cache";
 
-export type SeasonIng = { name: string; recipes: string[] };
+export type SeasonIng = { name: string; recipes: string[]; source: string }; // source : 재료·레시피 출처 (표의 source 칸)
 export type SeasonMonths = Record<number, SeasonIng[]>;
 export type SeasonData = { veg: SeasonMonths; sea: SeasonMonths; fruit: SeasonMonths; error: string | null };
 
-type Row = { id: number; month: number; display_name: string; category: string; official_recipes: string[]; sort?: number | null };
+type Row = { id: number; month: number; display_name: string; category: string; official_recipes: string[]; source: string; sort?: number | null };
 
 export const EMPTY_SEASON = (error: string): SeasonData => ({ veg: {}, sea: {}, fruit: {}, error });
 
@@ -27,7 +27,7 @@ export async function getSeason(): Promise<SeasonData> {
   for (const r of rows) {
     const k = key[r.category as keyof typeof key];
     if (!k) continue;
-    (out[k][r.month] ??= []).push({ name: r.display_name, recipes: r.official_recipes ?? [] });
+    (out[k][r.month] ??= []).push({ name: r.display_name, recipes: r.official_recipes ?? [], source: r.source ?? "" });
   }
   return out;
 }
