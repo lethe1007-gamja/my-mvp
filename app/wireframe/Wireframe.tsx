@@ -1,10 +1,11 @@
 "use client";
 
-// 회색 와이어프레임 (가짜 데이터, 로그인·DB 없음)
+// 회색 와이어프레임 (로그인 없음, 메뉴·레시피는 가짜 데이터)
 // 근거 : docs/04_prd.md 3장. 메뉴·레시피 이름은 모두 예시예요.
+// 제철 식재료만 Supabase seasonal 표에서 읽어 옴 (page.tsx → getSeason.ts)
 
 import { useEffect, useState } from "react";
-import { SEASON, SEAFOOD, FRUIT } from "./seasonData";
+import type { SeasonData } from "./getSeason";
 
 type Screen =
   | "login"
@@ -64,6 +65,17 @@ const WEEKEND: Recipe[] = [
 ];
 // 주말 밀프렙 : 위 3개 = 큐레이션 규칙으로 고른 후보 3개라고 가정하고 "이번 주말 추천" 태그를 붙임. 나머지는 같은 규칙을 통과한 메뉴 (예시)
 const WEEKEND_TOP = 3;
+// 추천 멘트 : 추천 태그가 붙은 맨 위 3개에만, 메뉴 이름 윗줄에 (docs/04_prd.md 큐레이션 규칙 "추천 멘트")
+// 예시 상황 [가정] : 오늘 비, 주말 영하, 주말에 무 소고기국을 정해 소고기가 남음. 실제로는 추천 이유(점수표)에서 골라 붙임
+const REC_LINE: Record<string, string> = {
+  "참치 김치볶음밥": "둘 다 좋아했던", // 둘 다 좋아요
+  "버섯 들깨 칼국수": "비가 오면 생각나는", // 날씨 : 비
+  "소고기 청경채 덮밥": "주말에 남은 소고기로 만드는", // 남은 재료
+  "된장찌개": "한 번 만들면 4번 먹는", // 주말 밀프렙 기본 (제철은 태그와 겹쳐서 안 씀)
+  "무 소고기국": "꽁꽁 언 몸을 녹여 줄", // 날씨 : 영하
+  "닭볶음탕": "OO님이 좋아했던", // 한 명만 좋아요
+};
+const REC_LINE_CLS = "text-[11px] text-neutral-500";
 const SHOP: Record<string, string[]> = {
   "된장찌개": ["두부 1모", "애호박 1/2개", "감자 1개", "시금치 한 줌", "된장", "대파 1대"],
   "무 소고기국": ["소고기 국거리 400g", "무 1/2개", "대파 1대", "다진 마늘", "국간장"],
@@ -88,9 +100,9 @@ const SHOP: Record<string, string[]> = {
 };
 // 제철 태그 : 레시피 재료(SHOP)에 그달 제철 식재료 탭에 보이는 재료가 있으면 그 재료 이름을 돌려줌
 // "굴소스"가 "굴"로 잡히지 않게 재료 이름이 통째로 같거나 "이름 + 띄어쓰기"로 시작할 때만 맞다고 봄
-function seasonOf(menu: string, month: number): string | null {
+function seasonOf(menu: string, month: number, season: SeasonData): string | null {
   const ings = SHOP[menu] ?? [];
-  const list = [...(SEASON[month] ?? []), ...(SEAFOOD[month] ?? []), ...(FRUIT[month] ?? [])];
+  const list = [...(season.veg[month] ?? []), ...(season.sea[month] ?? []), ...(season.fruit[month] ?? [])];
   for (const x of list) {
     const n = x.name.replace(/\(.*?\)/g, "").replace(/류$/, "").trim();
     if (ings.some((g) => g === n || g.startsWith(n + " "))) return x.name;
@@ -195,7 +207,9 @@ function Meta({ r }: { r: Recipe }) {
 }
 
 // ---------- 본체 ----------
-export default function Wireframe() {
+export default function Wireframe({ season }: { season: SeasonData }) {
+  // 제철 식재료 (Supabase) : 채소·고기 / 수산물 / 과일, 달별
+  const SEASON = season.veg, SEAFOOD = season.sea, FRUIT = season.fruit;
   // 화면 상태
   const [screen, setScreen] = useState<Screen>("login");
   const [history, setHistory] = useState<Screen[]>([]);
@@ -204,7 +218,7 @@ export default function Wireframe() {
   const [toast, setToast] = useState<string | null>(null);
   const [panel, setPanel] = useState(false);
   const [seasonMonth, setSeasonMonth] = useState(12); // 제철 식재료 : 보고 있는 달 (실제는 이번 달로 시작)
-  const [seasonIng, setSeasonIng] = useState(SEASON[12][0].name); // 제철 식재료 : 고른 재료
+  const [seasonIng, setSeasonIng] = useState(season.veg[12]?.[0]?.name ?? ""); // 제철 식재료 : 고른 재료
   const [shareOpen, setShareOpen] = useState(false); // 레시피 공유 시트
   const [nowMonth, setNowMonth] = useState(12); // 지금 달 (제철 태그용, 화면에 들어온 뒤 계산)
   const [todayLabel, setTodayLabel] = useState(""); // 오늘 날짜 "12/7(월)" (화면에 들어온 뒤 계산)
@@ -773,7 +787,8 @@ export default function Wireframe() {
                       <div className="h-16 w-16 shrink-0 rounded-lg bg-neutral-200" />
                       <div className="flex-1">
                         {ti < TOP_PICKS && <span className="mb-1 mr-1 inline-block rounded-full bg-neutral-800 px-2 py-0.5 text-[10px] text-white">오늘의 추천</span>}
-                        {seasonOf(r.name, nowMonth) && <span className={SEASON_TAG} title={"제철 : " + seasonOf(r.name, nowMonth)}>제철</span>}
+                        {seasonOf(r.name, nowMonth, season) && <span className={SEASON_TAG} title={"제철 : " + seasonOf(r.name, nowMonth, season)}>제철</span>}
+                        {ti < TOP_PICKS && REC_LINE[r.name] && <p className={REC_LINE_CLS}>{REC_LINE[r.name]}</p>}
                         <p className="text-sm font-semibold">{r.name}</p>
                         <Meta r={r} />
                       </div>
@@ -929,7 +944,8 @@ export default function Wireframe() {
                           <div className="h-16 w-16 shrink-0 rounded-lg bg-neutral-200" />
                           <div className="flex-1">
                             {i < WEEKEND_TOP && <span className="mb-1 mr-1 inline-block rounded-full bg-neutral-800 px-2 py-0.5 text-[10px] text-white">이번 주말 추천</span>}
-                            {seasonOf(r.name, nowMonth) && <span className={SEASON_TAG} title={"제철 : " + seasonOf(r.name, nowMonth)}>제철</span>}
+                            {seasonOf(r.name, nowMonth, season) && <span className={SEASON_TAG} title={"제철 : " + seasonOf(r.name, nowMonth, season)}>제철</span>}
+                            {i < WEEKEND_TOP && REC_LINE[r.name] && <p className={REC_LINE_CLS}>{REC_LINE[r.name]}</p>}
                             <p className="text-sm font-semibold">{r.name}</p>
                             <Meta r={r} />
                           </div>
@@ -1406,7 +1422,10 @@ export default function Wireframe() {
             <p className="text-sm font-semibold">{seasonMonth}월 제철 식재료</p>
             <p className="text-[11px] text-neutral-400">재료를 누르면 그 재료로 만드는 레시피가 나와요 · 레시피가 있는 재료만 보여요</p>
           </div>
-          {([["채소·고기", SEASON[seasonMonth]], ["수산물", SEAFOOD[seasonMonth]], ["과일", FRUIT[seasonMonth]]] as [string, { name: string; recipes: string[] }[]][])
+          {season.error && (
+            <p className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">제철 식재료를 불러오지 못했어요 · 잠시 뒤 다시 열어 주세요</p>
+          )}
+          {([["채소·고기", SEASON[seasonMonth] ?? []], ["수산물", SEAFOOD[seasonMonth] ?? []], ["과일", FRUIT[seasonMonth] ?? []]] as [string, { name: string; recipes: string[] }[]][])
             .map(([label, all]) => [label, all.filter((x) => x.recipes.length > 0)] as const) // 레시피가 있는 재료만 (막다른 화면 방지)
             .filter(([, items]) => items.length > 0)
             .map(([label, items]) => (
@@ -1470,7 +1489,7 @@ export default function Wireframe() {
               <p className="mt-1">고르는 법 · 보관법 한 줄 (이달의 식재료 상세)</p>
             </div>
           </div>
-          {([...SEASON[seasonMonth], ...SEAFOOD[seasonMonth], ...FRUIT[seasonMonth]].find((x) => x.name === seasonIng)?.recipes ?? []).map((n) => (
+          {([...(SEASON[seasonMonth] ?? []), ...(SEAFOOD[seasonMonth] ?? []), ...(FRUIT[seasonMonth] ?? [])].find((x) => x.name === seasonIng)?.recipes ?? []).map((n) => (
             <Card key={n} onClick={() => openRecipe({ name: n, time: "", pot: "", serving: "", kind: "season" })}>
               <div className="flex gap-3">
                 <div className="h-16 w-16 shrink-0 rounded-lg bg-neutral-200" />
@@ -1481,7 +1500,7 @@ export default function Wireframe() {
               </div>
             </Card>
           ))}
-          {([...SEASON[seasonMonth], ...SEAFOOD[seasonMonth], ...FRUIT[seasonMonth]].find((x) => x.name === seasonIng)?.recipes.length ?? 0) === 0 && (
+          {([...(SEASON[seasonMonth] ?? []), ...(SEAFOOD[seasonMonth] ?? []), ...(FRUIT[seasonMonth] ?? [])].find((x) => x.name === seasonIng)?.recipes.length ?? 0) === 0 && (
             <p className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">이 재료 레시피는 준비 중이에요 (식약처 레시피 DB에서 채울 예정)</p>
           )}
           <p className="text-[11px] text-neutral-400">못 먹는 것·알레르기 재료가 든 레시피는 여기서도 빼요</p>

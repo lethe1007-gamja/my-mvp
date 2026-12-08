@@ -1,6 +1,7 @@
 // 제철 식재료 1~12월 : 농촌진흥청 국립식량과학원 "농식품 올바로" 이달의 식재료 (https://www.nics.go.kr/food/kfi/foodMonth/list?menuId=PS03599)
 // 2026-12-07에 받아 옴. 공공데이터 API : 공공데이터포털 15168024 "농식품 이달의 식재료 목록정보" (이용 제한 없음, docs/05 2번)
 // 레시피는 같은 페이지 "이달의 레시피"를 이름에 재료가 들어간 것끼리 묶음 (원문 그대로, 우리 기준으로 고치지 않음)
+// ※ 2026-12-08부터 화면은 Supabase seasonal 표를 읽음 (getSeason.ts). 이 파일은 DB에 넣은 데이터의 원본 기록 (supabase/seed/seasonal.sql, *_seasonal_sort.sql을 여기서 만듦)
 
 export type SeasonIng = { name: string; recipes: string[] };
 
