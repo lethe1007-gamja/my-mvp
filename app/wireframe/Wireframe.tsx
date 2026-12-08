@@ -66,17 +66,18 @@ const WEEKEND: Recipe[] = [
 ];
 // 주말 밀프렙 : 위 3개 = 큐레이션 규칙으로 고른 후보 3개라고 가정하고 "이번 주말 추천" 태그를 붙임. 나머지는 같은 규칙을 통과한 메뉴 (예시)
 const WEEKEND_TOP = 3;
-// 랜덤 메뉴 예시 10개. 태그는 서비스 안 기록으로 계산 (최근 7일 [가정]) : 스크랩·공유·30대(연령대)·꺼내 먹기·둘 다 좋아요·많이 정한·다시 만든
+// 랜덤 메뉴 예시 10개 (+ 화면에서 이달 제철 원문 레시피를 섞음). 순위 태그는 서비스 안 기록으로 계산 (최근 7일 [가정]) : 스크랩·공유·꺼내 먹기·둘 다 좋아요·많이 정한·다시 만든
+// 순위 태그가 없으면 레시피 정보로 만든 태그로 채움 (randomTags)
 const RANDOM: { r: Recipe; tags: string[] }[] = [
   { r: WEEKEND[3], tags: ["스크랩 1위"] },
-  { r: TODAY[4], tags: ["30대 1위"] },
+  { r: TODAY[4], tags: [] },
   { r: WEEKEND[4], tags: ["공유 1위", "꺼내 먹기 1위"] },
   { r: TODAY[6], tags: ["둘 다 좋아요 1위"] },
   { r: WEEKEND[7], tags: ["이번 주 많이 정한"] },
   { r: TODAY[8], tags: ["스크랩 3위"] },
   { r: WEEKEND[8], tags: ["다시 만든 집 1위"] },
   { r: TODAY[7], tags: [] },
-  { r: WEEKEND[9], tags: ["30대 2위", "공유 3위"] },
+  { r: WEEKEND[9], tags: ["공유 3위"] },
   { r: TODAY[9], tags: ["스크랩 2위"] },
 ];
 // 추천 멘트 : 추천 태그가 붙은 맨 위 3개에만, 메뉴 이름 윗줄에 (docs/04_prd.md 큐레이션 규칙 "추천 멘트")
@@ -286,6 +287,33 @@ export default function Wireframe({ season }: { season: SeasonData }) {
   const blockedRecipe = (name: string) => allergyWords.some((w) => w.length >= 2 && name.includes(w)); // 예시 : 이름으로만 거름. 실제는 레시피 재료로
   const curIng = [...(season.veg[seasonMonth] ?? []), ...(season.sea[seasonMonth] ?? []), ...(season.fruit[seasonMonth] ?? [])].find((x) => x.name === seasonIng);
   const seasonRecipes = (curIng?.recipes ?? []).filter((n) => !blockedRecipe(n));
+  // 랜덤 메뉴 : 우리 레시피 + 이달 제철 원문 레시피(알레르기 확인한 것만 [가정 : 와이어프레임은 재료당 1개, 최대 4개])
+  const randomPool: { r: Recipe; tags: string[]; ing?: string }[] = [
+    ...RANDOM,
+    ...(season.veg[nowMonth] ?? [])
+      .filter((x) => !blockedIng(x.name))
+      .flatMap((x) => { const n = x.recipes.find((rn) => !blockedRecipe(rn)); return n ? [{ r: { name: n, time: "", pot: "", serving: "", kind: "season" as const, src: srcText(x.source) }, tags: [] as string[], ing: x.name }] : []; })
+      .slice(0, 4),
+  ];
+  const moveRandom = (d: number) => setRIdx((i) => (i + d + rOrder.length) % rOrder.length);
+  // 순위 태그가 없을 때 레시피 정보로 만드는 태그 (최대 2개)
+  const randomTags = (it: { r: Recipe; ing?: string }) => {
+    const r = it.r;
+    if (r.kind === "season") return ["제철 " + (it.ing ?? "")];
+    const t: string[] = [];
+    const min = parseInt(r.time);
+    if (min <= 15) t.push(min + "분 컷");
+    if (seasonOf(r.name, nowMonth, season)) t.push("제철");
+    if (r.pot.startsWith("팬")) t.push("팬 하나");
+    if (r.kind === "weekend" && r.serving.startsWith("4")) t.push("넉넉히 4번");
+    return t.slice(0, 2);
+  };
+  // 랜덤 메뉴 카드에서 물어보기 : 오늘 저녁은 홈 "물어본 오늘 저녁" 카드로, 주말은 주말 후보 보내기와 같게
+  const askFromRandom = (r: Recipe, msg: string) => {
+    setRandomAsk(null);
+    if (r.kind === "weekend") { setWeekendAsked([r.name]); setPicks([]); setStage("sent"); setToast(msg); return; }
+    sendAsk(msg, [r.name]);
+  };
   const [likes, setLikes] = useState<Set<string>>(new Set());
   const [likesTheirs, setLikesTheirs] = useState<Set<string>>(new Set());
   const [who, setWho] = useState<"me" | "you">("me"); // 좋아하는 메뉴 : 나 / 상대 전환
@@ -299,15 +327,19 @@ export default function Wireframe({ season }: { season: SeasonData }) {
   const [rOrder, setROrder] = useState<number[]>(() => RANDOM.map((_, i) => i));
   const [rIdx, setRIdx] = useState(0);
   const [dragX, setDragX] = useState<number | null>(null);
-  const moveRandom = (d: number) => setRIdx((i) => (i + d + RANDOM.length) % RANDOM.length);
+  const [randomAsk, setRandomAsk] = useState<Recipe | null>(null); // 랜덤 메뉴 카드에서 물어보기
   const [rating, setRating] = useState<{ me?: string; you?: string }>({});
   const [shop, setShop] = useState<Set<string>>(new Set());
 
   // 제철 식재료 : 고른 달이 보이도록 달 목록을 옮김
   useEffect(() => {
     if (screen === "season") document.getElementById("season-m-" + seasonMonth)?.scrollIntoView({ inline: "center", block: "nearest" });
-    if (screen === "shorts") { setROrder(RANDOM.map((_, i) => i).sort(() => Math.random() - 0.5)); setRIdx(0); } // eslint-disable-line react-hooks/set-state-in-effect
   }, [screen, seasonMonth]);
+  // 랜덤 메뉴 : 탭에 들어올 때마다 순서를 섞음
+  const poolLen = randomPool.length;
+  useEffect(() => {
+    if (screen === "shorts") { setROrder(Array.from({ length: poolLen }, (_, i) => i).sort(() => Math.random() - 0.5)); setRIdx(0); } // eslint-disable-line react-hooks/set-state-in-effect
+  }, [screen, poolLen]);
 
   // 주소 뒤 ?s=화면이름 으로 바로 열기 (예 : /wireframe?s=onb1)
   useEffect(() => {
@@ -1293,7 +1325,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
     ),
 
     shorts: (
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div className="relative flex flex-1 flex-col overflow-hidden">
         <Header title="랜덤 메뉴" />
         <p className="px-4 pt-3 text-center text-xs text-neutral-500">아무 생각 없이 넘겨 보세요 · 괜찮은 게 나올 때까지</p>
         <div
@@ -1305,7 +1337,11 @@ export default function Wireframe({ season }: { season: SeasonData }) {
           {rOrder.map((pi, i) => {
             const n = rOrder.length;
             const off = ((i - rIdx + n + Math.floor(n / 2)) % n) - Math.floor(n / 2); // 가운데 0, 왼쪽 -1, 오른쪽 +1 (끝과 처음이 이어짐)
-            const { r, tags } = RANDOM[pi];
+            const item = randomPool[pi];
+            if (!item) return null;
+            const { r } = item;
+            const rank = item.tags.length > 0; // 순위 태그(서비스 기록)가 있으면 그걸, 없으면 레시피 정보 태그
+            const tags = rank ? item.tags : randomTags(item);
             const center = off === 0;
             return (
               <div
@@ -1316,14 +1352,14 @@ export default function Wireframe({ season }: { season: SeasonData }) {
               >
                 <div className="mb-2 flex min-h-[22px] flex-wrap gap-1">
                   {tags.map((t, ti) => (
-                    <span key={t} className={"rounded-full px-2 py-0.5 text-[10px] " + (ti === 0 ? "bg-neutral-800 text-white" : "border border-neutral-400 text-neutral-600")}>{t}</span>
+                    <span key={t} className={"rounded-full px-2 py-0.5 text-[10px] " + (rank && ti === 0 ? "bg-neutral-800 text-white" : "border border-neutral-400 text-neutral-600")}>{t}</span>
                   ))}
                 </div>
                 <div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-neutral-200 text-[11px] text-neutral-400">완성 사진</div>
-                <p className="mt-3 text-[11px] text-neutral-400">{r.kind === "weekend" ? "주말 밀프렙" : "오늘 저녁 · 한 그릇"}</p>
+                <p className="mt-3 text-[11px] text-neutral-400">{r.kind === "weekend" ? "주말 밀프렙" : r.kind === "season" ? "제철 레시피 (공공데이터 원문)" : "오늘 저녁 · 한 그릇"}</p>
                 <p className="text-lg font-semibold">{r.name}</p>
                 <Meta r={r} />
-                <div className={"mt-4 grid grid-cols-[auto_1fr] gap-2 " + (center ? "" : "pointer-events-none")}>
+                <div className={"mt-4 grid gap-2 " + (r.kind === "season" ? "grid-cols-[auto_1fr] " : "grid-cols-[auto_1fr_1fr] ") + (center ? "" : "pointer-events-none")}>
                   <button
                     aria-label={scraps.includes(r.name) ? "스크랩 빼기" : "스크랩"}
                     onClick={(e) => { e.stopPropagation(); needLogin("스크랩한 레시피를 모아 보려면 로그인이 필요해요", () => { const on = scraps.includes(r.name); setScraps(on ? scraps.filter((x) => x !== r.name) : [...scraps, r.name]); setToast(on ? "스크랩을 뺐어요" : "스크랩했어요 · 프로필에서 모아 봐요"); }); }}
@@ -1331,12 +1367,31 @@ export default function Wireframe({ season }: { season: SeasonData }) {
                   >
                     {scraps.includes(r.name) ? "★" : "☆"}
                   </button>
+                  {r.kind !== "season" && <Btn ghost onClick={() => needLogin("상대에게 물어보려면 로그인이 필요해요", () => setRandomAsk(r))}>물어보기</Btn>}
                   <Btn onClick={() => openRecipe(r)}>자세히 보기</Btn>
                 </div>
               </div>
             );
           })}
         </div>
+        {randomAsk && (
+          <div className="absolute inset-0 z-30 flex flex-col bg-black/40" onClick={() => setRandomAsk(null)}>
+            <div className="mt-auto space-y-2 rounded-t-2xl bg-white p-4" onClick={(e) => e.stopPropagation()}>
+              <p className="text-sm font-semibold">{randomAsk.name} 물어보기</p>
+              <p className="text-[11px] text-neutral-500">{randomAsk.kind === "weekend" ? "상대가 고르면 주말 밀프렙 맨 위에 보여요" : "상대가 좋아요·별로예요로 답하면 홈 맨 위에 보여요"}</p>
+              <Btn onClick={() => askFromRandom(randomAsk, "공유 창이 열려요 · 카카오톡을 고르면 돼요")}>카카오톡·메신저로 물어보기</Btn>
+              {connected ? (
+                <Btn ghost onClick={() => askFromRandom(randomAsk, "OO님에게 물어봤어요 · 앱을 열면 보여요")}>OO님에게 물어보기 (앱 알림)</Btn>
+              ) : (
+                <div className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">
+                  상대를 초대하면 앱 안에서 바로 보낼 수 있어요{" "}
+                  <button className="font-semibold text-neutral-800 underline" onClick={() => { setRandomAsk(null); go("invite"); }}>초대하기</button>
+                </div>
+              )}
+              <Btn ghost onClick={() => askFromRandom(randomAsk, "링크를 복사했어요")}>링크 복사</Btn>
+            </div>
+          </div>
+        )}
         <div className="shrink-0 space-y-2 px-4 pb-4">
           <p className="text-center text-[11px] text-neutral-400">좌우로 넘겨 보세요 · 못 먹는 것·알레르기 메뉴는 안 나와요</p>
         </div>
