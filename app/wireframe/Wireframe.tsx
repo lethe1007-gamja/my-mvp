@@ -24,7 +24,8 @@ type Screen =
   | "avatar"
   | "season"
   | "seasonList"
-  | "askVote";
+  | "askVote"
+  | "notifs";
 type Tab = "today" | "weekend";
 type WeekStage = "none" | "sent" | "confirmed" | "cooked";
 
@@ -81,13 +82,13 @@ const RANDOM: { r: Recipe; tags: string[] }[] = [
   { r: TODAY[9], tags: ["스크랩 2위"] },
 ];
 // 추천 멘트 : 추천 태그가 붙은 맨 위 3개에만, 메뉴 이름 윗줄에 (docs/04_prd.md 큐레이션 규칙 "추천 멘트")
-// 예시 상황 [가정] : 오늘 비, 주말 영하, 주말에 무 소고기국을 정해 소고기가 남음. 실제로는 추천 이유(점수표)에서 골라 붙임
+// 예시 상황 [가정] : 오늘 비, 주말 추운 날(5도 이하), 주말에 무 소고기국을 정해 소고기가 남음. 실제로는 추천 이유(점수표)에서 골라 붙임
 const REC_LINE: Record<string, string> = {
   "참치 김치볶음밥": "둘 다 좋아했던", // 둘 다 좋아요
   "버섯 들깨 칼국수": "비가 오면 생각나는", // 날씨 : 비
   "소고기 청경채 덮밥": "주말에 남은 소고기로 만드는", // 남은 재료
   "된장찌개": "한 번 만들면 4번 먹는", // 주말 밀프렙 기본 (제철은 태그와 겹쳐서 안 씀)
-  "무 소고기국": "꽁꽁 언 몸을 녹여 줄", // 날씨 : 영하
+  "무 소고기국": "찬 바람 부는 날 몸을 녹여 줄", // 날씨 : 추운 날 (5도 이하, decisions C1)
   "닭볶음탕": "OO님이 좋아했던", // 한 명만 좋아요
 };
 const REC_LINE_CLS = "text-[11px] text-neutral-500";
@@ -240,6 +241,10 @@ export default function Wireframe({ season }: { season: SeasonData }) {
   const [tab, setTab] = useState<Tab>("today");
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [toastUndo, setToastUndo] = useState<(() => void) | null>(null); // 토스트 [되돌리기] (decisions B8)
+  const [notifSeen, setNotifSeen] = useState(false); // 알림 : 목록을 열면 점이 사라짐 (decisions B7)
+  const [askLink, setAskLink] = useState<"open" | "closed" | "expired">("open"); // 링크로 받은 사람 화면 상태 (decisions A4·B3)
+  const [leaveAsk, setLeaveAsk] = useState(false); // 탈퇴 확인 팝업 (decisions A7)
   const [panel, setPanel] = useState(false);
   const [seasonMonth, setSeasonMonth] = useState(12); // 제철 식재료 : 보고 있는 달 (실제는 이번 달로 시작)
   const [seasonIng, setSeasonIng] = useState(season.veg[12]?.[0]?.name ?? ""); // 제철 식재료 : 고른 재료
@@ -395,9 +400,11 @@ export default function Wireframe({ season }: { season: SeasonData }) {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 1800);
+    const t = setTimeout(() => { setToast(null); setToastUndo(null); }, toastUndo ? 5000 : 2500); // 보통 2~3초, 되돌리기 있으면 약 5초
     return () => clearTimeout(t);
-  }, [toast]);
+  }, [toast, toastUndo]);
+  // 되돌리기를 붙인 토스트
+  const undoToast = (msg: string, undo: () => void) => { setToastUndo(() => undo); setToast(msg); };
 
   const go = (s: Screen) => {
     setHistory((h) => [...h, screen]);
@@ -444,7 +451,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
     setPicks([]);
     setStage("sent");
     setAskOpen(false);
-    setToast(msg);
+    setToast(stage === "sent" ? msg + " · 이전 질문은 닫았어요" : msg);
   };
   // 레시피 화면에서 이 메뉴 하나를 물어봄
   const askRecipe = (msg: string) => {
@@ -458,11 +465,12 @@ export default function Wireframe({ season }: { season: SeasonData }) {
   const askList = askFor === "today" ? todayPicks : picks.map((i) => WEEKEND[i].name);
   // 오늘 저녁 후보를 상대에게 보냄
   const sendAsk = (msg: string, list: string[] = todayPicks) => {
+    const hadOpen = asked.length > 0 && askReply === null; // 답을 기다리던 질문이 있으면 닫음 (B3)
     setAsked(list);
     setAskReply(null);
     setTodayPicks([]);
     setAskOpen(false);
-    setToast(msg);
+    setToast(hadOpen ? msg + " · 이전 질문은 닫았어요" : msg);
   };
 
   // 꺼내 먹은 횟수·담아 둔 횟수 고치기 (잘못 눌렀을 때)
@@ -487,6 +495,14 @@ export default function Wireframe({ season }: { season: SeasonData }) {
       })}
     </div>
   );
+  // 헤더 고정 알림 종 (decisions B7) : 안 읽은 알림이 있으면 점
+  const bell = guest ? null : (
+    <button aria-label="알림" onClick={() => { setNotifSeen(true); go("notifs"); }} className="relative inline-flex h-8 w-8 items-center justify-center text-base">
+      🔔
+      {!notifSeen && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500" />}
+    </button>
+  );
+
 
   const screens: Record<Screen, React.ReactNode> = {
     login: (
@@ -510,7 +526,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
       <div className="flex flex-1 flex-col justify-center gap-4 p-6 text-center">
         <Box label="상대 프로필 이미지" h="h-20" />
         <p className="font-semibold">OO님의 우리 집에 들어갈까요?</p>
-        <p className="text-xs text-neutral-500">이미 만든 우리 집이 있다면, 내 입맛 칸만 OO님의 우리 집으로 합쳐져요</p>
+        <p className="text-xs text-neutral-500">이미 만든 우리 집이 있다면, 지금 기록은 지워지고 입맛·스크랩만 옮겨져요</p>
         <Btn
           onClick={() => {
             setConnected(true);
@@ -650,8 +666,10 @@ export default function Wireframe({ season }: { season: SeasonData }) {
             <p className="text-[11px] text-neutral-400">초대 코드</p>
             <p className="text-2xl font-semibold tracking-[0.3em]">K7P2QX</p>
           </Card>
+          <p className="text-[11px] text-neutral-400">만든 날부터 7일 동안 쓸 수 있어요 · 새로 만들면 이전 코드와 링크는 안 돼요</p>
           <Btn onClick={() => setToast("링크를 복사했어요 (예시)")}>링크 복사</Btn>
           <Btn ghost onClick={() => setToast("카카오톡 공유 (예시)")}>카카오톡으로 보내기</Btn>
+          <Btn ghost onClick={() => setToast("새 코드를 만들었어요 · 이전 코드는 이제 쓸 수 없어요")}>새 코드 만들기</Btn>
           <button onClick={() => reset("home")} className="w-full text-center text-xs text-neutral-400 underline">홈으로</button>
         </div>
       </div>
@@ -661,9 +679,12 @@ export default function Wireframe({ season }: { season: SeasonData }) {
       <div className="flex flex-1 flex-col overflow-hidden">
         <div className="flex h-12 shrink-0 items-center justify-between border-b border-neutral-200 bg-white px-4">
           <span className="text-sm font-semibold">우리 집</span>
+          <div className="flex items-center gap-2">
+          {bell}
           <div className="flex -space-x-2">
             <div className="h-7 w-7 rounded-full border-2 border-white bg-neutral-300" />
             <div className={"h-7 w-7 rounded-full border-2 border-white " + (connected ? "bg-neutral-400" : "border-dashed bg-neutral-100")} />
+          </div>
           </div>
         </div>
         <div className="flex-1 space-y-3 overflow-y-auto p-4">
@@ -716,7 +737,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
                             </span>
                             <span className="text-xs text-neutral-500">레시피 ›</span>
                           </button>
-                          <button aria-label={n + " 빼기"} onClick={() => { setDinner(dinner.filter((x) => x !== n)); setToast(n + " 뺐어요 · 아래 목록에 다시 보여요"); }} className="h-8 w-8 shrink-0 rounded-full text-base leading-none text-neutral-400">×</button>
+                          <button aria-label={n + " 빼기"} onClick={() => { const prev = dinner; setDinner(dinner.filter((x) => x !== n)); undoToast(n + "을(를) 뺐어요", () => setDinner(prev)); }} className="h-8 w-8 shrink-0 rounded-full text-base leading-none text-neutral-400">×</button>
                         </div>
                       );
                     })}
@@ -791,7 +812,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
                           </div>
                           {left > 0 ? (
                             <button
-                              onClick={() => needLogin("꺼내 먹은 기록을 저장하려면 로그인이 필요해요", () => { setEatenBy({ ...eatenBy, [m.name]: et + 1 }); setToast("꺼내 먹었어요 +1 · 잘못 눌렀으면 '수 고치기'"); })}
+                              onClick={() => needLogin("꺼내 먹은 기록을 저장하려면 로그인이 필요해요", () => { const prev = eatenBy; setEatenBy({ ...eatenBy, [m.name]: et + 1 }); undoToast(m.name + " 1번 꺼내 먹었어요", () => setEatenBy(prev)); })}
                               className="shrink-0 rounded-lg bg-neutral-800 px-3 py-2 text-xs text-white"
                             >
                               꺼내 먹었어요 +1
@@ -897,7 +918,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
                     <p className="text-[11px] text-neutral-500">{askList.join(" · ")}</p>
                     <Btn onClick={() => sendAskAny("공유 창이 열려요 · 카카오톡을 고르면 돼요")}>카카오톡·메신저로 물어보기</Btn>
                     {connected ? (
-                      <Btn ghost onClick={() => sendAskAny("OO님에게 물어봤어요 · 앱을 열면 보여요")}>OO님에게 물어보기 (앱 알림)</Btn>
+                      <Btn ghost onClick={() => sendAskAny("물어봤어요 · 답이 오면 알려 드려요")}>OO님에게 물어보기 (앱 알림)</Btn>
                     ) : (
                       <div className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">
                         상대를 초대하면 앱 안에서도 물어볼 수 있어요{" "}
@@ -1037,7 +1058,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
                   })}
                   {picks.length > 0 && (
                     <div className="sticky bottom-2 grid grid-cols-2 gap-2 pt-1">
-                      <Btn ghost onClick={() => needLogin("이번 주 메뉴를 저장하려면 로그인이 필요해요", () => { setMenus(picks.map((i) => WEEKEND[i])); setActive(0); setMadeBy({}); setEatenBy({}); setDoneBy({}); setShop(new Set()); setStage("confirmed"); setPicks([]); setToast(picks.length > 1 ? `${picks.length}개로 정했어요 · 각각 적은 양` : "이번 주말 메뉴를 정했어요"); })}>바로 정하기</Btn>
+                      <Btn ghost onClick={() => needLogin("이번 주 메뉴를 저장하려면 로그인이 필요해요", () => { setMenus(picks.map((i) => WEEKEND[i])); setActive(0); setMadeBy({}); setEatenBy({}); setDoneBy({}); setShop(new Set()); setStage("confirmed"); setPicks([]); setToast((picks.length > 1 ? `${picks.length}개로 정했어요 · 각각 적은 양` : "이번 주말 메뉴를 정했어요") + (shop.size ? " · 지난 장보기 체크를 비웠어요" : "")); })}>바로 정하기</Btn>
                       <Btn onClick={() => needLogin("상대에게 물어보려면 로그인이 필요해요", () => { setAskFor("weekend"); setAskOpen(true); })}>{picks.length}개 물어보기</Btn>
                     </div>
                   )}
@@ -1081,9 +1102,10 @@ export default function Wireframe({ season }: { season: SeasonData }) {
                               aria-label={m.name + " 빼기"}
                               onClick={() => {
                                 const next = menus.filter((x) => x.name !== m.name);
+                                const prevMenus = menus, prevShop = shop, prevStage = stage;
                                 setMenus(next); setActive(0); setShop(new Set());
-                                if (next.length === 0) { setStage("none"); setToast(m.name + " 뺐어요 · 다시 골라요"); }
-                                else setToast(m.name + " 뺐어요 · " + next.length + "개 만들어요");
+                                if (next.length === 0) setStage("none");
+                                undoToast(m.name + "을(를) 뺐어요", () => { setMenus(prevMenus); setShop(prevShop); setStage(prevStage); });
                               }}
                               className="absolute right-1.5 top-1.5 z-10 h-8 w-8 rounded-full text-base leading-none text-neutral-400"
                             >×</button>
@@ -1140,8 +1162,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
                                 }
                                 else next.push(r);
                                 setMenus(next);
-                                setShop(new Set());
-                                setToast((active < menus.length ? r.name + "(으)로 바꿨어요" : r.name + "도 만들어요 · 각각 적은 양") + (connected ? " · 상대에게도 보여요" : ""));
+                                setToast((active < menus.length ? r.name + "(으)로 바꿨어요" : r.name + "도 만들어요 · 각각 적은 양") + (shop.size ? " · 겹치는 재료는 체크를 남겼어요" : "") + (connected ? " · 상대에게도 보여요" : ""));
                               }}
                               className="shrink-0 rounded-lg border border-neutral-300 px-2.5 py-1.5 text-xs"
                             >
@@ -1283,7 +1304,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
               {recipeAsk && <p className="text-[11px] text-neutral-500">{recipe.kind === "weekend" ? "상대가 고르면 주말 밀프렙 맨 위에 보여요" : "상대가 좋아요·별로예요로 답하면 홈 맨 위에 보여요"}</p>}
               {recipeAsk && <Btn onClick={() => { setShareOpen(false); askRecipe("공유 창이 열려요 · 카카오톡을 고르면 돼요"); }}>카카오톡·메신저로 물어보기</Btn>}
               {connected ? (
-                <Btn ghost={recipeAsk} onClick={() => { setShareOpen(false); if (recipeAsk) askRecipe("OO님에게 물어봤어요 · 앱을 열면 보여요"); else setToast("OO님에게 보냈어요"); }}>{recipeAsk ? "OO님에게 물어보기 (앱 알림)" : "OO님에게 보내기 (앱 알림)"}</Btn>
+                <Btn ghost={recipeAsk} onClick={() => { setShareOpen(false); if (recipeAsk) askRecipe("물어봤어요 · 답이 오면 알려 드려요"); else setToast("OO님에게 보냈어요"); }}>{recipeAsk ? "OO님에게 물어보기 (앱 알림)" : "OO님에게 보내기 (앱 알림)"}</Btn>
               ) : (
                 <div className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">
                   상대를 초대하면 앱 안에서 바로 보낼 수 있어요{" "}
@@ -1326,7 +1347,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
 
     shorts: (
       <div className="relative flex flex-1 flex-col overflow-hidden">
-        <Header title="랜덤 메뉴" />
+        <Header title="랜덤 메뉴" right={bell} />
         <p className="px-4 pt-3 text-center text-xs text-neutral-500">아무 생각 없이 넘겨 보세요 · 괜찮은 게 나올 때까지</p>
         <div
           className="relative flex-1 touch-pan-y select-none overflow-hidden"
@@ -1381,7 +1402,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
               <p className="text-[11px] text-neutral-500">{randomAsk.kind === "weekend" ? "상대가 고르면 주말 밀프렙 맨 위에 보여요" : "상대가 좋아요·별로예요로 답하면 홈 맨 위에 보여요"}</p>
               <Btn onClick={() => askFromRandom(randomAsk, "공유 창이 열려요 · 카카오톡을 고르면 돼요")}>카카오톡·메신저로 물어보기</Btn>
               {connected ? (
-                <Btn ghost onClick={() => askFromRandom(randomAsk, "OO님에게 물어봤어요 · 앱을 열면 보여요")}>OO님에게 물어보기 (앱 알림)</Btn>
+                <Btn ghost onClick={() => askFromRandom(randomAsk, "물어봤어요 · 답이 오면 알려 드려요")}>OO님에게 물어보기 (앱 알림)</Btn>
               ) : (
                 <div className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">
                   상대를 초대하면 앱 안에서 바로 보낼 수 있어요{" "}
@@ -1426,7 +1447,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
       const prepN = REC.filter((r) => r.label === "다 만듦").length;
       return (
         <div className="flex flex-1 flex-col overflow-hidden">
-          <Header title="기록" />
+          <Header title="기록" right={bell} />
           <div className="flex-1 overflow-y-auto">
             <div className="p-4 pb-2">
               <p className="text-[11px] text-neutral-400">최근 2주 · 우리 집</p>
@@ -1468,7 +1489,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
 
     profile: (
       <div className="flex flex-1 flex-col overflow-hidden">
-        <Header title="프로필" />
+        <Header title="프로필" right={bell} />
         <div className="flex-1 space-y-4 overflow-y-auto p-4">
           <Card onClick={() => go("avatar")}>
             <div className="flex items-center gap-3">
@@ -1527,9 +1548,9 @@ export default function Wireframe({ season }: { season: SeasonData }) {
             <div className="space-y-1 pt-2 text-center">
               <div className="flex justify-center gap-4 text-xs text-neutral-500">
                 <button className="underline" onClick={() => { setToast("로그아웃했어요"); setScreen("login"); setHistory([]); }}>로그아웃</button>
-                <button className="underline" onClick={() => setToast("탈퇴 확인 팝업 (와이어프레임에선 생략)")}>탈퇴하기</button>
+                <button className="underline" onClick={() => setLeaveAsk(true)}>탈퇴하기</button>
               </div>
-              <p className="text-[11px] text-neutral-400">탈퇴하면 내 입맛·스크랩이 지워져요 · 우리 집 기록은 상대에게 남아요 [가정]</p>
+              <p className="text-[11px] text-neutral-400">탈퇴하면 내 입맛·스크랩이 지워져요 · 우리 집 기록은 “떠난 사람”으로 상대에게 남아요</p>
             </div>
           )}
         </div>
@@ -1538,7 +1559,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
 
     season: (
       <div className="flex min-h-0 flex-1 flex-col">
-        <Header title="제철 식재료" />
+        <Header title="제철 식재료" right={bell} />
         <div className="flex shrink-0 gap-1.5 overflow-x-auto border-b border-neutral-200 bg-white px-3 py-2">
           {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
             <button key={m} id={"season-m-" + m} onClick={() => setSeasonMonth(m)} className={"shrink-0 rounded-full px-3 py-1 text-xs " + (seasonMonth === m ? "bg-neutral-800 font-semibold text-white" : "bg-neutral-100 text-neutral-500")}>
@@ -1577,7 +1598,26 @@ export default function Wireframe({ season }: { season: SeasonData }) {
       </div>
     ),
 
-    askVote: (
+    askVote: askLink !== "open" ? (
+      // 링크로 받은 사람 : 새로 물어봐서 닫힌 링크 / 기간이 지난 링크 (decisions A4·B3)
+      <div className="flex flex-1 flex-col overflow-hidden">
+        <Header title="오늘 저녁 뭐 먹을까?" onBack={back} />
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+          {askLink === "closed" ? (
+            <>
+              <p className="font-semibold">새 질문이 있어요</p>
+              <p className="text-xs text-neutral-500">OO님이 다시 물어봐서 이 질문은 닫혔어요</p>
+              <div className="w-full pt-2"><Btn onClick={() => setAskLink("open")}>새 질문 보기</Btn></div>
+            </>
+          ) : (
+            <>
+              <p className="font-semibold">기간이 지난 링크예요</p>
+              <p className="text-xs text-neutral-500">오늘 저녁 질문은 다음 날 새벽 4시까지 답할 수 있어요 · OO님에게 다시 물어봐 달라고 해 주세요</p>
+            </>
+          )}
+        </div>
+      </div>
+    ) : (
       <div className="flex flex-1 flex-col overflow-hidden">
         <Header title="오늘 저녁 뭐 먹을까?" onBack={back} />
         <div className="flex-1 space-y-3 overflow-y-auto p-4">
@@ -1599,11 +1639,39 @@ export default function Wireframe({ season }: { season: SeasonData }) {
               </Card>
             );
           })}
-          <p className="text-[11px] text-neutral-400">상대가 보는 화면 예시예요 · 링크로 받으면 로그인 없이 볼 수 있어요 [가정]</p>
+          <p className="text-[11px] text-neutral-400">상대가 보는 화면 예시예요 · 링크로 받으면 로그인 없이 이 질문만 볼 수 있어요 · 답은 한 번, 다음 날 새벽 4시까지</p>
         </div>
         <div className="grid shrink-0 grid-cols-2 gap-2 p-4">
           <Btn ghost onClick={() => { setAskReply([]); back(); setToast("답을 보냈어요 · 다른 걸 찾아볼게요"); }}>다 별로예요</Btn>
           <Btn disabled={votes.length === 0} onClick={() => { if (!asked.length) setAsked(TODAY.slice(0, 2).map((r) => r.name)); setAskReply(votes); back(); setToast("답을 보냈어요"); }}>답 보내기</Btn>
+        </div>
+      </div>
+    ),
+
+    notifs: (
+      // 알림 목록 (decisions B7) : 상대가 한 일 4가지만, 최신이 위, 최근 2주
+      <div className="flex flex-1 flex-col overflow-hidden">
+        <Header title="알림" onBack={back} />
+        <div className="flex-1 overflow-y-auto">
+          {[
+            { d: "오늘", t: "18:12", text: "OO님이 오늘 저녁 질문에 답했어요", sub: "참치 김치볶음밥 좋아요", to: () => { setTab("today"); reset("home"); } },
+            { d: "오늘", t: "12:40", text: "OO님이 오늘 저녁 메뉴를 물어봤어요", sub: "후보 2개", to: () => { setAskLink("open"); go("askVote"); } },
+            { d: "12월 6일 (토)", t: "10:05", text: "OO님이 이번 주말 메뉴를 정했어요", sub: "무 소고기국", to: () => { setTab("weekend"); reset("home"); } },
+            { d: "12월 5일 (금)", t: "21:30", text: "OO님이 레시피를 공유했어요", sub: "닭개장", to: () => { setRecipe(WEEKEND[0]); go("recipe"); } },
+          ].map((n, i, arr) => (
+            <div key={i}>
+              {(i === 0 || arr[i - 1].d !== n.d) && <p className="bg-neutral-100 px-4 py-1.5 text-[11px] text-neutral-500">{n.d}</p>}
+              <button onClick={n.to} className="flex w-full items-start gap-3 border-b border-neutral-100 px-4 py-3 text-left">
+                <span className="w-10 shrink-0 text-[11px] text-neutral-400">{n.t}</span>
+                <span className="flex-1">
+                  <span className="block text-sm">{n.text}</span>
+                  <span className="block text-[11px] text-neutral-500">{n.sub}</span>
+                </span>
+                <span className="text-xs text-neutral-400">›</span>
+              </button>
+            </div>
+          ))}
+          <p className="p-4 text-center text-[11px] text-neutral-400">최근 2주 알림이에요 · 물어보기·답·주말 메뉴·공유만 알려 드려요</p>
         </div>
       </div>
     ),
@@ -1671,7 +1739,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
 
   const jump: [Screen, string][] = [
     ["login", "로그인"], ["onb1", "온보딩 1"], ["onb2", "온보딩 2"], ["invitePrompt", "초대 묻기"], ["invite", "초대 링크"],
-    ["code", "코드 입력"], ["home", "홈"], ["review", "평가"], ["shorts", "랜덤 메뉴"], ["season", "제철 식재료"], ["records", "기록"], ["profile", "프로필"], ["avatar", "이미지 고르기"], ["askVote", "상대 : 오늘 저녁 고르기"],
+    ["code", "코드 입력"], ["home", "홈"], ["review", "평가"], ["shorts", "랜덤 메뉴"], ["season", "제철 식재료"], ["records", "기록"], ["profile", "프로필"], ["avatar", "이미지 고르기"], ["askVote", "상대 : 오늘 저녁 고르기"], ["notifs", "알림"],
   ];
 
   return (
@@ -1710,6 +1778,21 @@ export default function Wireframe({ season }: { season: SeasonData }) {
           </div>
         </div>
       )}
+      {/* 탈퇴 확인 팝업 (decisions A7) */}
+      {leaveAsk && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={() => setLeaveAsk(false)}>
+          <div className="w-full max-w-[390px] space-y-2 rounded-t-2xl bg-white p-5 text-neutral-900 sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+            <p className="text-base font-semibold">정말 탈퇴할까요?</p>
+            <ul className="list-disc space-y-1 pb-1 pl-5 text-sm text-neutral-600">
+              <li>내 계정·입맛·스크랩이 지워져요</li>
+              <li>{connected ? "우리 집 기록은 \"떠난 사람\"으로 OO님에게 남고, 내 자리는 비어요" : "혼자 쓰던 우리 집과 기록도 모두 지워져요"}</li>
+              <li>같은 계정으로 다시 가입하면 처음부터 시작해요</li>
+            </ul>
+            <Btn onClick={() => { setLeaveAsk(false); setToast("탈퇴했어요"); setScreen("login"); setHistory([]); }}>탈퇴하기</Btn>
+            <button onClick={() => setLeaveAsk(false)} className="w-full py-2 text-sm text-neutral-500">취소</button>
+          </div>
+        </div>
+      )}
       {/* 로그인 필요 팝업 */}
       {loginAsk && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={() => setLoginAsk(null)}>
@@ -1741,7 +1824,12 @@ export default function Wireframe({ season }: { season: SeasonData }) {
           </nav>
         )}
 
-        {toast && <div className="absolute bottom-24 left-1/2 -translate-x-1/2 rounded-full bg-neutral-800 px-4 py-2 text-xs text-white">{toast}</div>}
+        {toast && (
+          <div className="absolute bottom-24 left-1/2 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full bg-neutral-800 px-4 py-2 text-xs text-white">
+            <span>{toast}</span>
+            {toastUndo && <button onClick={() => { toastUndo(); setToast(null); setToastUndo(null); }} className="font-semibold underline">되돌리기</button>}
+          </div>
+        )}
 
 
         {panel && (
@@ -1756,6 +1844,15 @@ export default function Wireframe({ season }: { season: SeasonData }) {
                 <label className="flex items-center justify-between"><span>비회원</span><input type="checkbox" checked={guest} onChange={(e) => setGuest(e.target.checked)} /></label>
                 <label className="flex items-center justify-between"><span>상대와 연결됨</span><input type="checkbox" checked={connected} onChange={(e) => setConnected(e.target.checked)} /></label>
                 <label className="flex items-center justify-between"><span>초대 링크로 들어온 사람</span><input type="checkbox" checked={joiner} onChange={(e) => setJoiner(e.target.checked)} /></label>
+                <label className="flex items-center justify-between">
+                  <span>링크로 받은 화면</span>
+                  <select value={askLink} onChange={(e) => setAskLink(e.target.value as "open" | "closed" | "expired")} className="rounded border px-2 py-1">
+                    <option value="open">답하기</option>
+                    <option value="closed">새 질문이 있음</option>
+                    <option value="expired">기간 지남</option>
+                  </select>
+                </label>
+                <label className="flex items-center justify-between"><span>알림 안 읽음</span><input type="checkbox" checked={!notifSeen} onChange={(e) => setNotifSeen(!e.target.checked)} /></label>
                 <label className="flex items-center justify-between"><span>지난주 평가 안 함</span><input type="checkbox" checked={!reviewed} onChange={(e) => setReviewed(!e.target.checked)} /></label>
                 <label className="flex items-center justify-between">
                   <span>담아 둔 횟수</span>
