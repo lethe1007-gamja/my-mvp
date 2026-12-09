@@ -1,0 +1,50 @@
+// 개인정보처리방침 (초안). 구글 로그인 앱 게시에 필요한 공개 주소. 정식 출시 전에 다시 씀
+export const metadata = { title: "개인정보처리방침 · DinPick" };
+
+export default function Page() {
+  return (
+    <main className="mx-auto max-w-2xl space-y-6 p-6 text-sm leading-relaxed">
+      <h1 className="text-xl font-semibold">개인정보처리방침</h1>
+      <p className="text-neutral-500">시행일 : 2026년 12월 10일</p>
+      <p>DinPick(이하 “서비스”)은 두 사람이 함께 저녁 메뉴를 정하도록 돕는 서비스예요. 서비스는 아래처럼 개인정보를 다뤄요.</p>
+
+      <section className="space-y-2">
+        <h2 className="font-semibold">1. 모으는 정보</h2>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>구글 로그인 정보 : 이메일 주소, 이름, 프로필 사진</li>
+          <li>서비스를 쓰면서 남기는 정보 : 좋아하는 메뉴·피하는 재료·알레르기 설정, 메뉴 기록, 별점, 스크랩</li>
+          <li>로그인 유지를 위한 쿠키</li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-semibold">2. 쓰는 곳</h2>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>로그인과 계정 확인</li>
+          <li>우리 집(두 사람) 메뉴 추천과 기록 보여 주기</li>
+        </ul>
+        <p>광고나 판매에는 쓰지 않아요.</p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-semibold">3. 맡기는 곳</h2>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Supabase : 데이터 저장과 로그인 처리</li>
+          <li>Vercel : 사이트 운영</li>
+          <li>Google : 구글 계정 로그인</li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-semibold">4. 보관과 삭제</h2>
+        <p>탈퇴할 때까지 보관하고, 탈퇴하면 지워요. 함께 쓰던 상대가 있으면 함께 남긴 기록은 “떠난 사람”으로 표시되어 남아요.</p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-semibold">5. 문의</h2>
+        <p>개인정보 확인·수정·삭제 요청은 아래 이메일로 보내 주세요.</p>
+        <p>lethe1007@gmail.com</p>
+      </section>
+    </main>
+  );
+}
