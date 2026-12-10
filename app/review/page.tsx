@@ -1,19 +1,20 @@
 // S26 : 지난 주말 메뉴 평가. 메뉴마다 나·상대 반응, 꺼내 먹은 번 수 확인
 import { Suspense } from "react";
 import { connection } from "next/server";
-import Link from "next/link";
 import { createClient } from "@/utils/supabase/server";
 import { getMyHousehold } from "@/utils/supabase/household";
 import { pendingReviewRound } from "@/utils/review";
+import { BackHeader, LinkBtn, Screen } from "@/components/ui";
 import ReviewForm from "./ReviewForm";
 
 export default function Page() {
   return (
-    <main className="mx-auto max-w-sm space-y-4 p-4">
-      <Suspense fallback={<p className="text-sm">불러오는 중…</p>}>
+    <Screen>
+      <BackHeader title="지난 주말 메뉴" />
+      <Suspense fallback={<p className="p-4 text-sm text-neutral-500">불러오는 중…</p>}>
         <Review />
       </Suspense>
-    </main>
+    </Screen>
   );
 }
 
@@ -24,11 +25,13 @@ async function Review() {
   const round = await pendingReviewRound(supabase);
   if (!round)
     return (
-      <div className="space-y-3 text-center">
-        <p className="pt-10 font-semibold">평가할 지난 주말 메뉴가 없어요</p>
-        <Link href="/home" className="text-xs text-neutral-500 underline">
-          홈으로
-        </Link>
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+        <p className="font-semibold">평가할 지난 주말 메뉴가 없어요</p>
+        <div className="w-full pt-2">
+          <LinkBtn href="/home" ghost>
+            홈으로
+          </LinkBtn>
+        </div>
       </div>
     );
 
@@ -43,7 +46,7 @@ async function Review() {
   const { data: seatIds } = await supabase.from("seats").select("id, slot, user_id").order("slot");
   const me = seatIds?.find((s) => s.user_id === user.id);
   const partner = seatIds?.find((s) => s.id !== me?.id);
-  if (!me || !partner || seats.length < 2) return <p className="text-sm">우리 집 정보를 찾을 수 없어요</p>;
+  if (!me || !partner || seats.length < 2) return <p className="p-4 text-sm">우리 집 정보를 찾을 수 없어요</p>;
 
   return (
     <ReviewForm

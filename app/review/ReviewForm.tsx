@@ -1,11 +1,14 @@
 "use client";
-// S26 : [나 좋아요/별로예요] [상대 좋아요/별로예요], 꺼내 먹은 번 수 −/+, [평가 보내기] / [건너뛰기]
+// S26 : 지난 주말 메뉴 평가 (와이어프레임 review). 메뉴마다 [나]·[상대] 좋아요 / 별로예요 / 못 먹어요, 꺼내 먹은 번 수 −/+, [건너뛰기] / [완료]
+// "못 먹어요"는 그 사람의 못 먹는 메뉴 목록으로 옮김 → 다음부터 추천에서 빠짐 (PRD 큐레이션 규칙 거부권)
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
+import { Btn, Card, Chip, Stepper } from "@/components/ui";
 
 type Item = { id: string; name: string; stored: number; eaten: number };
-type Val = "like" | "dislike" | undefined;
+type Val = "like" | "dislike" | "cant" | undefined;
+const LABEL = { like: "좋아요", dislike: "별로예요", cant: "못 먹어요" } as const;
 
 export default function ReviewForm({ roundId, meSeat, partnerSeat, items }: { roundId: string; meSeat: string; partnerSeat: string; items: Item[] }) {
   const router = useRouter();
@@ -38,55 +41,50 @@ export default function ReviewForm({ roundId, meSeat, partnerSeat, items }: { ro
     router.refresh();
   }
 
-  const pair = (item: string, seat: string, label: string) => (
-    <div className="flex items-center gap-2">
-      <span className="w-8 text-xs text-neutral-500">{label}</span>
-      {(["like", "dislike"] as const).map((v) => {
-        const on = vals[key(item, seat)] === v;
-        return (
-          <button
-            key={v}
-            onClick={() => set(item, seat, v)}
-            className={"flex-1 rounded-full border py-1.5 text-xs " + (on ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300 text-neutral-600")}
-          >
-            {v === "like" ? "좋아요" : "별로예요"}
-          </button>
-        );
-      })}
+  const row = (item: string, seat: string, label: string) => (
+    <div className="space-y-1.5">
+      <p className="text-xs text-neutral-500">{label}</p>
+      <div className="grid grid-cols-3 gap-2">
+        {(["like", "dislike", "cant"] as const).map((v) => (
+          <Chip key={v} label={LABEL[v]} on={vals[key(item, seat)] === v} onClick={() => set(item, seat, v)} />
+        ))}
+      </div>
     </div>
   );
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-base font-semibold">지난 주말 메뉴 어땠어요?</h1>
-      <p className="text-xs text-neutral-500">상대가 아직 안 눌렀으면 메신저 답을 보고 대신 눌러도 돼요</p>
-      {items.map((i) => (
-        <div key={i.id} className="space-y-2 rounded-xl border border-neutral-200 p-3">
-          <p className="text-sm font-semibold">{i.name}</p>
-          {pair(i.id, meSeat, "나")}
-          {pair(i.id, partnerSeat, "상대")}
-          <div className="flex items-center gap-2 pt-1 text-xs">
-            <span className="flex-1 text-neutral-600">
-              {i.stored}번 담아 둔 것 중 {counts[i.id]}번 꺼내 먹었어요. 맞아요?
-            </span>
-            <button onClick={() => setCounts({ ...counts, [i.id]: Math.max(0, counts[i.id] - 1) })} className="h-7 w-7 rounded-full border border-neutral-300">
-              −
-            </button>
-            <button onClick={() => setCounts({ ...counts, [i.id]: Math.min(i.stored, counts[i.id] + 1) })} className="h-7 w-7 rounded-full border border-neutral-300">
-              +
-            </button>
-          </div>
+    <>
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+        <div>
+          <p className="font-semibold">{items.map((i) => i.name).join(" · ")} 어땠어요?</p>
+          <p className="mt-0.5 text-[11px] text-neutral-500">상대가 아직 안 눌렀으면 메신저 답을 보고 대신 눌러도 돼요</p>
         </div>
-      ))}
-      {error && <p className="rounded-lg bg-red-50 p-2 text-xs text-red-600">{error}</p>}
-      <div className="grid grid-cols-2 gap-2">
-        <button disabled={busy} onClick={skip} className="rounded-xl border border-neutral-300 py-3 text-sm font-semibold disabled:text-neutral-300">
-          건너뛰기
-        </button>
-        <button disabled={busy} onClick={submit} className="rounded-xl bg-neutral-900 py-3 text-sm font-semibold text-white disabled:bg-neutral-300">
-          평가 보내기
-        </button>
+        {items.map((i) => (
+          <Card key={i.id}>
+            <p className="mb-3 text-sm font-semibold">{i.name}</p>
+            <div className="space-y-3">
+              {row(i.id, meSeat, "나")}
+              {row(i.id, partnerSeat, "상대")}
+            </div>
+            <div className="mt-3 flex items-center gap-2 border-t border-neutral-200 pt-3 text-sm">
+              <p className="flex-1">
+                담아 둔 {i.stored}번 중 <b>{counts[i.id]}번</b> 꺼내 먹었어요. 맞아요? <span className="text-[11px] text-neutral-500">틀리면 고쳐 주세요</span>
+              </p>
+              <Stepper value={counts[i.id]} min={0} max={i.stored} onChange={(v) => setCounts({ ...counts, [i.id]: v })} />
+            </div>
+          </Card>
+        ))}
+        <p className="text-[11px] text-neutral-400">&ldquo;못 먹어요&rdquo;는 못 먹는 목록으로 옮겨서 다음부터 추천하지 않아요</p>
+        {error && <p className="rounded-lg bg-red-50 p-2 text-xs text-red-600">{error}</p>}
       </div>
-    </div>
+      <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-neutral-200 p-4">
+        <Btn ghost disabled={busy} onClick={skip}>
+          건너뛰기
+        </Btn>
+        <Btn disabled={busy} onClick={submit}>
+          완료
+        </Btn>
+      </div>
+    </>
   );
 }

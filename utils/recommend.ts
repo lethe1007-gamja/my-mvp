@@ -5,7 +5,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { RecipeInfo } from "./recipeTags";
 
-type SeatTaste = { liked_kinds: number[] | null; avoid_ids: number[] | null; allergen_names: string[] | null };
+type SeatTaste = { liked_kinds: number[] | null; avoid_ids: number[] | null; allergen_names: string[] | null; avoid_recipe_ids?: number[] | null };
 type Row = {
   id: number;
   name: string;
@@ -43,7 +43,7 @@ export async function candidates(supabase: SupabaseClient, seats: SeatTaste[], k
     const id = r.prep_items?.recipe_id;
     if (id === undefined) continue;
     const cur = rated.get(id) ?? { like: new Set<string>(), dislike: new Set<string>() };
-    (r.value === "like" ? cur.like : cur.dislike).add(r.seat_id);
+    (r.value === "like" ? cur.like : cur.dislike).add(r.seat_id); // 못 먹어요(cant)도 별로예요로 셈 (어차피 아래에서 빠짐)
     rated.set(id, cur);
   }
   const rateScore = (id: number) => {
@@ -55,11 +55,13 @@ export async function candidates(supabase: SupabaseClient, seats: SeatTaste[], k
   const cooled = new Set((recent ?? []).map((r) => r.recipe_id as number));
 
   const allergens = new Set(seats.flatMap((s) => s.allergen_names ?? []));
+  // 평가에서 "못 먹어요"를 고른 메뉴 (두 사람 중 한 명이라도)
+  const cantEat = new Set(seats.flatMap((s) => s.avoid_recipe_ids ?? []));
   const avoidGroups = new Set((avoidItems ?? []).filter((a) => a.match_kind === "group").map((a) => a.match_value));
   const avoidTastes = new Set((avoidItems ?? []).filter((a) => a.match_kind === "taste").map((a) => a.match_value));
 
   const passed = ((recipes ?? []) as unknown as Row[]).filter((r) => {
-    if (cooled.has(r.id)) return false;
+    if (cooled.has(r.id) || cantEat.has(r.id)) return false;
     const ings = r.recipe_ingredients.map((ri) => ri.ingredients).filter((i) => i !== null);
     if (ings.some((i) => i.ingredient_allergens.some((a) => allergens.has(a.allergen)))) return false;
     if (ings.some((i) => avoidGroups.has(i.name) || (i.groups ?? []).some((g) => avoidGroups.has(g)))) return false;
