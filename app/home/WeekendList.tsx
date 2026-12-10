@@ -8,7 +8,7 @@ import type { Candidate } from "@/utils/recommend";
 
 const MAX = 3;
 export type Asked = { token: string; names: string[]; likedIds: number[]; answer: { allBad: boolean; liked: string[] } | null };
-export type Decided = { id: number; name: string; stored: number | null; done: boolean };
+export type Decided = { itemId: string; id: number; name: string; servings: number | null; stored: number | null; done: boolean };
 const askUrl = (token: string) => `${window.location.origin}/ask/${token}`;
 
 export default function WeekendList({ list, asked, decided }: { list: Candidate[]; asked: Asked | null; decided: Decided[] }) {
@@ -87,10 +87,7 @@ export default function WeekendList({ list, asked, decided }: { list: Candidate[
             </Link>
           </div>
           {decided.map((d) => (
-            <Link key={d.id} href={`/recipes/${d.id}`} className="block rounded-xl bg-neutral-900 p-3 text-white">
-              <p className="text-sm font-semibold">{d.name}</p>
-              <p className="text-xs text-neutral-300">{d.done ? `담아 둔 ${d.stored ?? 0}번` : "아직 안 만들었어요"}</p>
-            </Link>
+            <DecidedCard key={d.itemId} d={d} onSaved={(t) => { flash(t); router.refresh(); }} />
           ))}
           {room > 0 && <p className="text-[11px] text-neutral-400">아래에서 {room}개 더 정할 수 있어요</p>}
         </div>
@@ -192,6 +189,57 @@ export default function WeekendList({ list, asked, decided }: { list: Candidate[
       )}
 
       {msg && <div className="fixed inset-x-0 bottom-24 mx-auto w-fit rounded-full bg-neutral-900 px-4 py-2 text-xs text-white">{msg}</div>}
+    </div>
+  );
+}
+
+// S18 : 결정 메뉴 카드. 아직 안 만들었으면 "몇 번 먹을 만큼 담아 뒀어요?" −/+ [완료], 완료했으면 담아 둔 번 수와 [고치기]
+function DecidedCard({ d, onSaved }: { d: Decided; onSaved: (msg: string) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [count, setCount] = useState(d.stored ?? d.servings ?? 3);
+  const [busy, setBusy] = useState(false);
+
+  async function save() {
+    setBusy(true);
+    const { error } = await createClient().rpc("finish_prep_item", { p_item_id: d.itemId, p_count: count });
+    setBusy(false);
+    if (error) return onSaved("저장하지 못했어요. 다시 시도해 주세요");
+    setEditing(false);
+    onSaved(d.done ? "담아 둔 번 수를 고쳤어요" : `${d.name} ${count}번 담아 뒀어요`);
+  }
+
+  const open = !d.done || editing;
+  return (
+    <div className="space-y-2 rounded-xl bg-neutral-900 p-3 text-white">
+      <div className="flex items-center justify-between">
+        <Link href={`/recipes/${d.id}`} className="text-sm font-semibold underline-offset-2 hover:underline">
+          {d.name}
+        </Link>
+        {d.done && !editing && (
+          <button onClick={() => setEditing(true)} className="text-xs text-neutral-300 underline">
+            고치기
+          </button>
+        )}
+      </div>
+      {open ? (
+        <>
+          <p className="text-xs text-neutral-300">{d.done ? "담아 둔 번 수 고치기" : "다 만들었으면 몇 번 먹을 만큼 담아 뒀어요?"}</p>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setCount(Math.max(0, count - 1))} className="h-8 w-8 rounded-full bg-white/15 text-sm">
+              −
+            </button>
+            <span className="w-12 text-center text-sm font-semibold">{count}번</span>
+            <button onClick={() => setCount(Math.min(20, count + 1))} className="h-8 w-8 rounded-full bg-white/15 text-sm">
+              +
+            </button>
+            <button disabled={busy} onClick={save} className="ml-auto rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-neutral-900 disabled:opacity-50">
+              {d.done ? "저장" : "완료"}
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className="text-xs text-neutral-300">담아 둔 {d.stored ?? 0}번</p>
+      )}
     </div>
   );
 }
