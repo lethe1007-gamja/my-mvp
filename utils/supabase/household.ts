@@ -6,6 +6,6 @@ export async function getMyHousehold() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data: seats } = await supabase.from("seats").select("slot, user_id, name").order("slot");
+  const { data: seats } = await supabase.from("seats").select("slot, user_id, name, liked_kinds, liked_self").order("slot");
   return { user, seats: seats ?? [] };
 }

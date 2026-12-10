@@ -1,36 +1,41 @@
+// S4 : 좋아하는 메뉴 고르기 (온보딩 1). 메뉴 카드와 두 자리의 입맛을 읽어서 고르는 화면에 넘김
 import { Suspense } from "react";
 import LogoutButton from "../../LogoutButton";
+import { createClient } from "@/utils/supabase/server";
 import { getMyHousehold } from "@/utils/supabase/household";
+import LikesPicker from "./LikesPicker";
 
 export default function Page() {
   return (
-    <main className="mx-auto max-w-sm space-y-4 p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">1 / 2 좋아하는 메뉴</h1>
+    <main className="mx-auto flex min-h-dvh max-w-sm flex-col">
+      <div className="flex items-center justify-between p-4">
+        <h1 className="text-base font-semibold">1 / 2 좋아하는 메뉴</h1>
         <LogoutButton />
       </div>
-      <p className="text-sm text-neutral-500">처음 로그인하면 여기로 와요. 메뉴 고르기는 S4에서 만들어요</p>
-      <Suspense fallback={<p className="text-sm">불러오는 중…</p>}>
-        <MyHousehold />
+      <Suspense fallback={<p className="p-4 text-sm">불러오는 중…</p>}>
+        <Picker />
       </Suspense>
     </main>
   );
 }
 
-// 로그인 정보를 읽는 부분 (요청마다 읽어서 Suspense 안에 둠)
-async function MyHousehold() {
+async function Picker() {
   const { user, seats } = await getMyHousehold();
+  const supabase = await createClient();
+  const { data: kinds } = await supabase.from("menu_kinds").select("id, name, image_url").order("sort");
+  const mine = seats.find((s) => s.user_id === user.id);
+  const theirs = seats.find((s) => s.slot !== mine?.slot);
+  if (!mine || !theirs) return <p className="p-4 text-sm">우리 집 정보를 찾을 수 없어요. 다시 로그인해 주세요</p>;
   return (
-    <div className="space-y-2 rounded-lg border border-neutral-200 p-3 text-sm">
-      <p>로그인 : {user.email ?? "이메일 없음"}</p>
-      <p>우리 집 자리</p>
-      <ul className="list-disc pl-5">
-        {seats.map((s) => (
-          <li key={s.slot}>
-            자리 {s.slot} : {s.user_id === user.id ? "나" : s.user_id ? "상대" : "빈자리"}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <LikesPicker
+      kinds={kinds ?? []}
+      me={{ slot: mine.slot, liked: mine.liked_kinds ?? [] }}
+      partner={{
+        slot: theirs.slot,
+        liked: theirs.liked_kinds ?? [],
+        // 상대가 직접 고른 칸은 보기만 (A2)
+        locked: Boolean(theirs.user_id) && theirs.liked_self,
+      }}
+    />
   );
 }
