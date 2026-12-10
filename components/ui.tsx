@@ -166,7 +166,7 @@ const NAV: [string | null, string][] = [
   ["/home", "홈"],
   [null, "랜덤 메뉴"],
   [null, "제철 식재료"],
-  [null, "기록"],
+  ["/records", "기록"],
   ["/profile", "프로필"],
 ];
 export function BottomNav() {
