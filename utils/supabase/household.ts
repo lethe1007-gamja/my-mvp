@@ -14,7 +14,7 @@ export async function getMyHousehold() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data: seats } = await supabase.from("seats").select(SEAT_COLS).order("slot");
+  const { data: seats } = await supabase.from("seats").select(SEAT_COLS).not("slot", "is", null).order("slot");
   return { user, seats: seats ?? [] };
 }
 
@@ -35,7 +35,7 @@ export const getViewer = cache(async () => {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (user) {
-    const { data: seats } = await supabase.from("seats").select(SEAT_COLS).order("slot");
+    const { data: seats } = await supabase.from("seats").select(SEAT_COLS).not("slot", "is", null).order("slot");
     return { user, guest: false as const, seats: seats ?? [], mySlot: (seats ?? []).find((s) => s.user_id === user.id)?.slot ?? null };
   }
   const g = parseGuest((await cookies()).get(GUEST_COOKIE)?.value);

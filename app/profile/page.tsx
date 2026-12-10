@@ -1,11 +1,12 @@
 // S30 : 프로필 (와이어프레임 profile). 내 이미지·부르는 이름, 내 입맛, 우리 집, 로그아웃
-// 스크랩(S22)·탈퇴(S31)는 다음 슬라이스
+// S31 : 맨 아래 [탈퇴하기]. 스크랩(S22)은 다음 슬라이스
 import { Suspense } from "react";
 import Link from "next/link";
 import { getViewer } from "@/utils/supabase/household";
 import { avatarLabel, josa, partnerName } from "@/utils/profile";
 import { Avatar, BottomNav, Card, Header, LinkBtn, Screen } from "@/components/ui";
 import LogoutButton from "../LogoutButton";
+import LeaveButton from "./LeaveButton";
 
 export default function Page() {
   return (
@@ -81,8 +82,11 @@ async function Body() {
 
       <div className="space-y-1 pt-6 text-center">
         <p className="text-[11px] text-neutral-400">{user?.email}</p>
-        <LogoutButton />
-        <p className="text-[11px] text-neutral-400">스크랩·탈퇴는 준비 중이에요</p>
+        <div className="flex justify-center gap-4">
+          <LogoutButton />
+          <LeaveButton partner={joined ? youName : null} />
+        </div>
+        <p className="text-[11px] text-neutral-400">탈퇴하면 내 입맛이 지워져요 · 우리 집 기록은 “떠난 사람”으로 상대에게 남아요</p>
       </div>
     </>
   );

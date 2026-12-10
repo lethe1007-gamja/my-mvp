@@ -44,7 +44,7 @@ async function Review() {
   const eaten = new Map<string, number>();
   for (const e of ate ?? []) eaten.set(e.prep_item_id as string, (eaten.get(e.prep_item_id as string) ?? 0) + (e.amount ?? 0));
 
-  const { data: seatIds } = await supabase.from("seats").select("id, slot, user_id").order("slot");
+  const { data: seatIds } = await supabase.from("seats").select("id, slot, user_id").not("slot", "is", null).order("slot");
   const me = seatIds?.find((s) => s.user_id === user.id);
   const partner = seatIds?.find((s) => s.id !== me?.id);
   if (!me || !partner || seats.length < 2) return <p className="p-4 text-sm">우리 집 정보를 찾을 수 없어요</p>;

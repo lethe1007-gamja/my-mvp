@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
   // 비회원 입맛 옮기기 : 새로 만든 우리 집이고, 비회원 온보딩을 마쳤을 때만
   let moved = false;
   if (created && guest.me.liked.length > 0) {
-    const { data: seats } = await supabase.from("seats").select("slot, user_id").order("slot");
+    const { data: seats } = await supabase.from("seats").select("slot, user_id").not("slot", "is", null).order("slot");
     const me = seats?.find((s) => s.user_id === auth.user.id);
     const you = seats?.find((s) => s.slot !== me?.slot);
     if (me) {
