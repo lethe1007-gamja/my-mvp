@@ -3,7 +3,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/utils/supabase/server";
-import { GUEST_COOKIE, parseGuest } from "@/utils/guest";
+import { GUEST_COOKIE, JOIN_COOKIE, parseGuest } from "@/utils/guest";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -18,11 +18,19 @@ export async function GET(request: NextRequest) {
   const { data: auth, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) return NextResponse.redirect(origin + "/login?error=1");
 
+  const jar = await cookies();
+
+  // S7 : 초대 링크에서 로그인했으면 우리 집을 새로 만들지 않고 초대 확인 화면으로 (들어갈지는 거기서 정함)
+  const joinCode = jar.get(JOIN_COOKIE)?.value;
+  if (joinCode) {
+    jar.delete(JOIN_COOKIE);
+    if (/^[A-Z0-9]{6}$/.test(joinCode)) return NextResponse.redirect(origin + "/join/" + joinCode);
+  }
+
   // 처음 로그인이면 true (우리 집 + 자리 2개 생성)
   const { data: created, error: hhError } = await supabase.rpc("ensure_household");
   if (hhError) return NextResponse.redirect(origin + "/login?error=1");
 
-  const jar = await cookies();
   const guest = parseGuest(jar.get(GUEST_COOKIE)?.value);
   if (!guest) return NextResponse.redirect(origin + (created ? "/onboarding/likes" : "/home"));
 

@@ -1,5 +1,7 @@
 // S3 : 비회원 입맛은 브라우저 쿠키에만 저장 (decisions A3). 로그인하면 /auth/callback 에서 자리로 옮기고 지움
 export const GUEST_COOKIE = "guest_taste";
+// S7 : 초대 링크에서 로그인할 때 코드를 잠깐 적어 둠 (30분)
+export const JOIN_COOKIE = "join_code";
 
 export type GuestSeat = { liked: number[]; avoid: number[]; allergens: string[] };
 export type GuestTaste = { me: GuestSeat; you: GuestSeat; skipPartner: boolean };

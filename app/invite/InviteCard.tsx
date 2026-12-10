@@ -1,6 +1,6 @@
 "use client";
 // S6 : 초대 코드 카드. 코드가 없으면 처음 열 때 만들고, 기간이 지나면 줄 긋고 [새 코드 만들기]
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { Btn, Card, LinkBtn, Toast } from "@/components/ui";
 
@@ -18,7 +18,9 @@ export default function InviteCard({ full, code: code0, expiresAt: exp0 }: { ful
   const [now] = useState(() => Date.now());
   const started = useRef(false);
   const expired = exp !== null && new Date(exp).getTime() <= now;
-  const link = code && typeof window !== "undefined" ? `${window.location.origin}/join/${code}` : "";
+  // 사이트 주소 : 서버에서는 빈 값, 브라우저에서만 채움 (서버·브라우저 화면이 달라지는 오류 막기)
+  const origin = useSyncExternalStore(() => () => {}, () => window.location.origin, () => "");
+  const link = code && origin ? `${origin}/join/${code}` : "";
 
   function flash(text: string) {
     setToast(text);

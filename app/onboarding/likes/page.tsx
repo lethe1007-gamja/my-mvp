@@ -5,18 +5,19 @@ import { createClient } from "@/utils/supabase/server";
 import { getViewer } from "@/utils/supabase/household";
 import LikesPicker from "./LikesPicker";
 
-export default function Page() {
+// S7 : 초대로 막 들어온 사람(?joined=1)에게는 "상대가 적어 둔 내 칸" 안내
+export default function Page({ searchParams }: PageProps<"/onboarding/likes">) {
   return (
     <Screen>
       <Header title="1 / 2  좋아하는 메뉴" />
       <Suspense fallback={<p className="p-4 text-sm">불러오는 중…</p>}>
-        <Picker />
+        {searchParams.then((sp) => <Picker joined={sp.joined === "1"} />)}
       </Suspense>
     </Screen>
   );
 }
 
-async function Picker() {
+async function Picker({ joined }: { joined: boolean }) {
   const { seats, mySlot, guest } = await getViewer();
   const supabase = await createClient();
   const { data: kinds } = await supabase.from("menu_kinds").select("id, name, image_url").order("sort");
@@ -26,6 +27,7 @@ async function Picker() {
   return (
     <LikesPicker
       guest={guest}
+      joined={joined}
       kinds={kinds ?? []}
       me={{ slot: mine.slot, liked: mine.liked_kinds ?? [] }}
       partner={{

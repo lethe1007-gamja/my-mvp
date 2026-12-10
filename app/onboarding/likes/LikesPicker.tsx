@@ -9,7 +9,7 @@ import { emptyGuest, readGuest, writeGuest } from "@/utils/guest";
 type Kind = { id: number; name: string; image_url: string | null };
 type Seat = { slot: number; liked: number[] };
 
-export default function LikesPicker({ guest, kinds, me, partner }: { guest: boolean; kinds: Kind[]; me: Seat; partner: Seat & { locked: boolean } }) {
+export default function LikesPicker({ guest, joined, kinds, me, partner }: { guest: boolean; joined?: boolean; kinds: Kind[]; me: Seat; partner: Seat & { locked: boolean } }) {
   const router = useRouter();
   const [who, setWho] = useState<"me" | "you">("me");
   const [mine, setMine] = useState(new Set(me.liked));
@@ -49,13 +49,14 @@ export default function LikesPicker({ guest, kinds, me, partner }: { guest: bool
       setError("저장하지 못했어요. 다시 시도해 주세요");
       return;
     }
-    router.push("/onboarding/avoid");
+    router.push(joined ? "/onboarding/avoid?joined=1" : "/onboarding/avoid");
     router.refresh();
   }
 
   return (
     <>
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+        {joined && <p className="rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">상대가 적어 둔 내 칸이에요. 맞는지 확인하고 고쳐 주세요</p>}
         <p className="text-sm font-semibold">자주 먹고 좋아하는 메뉴를 5개 안팎으로 골라 주세요</p>
         <div className="grid grid-cols-2 rounded-lg bg-neutral-100 p-1 text-xs">
           {(["me", "you"] as const).map((w) => (
