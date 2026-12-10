@@ -6,6 +6,7 @@ import { createClient } from "@/utils/supabase/server";
 import { getMyHousehold } from "@/utils/supabase/household";
 import { weekendCandidates } from "@/utils/recommend";
 import WeekendList, { type Asked } from "./WeekendList";
+import FrozenCards, { type FrozenItem } from "./FrozenCards";
 
 export default function Page({ searchParams }: PageProps<"/home">) {
   return (
@@ -93,41 +94,38 @@ async function Weekend() {
   return <WeekendList list={list} asked={asked} decided={decided} />;
 }
 
-// S18 : 얼려 둔 주말 메뉴 (남은 게 있는 모든 회차, B2). 먹은 번 수 = 기록장 "꺼내 먹음" 합계 (S19)
+// S18·S19 : 얼려 둔 주말 메뉴 (남은 게 있는 모든 회차, B2). 먹은 번 수 = 기록장 "꺼내 먹음" 합계
+// 다 먹은 메뉴는 이번 주(월요일 새벽 4시~) 안에 마지막으로 먹었으면 "다 먹었어요 ✓"로 남김
 async function Frozen() {
   await getMyHousehold();
   const supabase = await createClient();
-  const [{ data: items }, { data: ate }] = await Promise.all([
+  const [{ data: items }, { data: ate }, { data: weekStart }] = await Promise.all([
     supabase.from("prep_items").select("id, recipe_id, stored_count, done_at, recipes(name)").not("done_at", "is", null).order("done_at"),
-    supabase.from("events").select("prep_item_id, amount").eq("type", "ate").not("prep_item_id", "is", null),
+    supabase.from("events").select("prep_item_id, amount, at").eq("type", "ate").not("prep_item_id", "is", null),
+    supabase.rpc("kst_week_start"),
   ]);
-  const eaten = new Map<string, number>();
-  for (const e of ate ?? []) eaten.set(e.prep_item_id as string, (eaten.get(e.prep_item_id as string) ?? 0) + (e.amount ?? 0));
+  const weekFrom = weekStart ? new Date(`${weekStart}T04:00:00+09:00`).getTime() : 0;
+  const eaten = new Map<string, { n: number; last: number }>();
+  for (const e of ate ?? []) {
+    const k = e.prep_item_id as string;
+    const cur = eaten.get(k) ?? { n: 0, last: 0 };
+    eaten.set(k, { n: cur.n + (e.amount ?? 0), last: Math.max(cur.last, new Date(e.at as string).getTime()) });
+  }
   type Row = { id: string; recipe_id: number; stored_count: number | null; recipes: { name: string } | null };
-  const left = ((items ?? []) as unknown as Row[])
-    .map((i) => ({ id: i.id, recipeId: i.recipe_id, name: i.recipes?.name ?? "메뉴", stored: i.stored_count ?? 0, eaten: eaten.get(i.id) ?? 0 }))
-    .filter((i) => i.stored - i.eaten > 0);
+  const cards: FrozenItem[] = ((items ?? []) as unknown as Row[])
+    .map((i) => {
+      const e = eaten.get(i.id) ?? { n: 0, last: 0 };
+      return { id: i.id, recipeId: i.recipe_id, name: i.recipes?.name ?? "메뉴", stored: i.stored_count ?? 0, eaten: e.n, last: e.last };
+    })
+    .filter((i) => i.stored - i.eaten > 0 || (i.stored > 0 && i.last >= weekFrom))
+    .map((i) => ({ id: i.id, recipeId: i.recipeId, name: i.name, stored: i.stored, eaten: i.eaten }));
 
-  if (left.length === 0)
+  if (cards.length === 0)
     return (
       <Link href="/home?tab=weekend" className="block rounded-xl border border-dashed border-neutral-300 p-4 text-sm">
         <p className="font-semibold">얼려 둔 주말 메뉴가 없어요</p>
         <p className="text-xs text-neutral-500">주말 메뉴 고르기 →</p>
       </Link>
     );
-  return (
-    <div className="space-y-2">
-      <p className="text-xs font-semibold text-neutral-500">얼려 둔 주말 메뉴</p>
-      {left.map((i) => (
-        <Link key={i.id} href={`/recipes/${i.recipeId}`} className="block rounded-xl bg-neutral-900 p-3 text-white">
-          <p className="text-sm font-semibold">
-            {i.name} {i.stored - i.eaten}번 남음
-          </p>
-          <p className="text-xs text-neutral-300">
-            {i.stored}번 중 {i.eaten}번 먹었어요
-          </p>
-        </Link>
-      ))}
-    </div>
-  );
+  return <FrozenCards items={cards} />;
 }
