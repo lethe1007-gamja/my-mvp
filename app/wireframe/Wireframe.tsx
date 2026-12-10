@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from "react";
 import type { SeasonData } from "./getSeason";
+import { Btn, Box, Card, Chip, Header, Stepper, Tags, Toast } from "@/components/ui";
 
 type Screen =
   | "login"
@@ -153,82 +154,15 @@ const LOOKS = ["짧은 머리", "긴 머리", "묶은 머리", "안경", "곱슬
 const NAMES = ["남편", "아내", "남자친구", "여자친구"];
 
 // ---------- 작은 부품 ----------
-function Chip({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      className={"rounded-full border px-3 py-1.5 text-sm " + (on ? "border-neutral-800 bg-neutral-800 text-white" : "border-neutral-300 bg-white text-neutral-700")}
-    >
-      {label}
-    </button>
-  );
-}
 
-function Btn({ children, onClick, ghost, disabled }: { children: React.ReactNode; onClick?: () => void; ghost?: boolean; disabled?: boolean }) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      className={
-        "w-full rounded-xl py-3 text-sm font-medium " +
-        (disabled ? "bg-neutral-200 text-neutral-400" : ghost ? "border border-neutral-300 bg-white text-neutral-700" : "bg-neutral-800 text-white")
-      }
-    >
-      {children}
-    </button>
-  );
-}
 
-function Box({ label, h = "h-24" }: { label: string; h?: string }) {
-  return <div className={h + " flex items-center justify-center rounded-lg bg-neutral-200 text-xs text-neutral-500"}>{label}</div>;
-}
 
-function Card({ children, onClick, selected }: { children: React.ReactNode; onClick?: () => void; selected?: boolean }) {
-  return (
-    <div
-      onClick={onClick}
-      className={"rounded-xl border bg-white p-3 " + (selected ? "border-neutral-800 ring-1 ring-neutral-800" : "border-neutral-200") + (onClick ? " cursor-pointer" : "")}
-    >
-      {children}
-    </div>
-  );
-}
 
-function Stepper({ value, min, max, onChange }: { value: number; min: number; max: number; onChange: (v: number) => void }) {
-  return (
-    <div className="flex items-center gap-2">
-      <button className="h-7 w-7 rounded border border-neutral-300 disabled:opacity-30" disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
-      <span className="w-5 text-center">{value}</span>
-      <button className="h-7 w-7 rounded border border-neutral-300 disabled:opacity-30" disabled={value >= max} onClick={() => onChange(value + 1)}>+</button>
-    </div>
-  );
-}
 
-function Header({ title, onBack, right }: { title: string; onBack?: () => void; right?: React.ReactNode }) {
-  return (
-    <div className="flex h-12 shrink-0 items-center gap-2 border-b border-neutral-200 bg-white px-3">
-      {onBack ? (
-        <button onClick={onBack} className="w-8 text-lg">‹</button>
-      ) : (
-        <span className="w-8" />
-      )}
-      <div className="flex-1 text-center text-sm font-semibold">{title}</div>
-      <div className="w-8 text-right">{right}</div>
-    </div>
-  );
-}
 
 function Meta({ r }: { r: Recipe }) {
   if (r.kind === "season") return <div className="mt-1 text-[11px] text-neutral-500">이달의 레시피 (원문)</div>;
-  return (
-    <div className="mt-1 flex flex-wrap gap-1 text-[11px] text-neutral-500">
-      <span className="rounded bg-neutral-100 px-1.5 py-0.5">{r.time}</span>
-      <span className="rounded bg-neutral-100 px-1.5 py-0.5">{r.pot}</span>
-      <span className="rounded bg-neutral-100 px-1.5 py-0.5">{r.serving}</span>
-      {r.kind === "weekend" && <span className="rounded bg-neutral-100 px-1.5 py-0.5">냉동 ○</span>}
-      {r.note && <span className="rounded bg-neutral-100 px-1.5 py-0.5">{r.note}</span>}
-    </div>
-  );
+  return <Tags items={[r.time, r.pot, r.serving, r.kind === "weekend" && "냉동 ○", r.note]} />;
 }
 
 // ---------- 본체 ----------
@@ -1892,12 +1826,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
           </nav>
         )}
 
-        {toast && (
-          <div className="absolute bottom-24 left-1/2 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full bg-neutral-800 px-4 py-2 text-xs text-white">
-            <span>{toast}</span>
-            {toastUndo && <button onClick={() => { toastUndo(); setToast(null); setToastUndo(null); }} className="font-semibold underline">되돌리기</button>}
-          </div>
-        )}
+        <Toast inFrame message={toast} onUndo={toastUndo && (() => { toastUndo(); setToast(null); setToastUndo(null); })} />
 
 
         {panel && (
