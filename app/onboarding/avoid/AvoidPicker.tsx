@@ -83,8 +83,14 @@ export default function AvoidPicker({ guest, items, allergens, me, partner }: { 
           <br />
           혼자서도 다 쓸 수 있어요
         </p>
-        {/* 초대 화면은 S6에서 만듦 */}
-        <Btn disabled>초대하기 (준비 중)</Btn>
+        <Btn
+          onClick={() => {
+            router.push("/invite");
+            router.refresh();
+          }}
+        >
+          초대하기
+        </Btn>
         <Btn
           ghost
           onClick={() => {

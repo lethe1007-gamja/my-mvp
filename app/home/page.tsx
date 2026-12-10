@@ -48,10 +48,17 @@ async function Avatars() {
 }
 
 async function Body({ tab }: { tab: Tab }) {
-  const { guest, seats } = await getViewer();
+  const { guest, seats, mySlot } = await getViewer();
+  const alone = !guest && !seats.some((s) => s.slot !== mySlot && s.user_id);
   return (
     <>
       {guest && <GuestBanner />}
+      {alone && (
+        <Link href="/invite" className="flex w-full items-center justify-between rounded-lg bg-neutral-100 px-3 py-2 text-xs text-neutral-600">
+          <span>혼자 쓰는 중이에요 · 상대 초대하기</span>
+          <span>›</span>
+        </Link>
+      )}
       {!guest && <ReviewCard />}
       <div className="flex rounded-xl bg-neutral-100 p-1">
         {(

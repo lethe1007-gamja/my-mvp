@@ -20,7 +20,7 @@ export default function Page() {
 }
 
 async function Body() {
-  const { user, guest } = await getViewer();
+  const { user, guest, seats, mySlot } = await getViewer();
   if (guest)
     return (
       <Card>
@@ -37,6 +37,15 @@ async function Body() {
         <p className="text-[11px] text-neutral-400">내 계정</p>
         <p className="text-sm">{user.email}</p>
       </Card>
+      {!seats.some((s) => s.slot !== mySlot && s.user_id) && (
+        <Card>
+          <p className="text-sm font-semibold">우리 집</p>
+          <p className="text-xs text-neutral-500">아직 혼자예요 (1/2)</p>
+          <div className="mt-2">
+            <LinkBtn href="/invite">초대 링크·코드 보기</LinkBtn>
+          </div>
+        </Card>
+      )}
       <Link href="/onboarding/likes" className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white p-3 text-sm">
         <span>입맛 다시 고르기</span>
         <span className="text-neutral-400">›</span>
