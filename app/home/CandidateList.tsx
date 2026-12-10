@@ -51,6 +51,7 @@ export default function CandidateList({
   dateLabel = "",
   hasFrozen = false,
   partner = "상대",
+  debug = false,
 }: {
   tab: Tab;
   list: Candidate[];
@@ -60,6 +61,7 @@ export default function CandidateList({
   dateLabel?: string;
   hasFrozen?: boolean;
   partner?: string;
+  debug?: boolean;
 }) {
   const T = TEXT[tab];
   const router = useRouter();
@@ -211,8 +213,10 @@ export default function CandidateList({
                 <Thumb src={r.image_url} name={r.name} />
                 <div className="min-w-0 flex-1">
                   {r.recommended && !weekendDecided && <span className="mb-1 mr-1 inline-block rounded-full bg-neutral-800 px-2 py-0.5 text-[10px] text-white">{T.top}</span>}
+                  {r.ment && !weekendDecided && <p className="text-[11px] text-neutral-500">{r.ment}</p>}
                   <p className="text-sm font-semibold">{r.name}</p>
                   <Tags items={recipeTags(r)} />
+                  {debug && <p className="mt-1 font-mono text-[10px] text-orange-600">{r.score}점 · {r.reasons.join(" · ") || "이유 없음"}</p>}
                 </div>
               </Link>
               <button

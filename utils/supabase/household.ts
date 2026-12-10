@@ -6,7 +6,7 @@ import { connection } from "next/server";
 import { GUEST_COOKIE, parseGuest } from "@/utils/guest";
 import { createClient } from "./server";
 
-const SEAT_COLS = "slot, user_id, name, avatar, liked_kinds, liked_self, avoid_ids, allergen_names, avoid_self, allergen_self, avoid_recipe_ids";
+const SEAT_COLS = "id, slot, user_id, name, avatar, liked_kinds, liked_self, avoid_ids, allergen_names, avoid_self, allergen_self, avoid_recipe_ids";
 
 export async function getMyHousehold() {
   // 요청 때마다 읽는다고 먼저 알려 줌 (로그인 확인이 현재 시각을 써서, 미리 만들기에서 빼야 함)
@@ -41,6 +41,7 @@ export const getViewer = cache(async () => {
   const g = parseGuest((await cookies()).get(GUEST_COOKIE)?.value);
   if (!g) redirect("/login");
   const seat = (slot: number, s: typeof g.me) => ({
+    id: `guest-${slot}`,
     slot,
     user_id: null,
     name: null,

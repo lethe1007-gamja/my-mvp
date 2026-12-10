@@ -27,7 +27,7 @@ export default function Page({ searchParams }: PageProps<"/home">) {
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
         <Suspense fallback={<p className="text-sm text-neutral-500">불러오는 중…</p>}>
           {searchParams.then((sp) => (
-            <Body tab={sp.tab === "weekend" ? "weekend" : "today"} />
+            <Body tab={sp.tab === "weekend" ? "weekend" : "today"} debug={sp.debug === "1"} />
           ))}
         </Suspense>
       </div>
@@ -49,9 +49,11 @@ async function Avatars() {
   );
 }
 
-async function Body({ tab }: { tab: Tab }) {
+async function Body({ tab, debug }: { tab: Tab; debug: boolean }) {
   const { guest, seats, mySlot } = await getViewer();
   const alone = !guest && !seats.some((s) => s.slot !== mySlot && s.user_id);
+  // me : 멘트 "내가 좋아했던"용 내 자리. debug : 개발 중 점수 보기 (/home?debug=1, S11)
+  const tabProps = { guest, seats, partner: partnerName(seats, mySlot), me: seats.find((s) => s.slot === mySlot)?.id ?? null, debug };
   return (
     <>
       {guest && <GuestBanner />}
@@ -74,7 +76,7 @@ async function Body({ tab }: { tab: Tab }) {
           </Link>
         ))}
       </div>
-      {tab === "weekend" ? <WeekendTab guest={guest} seats={seats} partner={partnerName(seats, mySlot)} /> : <TodayTab guest={guest} seats={seats} partner={partnerName(seats, mySlot)} />}
+      {tab === "weekend" ? <WeekendTab {...tabProps} /> : <TodayTab {...tabProps} />}
     </>
   );
 }
@@ -96,21 +98,22 @@ async function ReviewCard() {
 }
 
 // ---------- 오늘 저녁 (S19·S20·S21) ----------
-async function TodayTab({ guest, seats, partner }: { guest: boolean; seats: Seats; partner: string }) {
+type TabProps = { guest: boolean; seats: Seats; partner: string; me: string | null; debug: boolean };
+async function TodayTab({ guest, seats, partner, me, debug }: TabProps) {
   const supabase = await createClient();
   // 비회원(S3) : 후보 목록만
   if (guest)
     return (
       <>
         <WeekendHint names={[]} asking={false} partner={partner} />
-        <CandidateList guest tab="today" list={await candidates(supabase, seats, "today", true)} asked={null} decided={[]} />
+        <CandidateList guest tab="today" list={await candidates(supabase, seats, "today", true, me)} asked={null} decided={[]} debug={debug} />
       </>
     );
 
   const { data: today } = await supabase.rpc("kst_today");
   const [frozen, list, { data: open }, { data: picks }] = await Promise.all([
     frozenItems(supabase),
-    candidates(supabase, seats, "today"),
+    candidates(supabase, seats, "today", false, me),
     openAsk(supabase, "today"),
     supabase
       .from("tonight_picks")
@@ -145,6 +148,7 @@ async function TodayTab({ guest, seats, partner }: { guest: boolean; seats: Seat
     <>
       {frozen.length > 0 ? <FrozenCards items={frozen} /> : hint}
       <CandidateList
+        debug={debug}
         tab="today"
         list={list}
         asked={await askCard(supabase, open)}
@@ -222,11 +226,11 @@ async function frozenItems(supabase: Supa): Promise<FrozenItem[]> {
 }
 
 // ---------- 주말 밀프렙 (S10·S13·S15·S18) ----------
-async function WeekendTab({ guest, seats, partner }: { guest: boolean; seats: Seats; partner: string }) {
+async function WeekendTab({ guest, seats, partner, me, debug }: TabProps) {
   const supabase = await createClient();
-  if (guest) return <CandidateList guest tab="weekend" list={await candidates(supabase, seats, "weekend", true)} asked={null} decided={[]} />;
-  const [list, { data: open }, decided] = await Promise.all([candidates(supabase, seats, "weekend"), openAsk(supabase, "weekend"), weekRound(supabase)]);
-  return <CandidateList tab="weekend" list={list} asked={await askCard(supabase, open)} decided={decided} partner={partner} />;
+  if (guest) return <CandidateList guest tab="weekend" list={await candidates(supabase, seats, "weekend", true, me)} asked={null} decided={[]} debug={debug} />;
+  const [list, { data: open }, decided] = await Promise.all([candidates(supabase, seats, "weekend", false, me), openAsk(supabase, "weekend"), weekRound(supabase)]);
+  return <CandidateList tab="weekend" list={list} asked={await askCard(supabase, open)} decided={decided} partner={partner} debug={debug} />;
 }
 
 // 이번 주 결정 메뉴 (B2 : 회차는 정한 주에 속함) + 메뉴별 꺼내 먹은 번 수
