@@ -5,7 +5,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 // 화면 틀 : 휴대폰 폭 가운데, 위아래 꽉 채움 (실제 화면용)
 export function Screen({ children }: { children: ReactNode }) {
@@ -112,6 +112,12 @@ export function Header({ title, onBack, backHref, right }: { title: string; onBa
       <div className="w-8 text-right">{right}</div>
     </div>
   );
+}
+
+// 뒤로 가기 제목줄 : 이전 화면이 있으면 그리로, 없으면(링크로 바로 들어옴) fallback 주소로
+export function BackHeader({ title, fallback = "/home" }: { title: string; fallback?: string }) {
+  const router = useRouter();
+  return <Header title={title} onBack={() => (window.history.length > 1 ? router.back() : router.push(fallback))} />;
 }
 
 // 작은 정보 태그 줄 (시간 · 냄비 · 분량 · 냉동). 빈 값은 건너뜀
