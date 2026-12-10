@@ -1,13 +1,30 @@
 "use client";
-// 레시피 아래 버튼 : [☆](스크랩 S22, 아직 없음) [바로 정하기] [물어보기] (와이어프레임 recipe)
+// 레시피 아래 버튼 : [☆](스크랩 S22) [바로 정하기] [물어보기] (와이어프레임 recipe). 제철 원문 레시피는 [☆]만 (PRD)
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import LoginSheet from "@/components/LoginSheet";
 import AskSheet from "@/components/AskSheet";
+import ScrapButton from "@/components/ScrapButton";
 import { Btn, Toast } from "@/components/ui";
 
-export default function RecipeActions({ id, name, tab, guest, decided, room }: { id: number; name: string; tab: "today" | "weekend"; guest: boolean; decided: boolean; room: number }) {
+export default function RecipeActions({
+  id,
+  name,
+  tab,
+  guest,
+  decided,
+  room,
+  scraped,
+}: {
+  id: number;
+  name: string;
+  tab: "today" | "weekend" | "seasonal";
+  guest: boolean;
+  decided: boolean;
+  room: number;
+  scraped: boolean;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [sheet, setSheet] = useState(false);
@@ -32,26 +49,29 @@ export default function RecipeActions({ id, name, tab, guest, decided, room }: {
 
   return (
     <div className="flex shrink-0 gap-2 border-t border-neutral-200 p-4">
-      <button aria-label="스크랩 (준비 중)" disabled className="flex h-12 w-12 shrink-0 cursor-not-allowed items-center justify-center rounded-xl border border-neutral-300 bg-white text-lg text-neutral-700 opacity-40">
-        ☆
-      </button>
-      <div className="flex-1">
-        {decided ? (
-          <Btn ghost disabled>
-            결정 메뉴 ✓
-          </Btn>
-        ) : (
-          <Btn ghost disabled={busy} onClick={decide}>
-            바로 정하기
-          </Btn>
-        )}
-      </div>
-      <div className="flex-1">
-        <Btn disabled={busy} onClick={() => (guest ? setLoginReason("상대에게 물어보려면 로그인이 필요해요") : setSheet(true))}>
-          물어보기
-        </Btn>
-      </div>
-      <AskSheet recipe={sheet ? { id, name, tab } : null} onClose={() => setSheet(false)} onDone={flash} />
+      <ScrapButton recipeId={id} on={scraped} guest={guest} onToast={flash} />
+      {tab === "seasonal" && <p className="flex-1 self-center text-[11px] text-neutral-400">제철 원문 레시피는 스크랩만 할 수 있어요</p>}
+      {tab !== "seasonal" && (
+        <>
+          <div className="flex-1">
+            {decided ? (
+              <Btn ghost disabled>
+                결정 메뉴 ✓
+              </Btn>
+            ) : (
+              <Btn ghost disabled={busy} onClick={decide}>
+                바로 정하기
+              </Btn>
+            )}
+          </div>
+          <div className="flex-1">
+            <Btn disabled={busy} onClick={() => (guest ? setLoginReason("상대에게 물어보려면 로그인이 필요해요") : setSheet(true))}>
+              물어보기
+            </Btn>
+          </div>
+        </>
+      )}
+      <AskSheet recipe={sheet && tab !== "seasonal" ? { id, name, tab } : null} onClose={() => setSheet(false)} onDone={flash} />
       <LoginSheet reason={loginReason} onClose={() => setLoginReason(null)} />
       <Toast message={toast} />
     </div>

@@ -39,6 +39,12 @@ async function Recipe({ id }: { id: string }) {
   // 아래 버튼 : 이미 정한 메뉴인지, 몇 개 더 정할 수 있는지 (오늘 저녁은 그날, 주말은 이번 주)
   let decided = false;
   let room = 3;
+  // S22 : 내가 스크랩했는지 (스크랩은 개인 것, 내 것만 읽힘)
+  let scraped = false;
+  if (viewer && !viewer.guest) {
+    const { data: s } = await supabase.from("scraps").select("recipe_id").eq("recipe_id", r.id).maybeSingle();
+    scraped = Boolean(s);
+  }
   if (viewer && !viewer.guest && (r.kind === "today" || r.kind === "weekend")) {
     if (r.kind === "today") {
       const { data: today } = await supabase.rpc("kst_today");
@@ -118,8 +124,8 @@ async function Recipe({ id }: { id: string }) {
           {r.kind === "seasonal" ? " (원문)" : ""}
         </p>
       </div>
-      {(r.kind === "today" || r.kind === "weekend") && viewer && (
-        <RecipeActions id={r.id} name={r.name} tab={r.kind} guest={viewer.guest} decided={decided} room={room} />
+      {(r.kind === "today" || r.kind === "weekend" || r.kind === "seasonal") && viewer && (
+        <RecipeActions id={r.id} name={r.name} tab={r.kind} guest={viewer.guest} decided={decided} room={room} scraped={scraped} />
       )}
     </>
   );

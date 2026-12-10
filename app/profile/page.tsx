@@ -1,10 +1,11 @@
 // S30 : 프로필 (와이어프레임 profile). 내 이미지·부르는 이름, 내 입맛, 우리 집, 로그아웃
-// S31 : 맨 아래 [탈퇴하기]. 스크랩(S22)은 다음 슬라이스
+// S31 : 맨 아래 [탈퇴하기]. S22 : 스크랩한 레시피 (내 것만)
 import { Suspense } from "react";
 import Link from "next/link";
+import { createClient } from "@/utils/supabase/server";
 import { getViewer } from "@/utils/supabase/household";
 import { avatarLabel, josa, partnerName } from "@/utils/profile";
-import { Avatar, BottomNav, Card, Header, LinkBtn, Screen } from "@/components/ui";
+import { Avatar, BottomNav, Card, Header, LinkBtn, Screen, Thumb } from "@/components/ui";
 import LogoutButton from "../LogoutButton";
 import LeaveButton from "./LeaveButton";
 
@@ -60,6 +61,8 @@ async function Body() {
         </div>
       </Link>
 
+      <Scraps />
+
       <Row href="/onboarding/likes?from=profile" title="입맛 고치기" sub={`나 : ${count(me)}`} />
       <p className="-mt-1 px-1 text-[11px] text-neutral-400">
         {youName} : {count(you)} · {youName} 칸도 고칠 수 있지만, 본인이 직접 고친 칸은 보기만 돼요
@@ -89,5 +92,30 @@ async function Body() {
         <p className="text-[11px] text-neutral-400">탈퇴하면 내 입맛이 지워져요 · 우리 집 기록은 “떠난 사람”으로 상대에게 남아요</p>
       </div>
     </>
+  );
+}
+
+// S22 : 스크랩한 레시피 (최근 것이 위). 스크랩은 개인 것이라 내 것만 읽힘 (A8)
+async function Scraps() {
+  const supabase = await createClient();
+  const { data } = await supabase.from("scraps").select("recipe_id, recipes(name, image_url)").order("created_at", { ascending: false });
+  const list = ((data ?? []) as unknown as { recipe_id: number; recipes: { name: string; image_url: string | null } | null }[]).filter((s) => s.recipes);
+  return (
+    <Card>
+      <p className="text-sm font-semibold">스크랩한 레시피 ({list.length})</p>
+      {list.length === 0 ? (
+        <p className="mt-1 text-xs text-neutral-500">레시피 화면이나 랜덤 메뉴에서 ☆를 누르면 여기에 쌓여요</p>
+      ) : (
+        <div className="mt-2 space-y-1.5">
+          {list.map((s) => (
+            <Link key={s.recipe_id} href={`/recipes/${s.recipe_id}`} className="flex items-center gap-2 rounded-lg bg-neutral-100 p-2 text-xs">
+              <Thumb src={s.recipes?.image_url} name="" size="h-8 w-8" />
+              <span className="flex-1">{s.recipes?.name}</span>
+              <span className="text-neutral-400">›</span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </Card>
   );
 }

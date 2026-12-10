@@ -2,12 +2,13 @@
 // 가운데 큰 카드 + 좌우에 작게 이전·다음 카드. 좌우로 밀거나 옆 카드를 누르면 넘어감 (따로 버튼 없음, PRD)
 // 한 바퀴 = 받은 목록 전체. 끝까지 보면 다시 섞어 이어 붙임 → 한 바퀴 안에서는 같은 메뉴가 두 번 안 나옴
 // 이어 붙일 때 바로 앞 카드와 같은 메뉴가 첫 장이 되지 않게 함
-// 순위 태그(스크랩·공유 N위)는 그 기록이 생긴 뒤(S22·S23). 지금은 레시피 정보 태그만
+// 순위 태그(스크랩·공유 N위)는 사용자가 늘어 5번 이상 쌓인 뒤(C1). 지금은 레시피 정보 태그만
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { RandomCard } from "@/utils/recommend";
 import { recipeTags } from "@/utils/recipeTags";
 import AskSheet from "@/components/AskSheet";
+import ScrapButton from "@/components/ScrapButton";
 import LoginSheet from "@/components/LoginSheet";
 import { Btn, Tags, Thumb, Toast } from "@/components/ui";
 
@@ -32,7 +33,7 @@ function infoTags(r: RandomCard) {
     .slice(0, 2);
 }
 
-export default function RandomDeck({ first, guest }: { first: RandomCard[]; guest: boolean }) {
+export default function RandomDeck({ first, guest, scrapedIds }: { first: RandomCard[]; guest: boolean; scrapedIds: number[] }) {
   const router = useRouter();
   const [deck, setDeck] = useState(first);
   const [idx, setIdx] = useState(0);
@@ -40,6 +41,8 @@ export default function RandomDeck({ first, guest }: { first: RandomCard[]; gues
   const dragX = useRef<number | null>(null);
   const swiped = useRef(false);
   const [ask, setAsk] = useState<RandomCard | null>(null);
+  // 카드가 넘어가며 새로 그려져도 ☆ 상태가 맞게 여기서 기억
+  const [scraped, setScraped] = useState(() => new Set(scrapedIds));
   const [loginReason, setLoginReason] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -112,7 +115,22 @@ export default function RandomDeck({ first, guest }: { first: RandomCard[]; gues
               <p className="text-lg font-semibold">{r.name}</p>
               <Tags items={recipeTags(r)} />
               {/* 제철 원문 레시피는 정하기·물어보기로 이어지지 못해서 [자세히 보기]만 (PRD) */}
-              <div className={"mt-4 grid gap-2 " + (r.kind === "seasonal" ? "grid-cols-1 " : "grid-cols-2 ") + (center ? "" : "pointer-events-none")}>
+              <div className={"mt-4 grid gap-2 " + (r.kind === "seasonal" ? "grid-cols-[auto_1fr] " : "grid-cols-[auto_1fr_1fr] ") + (center ? "" : "pointer-events-none")}>
+                <ScrapButton
+                  recipeId={r.id}
+                  on={scraped.has(r.id)}
+                  guest={guest}
+                  onToast={flash}
+                  size="h-11 w-11"
+                  onChange={(on) =>
+                    setScraped((prev) => {
+                      const next = new Set(prev);
+                      if (on) next.add(r.id);
+                      else next.delete(r.id);
+                      return next;
+                    })
+                  }
+                />
                 {r.kind !== "seasonal" && (
                   <Btn ghost onClick={() => (guest ? setLoginReason("상대에게 물어보려면 로그인이 필요해요") : setAsk(r))}>
                     물어보기

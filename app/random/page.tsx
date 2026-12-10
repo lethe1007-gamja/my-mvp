@@ -45,5 +45,6 @@ async function Deck() {
         </div>
       </div>
     );
-  return <RandomDeck first={shuffle(pool)} guest={guest} />;
+  const { data: scraps } = guest ? { data: [] } : await supabase.from("scraps").select("recipe_id");
+  return <RandomDeck first={shuffle(pool)} guest={guest} scrapedIds={(scraps ?? []).map((s) => s.recipe_id as number)} />;
 }
