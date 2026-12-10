@@ -5,10 +5,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { RecipeInfo } from "./recipeTags";
 
+type Kind = "weekend" | "today" | "seasonal";
+
 type SeatTaste = { liked_kinds: number[] | null; avoid_ids: number[] | null; allergen_names: string[] | null; avoid_recipe_ids?: number[] | null };
 type Row = {
   id: number;
-  kind: "weekend" | "today";
+  kind: Kind;
   name: string;
   minutes: number | null;
   servings: number | null;
@@ -18,7 +20,7 @@ type Row = {
   freezable: boolean;
   menu_kind: number | null;
   tastes: string[] | null;
-  recipe_ingredients: { ingredients: { name: string; groups: string[] | null; ingredient_allergens: { allergen: string }[] } | null }[];
+  recipe_ingredients: { ingredients: { id: number; name: string; groups: string[] | null; ingredient_allergens: { allergen: string }[] } | null }[];
 };
 export type Candidate = RecipeInfo & { id: number; name: string; image_url: string | null; recommended: boolean };
 
@@ -27,7 +29,7 @@ export type Candidate = RecipeInfo & { id: number; name: string; image_url: stri
 async function filtered(
   supabase: SupabaseClient,
   seats: SeatTaste[],
-  kinds: ("weekend" | "today")[],
+  kinds: Kind[],
   { guest, cooldown, dropDisliked }: { guest: boolean; cooldown?: "weekend" | "today"; dropDisliked?: boolean },
 ) {
   const none = Promise.resolve({ data: null });
@@ -35,7 +37,7 @@ async function filtered(
   const [{ data: recipes }, { data: avoidItems }, { data: recent }, { data: ratings }] = await Promise.all([
     supabase
       .from("recipes")
-      .select("id, kind, name, minutes, servings, image_url, cookware, cookware_count, freezable, menu_kind, tastes, recipe_ingredients(ingredients(name, groups, ingredient_allergens(allergen)))")
+      .select("id, kind, name, minutes, servings, image_url, cookware, cookware_count, freezable, menu_kind, tastes, recipe_ingredients(ingredients(id, name, groups, ingredient_allergens(allergen)))")
       .in("kind", kinds)
       .order("id"),
     avoidIds.length
@@ -107,12 +109,17 @@ export async function candidates(supabase: SupabaseClient, seats: SeatTaste[], k
   }));
 }
 
-// S28 : 랜덤 메뉴 후보. 오늘 저녁·주말 레시피 모두, 거부권(알레르기·못 먹는 것·못 먹어요) + "별로예요" 받은 메뉴 뺌
+// S28·S29 : 랜덤 메뉴·제철 화면 후보. 오늘 저녁·주말·제철(원문) 레시피 모두,
+// 거부권(알레르기·못 먹는 것·못 먹어요) + "별로예요" 받은 메뉴 뺌
 // 점수·쿨타임은 쓰지 않음 (홈 추천과 성격이 겹치지 않게). 섞는 건 화면에서
-export type RandomCard = RecipeInfo & { id: number; kind: "weekend" | "today"; name: string; image_url: string | null };
+export type RandomCard = RecipeInfo & { id: number; kind: Kind; name: string; image_url: string | null; ingredient_ids: number[] };
 export async function randomPool(supabase: SupabaseClient, seats: SeatTaste[], guest = false): Promise<RandomCard[]> {
-  const { passed } = await filtered(supabase, seats, ["today", "weekend"], { guest, dropDisliked: true });
-  return passed.map((r) => ({ ...toCard(r), kind: r.kind }));
+  const { passed } = await filtered(supabase, seats, ["today", "weekend", "seasonal"], { guest, dropDisliked: true });
+  return passed.map((r) => ({
+    ...toCard(r),
+    kind: r.kind,
+    ingredient_ids: r.recipe_ingredients.flatMap((ri) => (ri.ingredients ? [ri.ingredients.id] : [])),
+  }));
 }
 
 // 쿨타임에 걸리는 최근 결정 메뉴

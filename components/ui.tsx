@@ -165,7 +165,7 @@ export function Toast({ message, onUndo, inFrame }: { message: string | null; on
 const NAV: [string | null, string][] = [
   ["/home", "홈"],
   ["/random", "랜덤 메뉴"],
-  [null, "제철 식재료"],
+  ["/season", "제철 식재료"],
   ["/records", "기록"],
   ["/profile", "프로필"],
 ];
