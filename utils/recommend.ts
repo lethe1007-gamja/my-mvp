@@ -1,0 +1,57 @@
+// S10 : 주말 후보 계산 (PRD 큐레이션 규칙 ① 거르기 → 단순 순서). 결과는 저장하지 않음
+// 거르기 : 두 자리의 알레르기(재료별 알레르기), 못 먹는 것(재료 이름·묶음 또는 레시피 맛, D2)
+// 순서 : 둘 다 좋아하는 메뉴 종류 → 한 명만 → 나머지. 점수표·날씨는 S11
+// 아직 없음 : 최근 4주 정한 메뉴 빼기(쿨타임)는 주말 결정 표(S15)가 생기면 더함
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+type SeatTaste = { liked_kinds: number[] | null; avoid_ids: number[] | null; allergen_names: string[] | null };
+type Row = {
+  id: number;
+  name: string;
+  minutes: number | null;
+  servings: number | null;
+  image_url: string | null;
+  menu_kind: number | null;
+  tastes: string[] | null;
+  recipe_ingredients: { ingredients: { name: string; groups: string[] | null; ingredient_allergens: { allergen: string }[] } | null }[];
+};
+export type Candidate = { id: number; name: string; minutes: number | null; servings: number | null; image_url: string | null; recommended: boolean };
+
+export async function weekendCandidates(supabase: SupabaseClient, seats: SeatTaste[]): Promise<Candidate[]> {
+  const avoidIds = [...new Set(seats.flatMap((s) => s.avoid_ids ?? []))];
+  const [{ data: recipes }, { data: avoidItems }] = await Promise.all([
+    supabase
+      .from("recipes")
+      .select("id, name, minutes, servings, image_url, menu_kind, tastes, recipe_ingredients(ingredients(name, groups, ingredient_allergens(allergen)))")
+      .eq("kind", "weekend")
+      .order("id"),
+    avoidIds.length
+      ? supabase.from("avoid_items").select("match_kind, match_value").in("id", avoidIds)
+      : Promise.resolve({ data: [] as { match_kind: string; match_value: string }[] }),
+  ]);
+
+  const allergens = new Set(seats.flatMap((s) => s.allergen_names ?? []));
+  const avoidGroups = new Set((avoidItems ?? []).filter((a) => a.match_kind === "group").map((a) => a.match_value));
+  const avoidTastes = new Set((avoidItems ?? []).filter((a) => a.match_kind === "taste").map((a) => a.match_value));
+
+  const passed = ((recipes ?? []) as unknown as Row[]).filter((r) => {
+    const ings = r.recipe_ingredients.map((ri) => ri.ingredients).filter((i) => i !== null);
+    if (ings.some((i) => i.ingredient_allergens.some((a) => allergens.has(a.allergen)))) return false;
+    if (ings.some((i) => avoidGroups.has(i.name) || (i.groups ?? []).some((g) => avoidGroups.has(g)))) return false;
+    if ((r.tastes ?? []).some((t) => avoidTastes.has(t))) return false;
+    return true;
+  });
+
+  // 좋아하는 메뉴 종류 : 두 사람 모두 고른 것 2점, 한 명만 1점
+  const likeScore = (kind: number | null) => (kind === null ? 0 : seats.filter((s) => (s.liked_kinds ?? []).includes(kind)).length);
+  passed.sort((a, b) => likeScore(b.menu_kind) - likeScore(a.menu_kind) || a.id - b.id);
+
+  return passed.map((r, i) => ({
+    id: r.id,
+    name: r.name,
+    minutes: r.minutes,
+    servings: r.servings,
+    image_url: r.image_url,
+    recommended: i < 3, // 맨 위 3개만 "이번 주말 추천" (지킬 것 4 : 선택지 3개 이하)
+  }));
+}
