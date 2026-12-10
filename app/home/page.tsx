@@ -5,6 +5,7 @@ import LogoutButton from "../LogoutButton";
 import { createClient } from "@/utils/supabase/server";
 import { getMyHousehold } from "@/utils/supabase/household";
 import { weekendCandidates } from "@/utils/recommend";
+import WeekendList from "./WeekendList";
 
 export default function Page({ searchParams }: PageProps<"/home">) {
   return (
@@ -47,29 +48,23 @@ function Tabs({ tab }: { tab: "today" | "weekend" }) {
 async function Weekend() {
   const { seats } = await getMyHousehold();
   const supabase = await createClient();
-  const list = await weekendCandidates(supabase, seats);
-  if (list.length === 0) return <p className="rounded-lg bg-neutral-100 p-4 text-sm text-neutral-500">두 사람에게 맞는 주말 메뉴가 아직 없어요</p>;
-  return (
-    <ul className="space-y-2">
-      {list.map((r) => (
-        <li key={r.id}>
-          <Link href={`/recipes/${r.id}`} className="flex items-center gap-3 rounded-xl border border-neutral-200 p-3">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-neutral-100 text-[10px] text-neutral-400">
-              {r.image_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={r.image_url} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <span className="px-1 text-center">{r.name}</span>
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              {r.recommended && <span className="mb-1 inline-block rounded bg-neutral-900 px-1.5 py-0.5 text-[10px] text-white">이번 주말 추천</span>}
-              <p className="truncate text-sm font-semibold">{r.name}</p>
-              <p className="text-xs text-neutral-500">{[r.minutes && `${r.minutes}분`, r.servings && `${r.servings}번 먹을 양`].filter(Boolean).join(" · ")}</p>
-            </div>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
+  const [list, { data: open }] = await Promise.all([
+    weekendCandidates(supabase, seats),
+    supabase
+      .from("asks")
+      .select("token, recipe_ids, created_at")
+      .eq("tab", "weekend")
+      .is("closed_at", null)
+      .gt("expires_at", new Date().toISOString())
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  // 물어본 후보 이름 (목록에서 빠진 메뉴일 수도 있어서 따로 읽음)
+  let asked: { token: string; names: string[] } | null = null;
+  if (open) {
+    const { data: rs } = await supabase.from("recipes").select("id, name").in("id", open.recipe_ids);
+    asked = { token: open.token, names: open.recipe_ids.map((id: number) => rs?.find((r) => r.id === id)?.name ?? "메뉴") };
+  }
+  return <WeekendList list={list} asked={asked} />;
 }

@@ -1,0 +1,137 @@
+"use client";
+// S13 : 주말 후보 목록. 오른쪽 동그라미로 최대 3개 고르기 → [N개 물어보기] → 보내기 창 → 맨 위 "상대가 고르는 중"
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/utils/supabase/client";
+import type { Candidate } from "@/utils/recommend";
+
+const MAX = 3;
+const askUrl = (token: string) => `${window.location.origin}/ask/${token}`;
+
+export default function WeekendList({ list, asked }: { list: Candidate[]; asked: { token: string; names: string[] } | null }) {
+  const router = useRouter();
+  const [picked, setPicked] = useState<number[]>([]);
+  const [sheet, setSheet] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  function flash(text: string) {
+    setMsg(text);
+    setTimeout(() => setMsg(""), 2500);
+  }
+
+  function toggle(id: number) {
+    if (picked.includes(id)) setPicked(picked.filter((p) => p !== id));
+    else if (picked.length >= MAX) flash("후보는 3개까지 고를 수 있어요");
+    else setPicked([...picked, id]);
+  }
+
+  // 물어보기 만들고 보내기 (how : 휴대폰 공유 창 또는 링크 복사)
+  async function send(how: "share" | "copy") {
+    setBusy(true);
+    const { data: token, error } = await createClient().rpc("create_ask", { p_tab: "weekend", p_recipe_ids: picked });
+    if (error || !token) {
+      setBusy(false);
+      flash("보내지 못했어요. 다시 시도해 주세요");
+      return;
+    }
+    const url = askUrl(token as string);
+    const names = list.filter((r) => picked.includes(r.id)).map((r) => r.name);
+    const text = `이번 주말 뭐 만들까? ${names.join(", ")} 중에 골라 줘`;
+    try {
+      if (how === "share" && navigator.share) await navigator.share({ text, url });
+      else await navigator.clipboard.writeText(url);
+    } catch {
+      // 공유 창을 닫은 경우 : 물어보기는 이미 만들어짐
+    }
+    setBusy(false);
+    setSheet(false);
+    setPicked([]);
+    flash(how === "copy" || !navigator.share ? "링크를 복사했어요 · 답이 오면 알려 드려요" : "물어봤어요 · 답이 오면 알려 드려요");
+    router.refresh();
+  }
+
+  async function copyAgain(token: string) {
+    await navigator.clipboard.writeText(askUrl(token));
+    flash("링크를 복사했어요");
+  }
+
+  return (
+    <div className="space-y-3 pb-24">
+      {asked && (
+        <div className="space-y-2 rounded-xl border border-neutral-900 p-3">
+          <p className="text-xs text-neutral-500">물어본 주말 메뉴</p>
+          <p className="text-sm font-semibold">상대가 고르는 중…</p>
+          <p className="text-xs text-neutral-600">{asked.names.join(" · ")}</p>
+          <button onClick={() => copyAgain(asked.token)} className="text-xs text-neutral-500 underline">
+            링크 다시 복사
+          </button>
+        </div>
+      )}
+
+      {list.length === 0 ? (
+        <p className="rounded-lg bg-neutral-100 p-4 text-sm text-neutral-500">두 사람에게 맞는 주말 메뉴가 아직 없어요</p>
+      ) : (
+        <ul className="space-y-2">
+          {list.map((r) => {
+            const on = picked.includes(r.id);
+            return (
+              <li key={r.id} className={"flex items-center gap-3 rounded-xl border p-3 " + (on ? "border-neutral-900" : "border-neutral-200")}>
+                <Link href={`/recipes/${r.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-neutral-100 text-[10px] text-neutral-400">
+                    {r.image_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={r.image_url} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <span className="px-1 text-center">{r.name}</span>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    {r.recommended && <span className="mb-1 inline-block rounded bg-neutral-900 px-1.5 py-0.5 text-[10px] text-white">이번 주말 추천</span>}
+                    <p className="truncate text-sm font-semibold">{r.name}</p>
+                    <p className="text-xs text-neutral-500">{[r.minutes && `${r.minutes}분`, r.servings && `${r.servings}번 먹을 양`].filter(Boolean).join(" · ")}</p>
+                  </div>
+                </Link>
+                <button
+                  onClick={() => toggle(r.id)}
+                  aria-label={on ? "후보에서 빼기" : "후보로 고르기"}
+                  className={"flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs " + (on ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300 text-transparent")}
+                >
+                  ✓
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {picked.length > 0 && (
+        <div className="fixed inset-x-0 bottom-0 mx-auto max-w-sm bg-white p-4 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+          <button onClick={() => setSheet(true)} className="w-full rounded-xl bg-neutral-900 py-3 text-sm font-semibold text-white">
+            {picked.length}개 보내서 상대에게 물어보기
+          </button>
+        </div>
+      )}
+
+      {sheet && (
+        <div className="fixed inset-0 z-10 flex items-end bg-black/30" onClick={() => !busy && setSheet(false)}>
+          <div className="mx-auto w-full max-w-sm space-y-2 rounded-t-2xl bg-white p-4" onClick={(e) => e.stopPropagation()}>
+            <p className="pb-1 text-sm font-semibold">어떻게 보낼까요?</p>
+            <button disabled={busy} onClick={() => send("share")} className="w-full rounded-xl bg-neutral-900 py-3 text-sm font-semibold text-white disabled:bg-neutral-300">
+              카카오톡·메신저로 보내기
+            </button>
+            <button disabled={busy} onClick={() => send("copy")} className="w-full rounded-xl border border-neutral-300 py-3 text-sm font-semibold disabled:text-neutral-300">
+              링크 복사
+            </button>
+            <button disabled={busy} onClick={() => setSheet(false)} className="w-full py-2 text-xs text-neutral-500">
+              취소
+            </button>
+          </div>
+        </div>
+      )}
+
+      {msg && <div className="fixed inset-x-0 bottom-24 mx-auto w-fit rounded-full bg-neutral-900 px-4 py-2 text-xs text-white">{msg}</div>}
+    </div>
+  );
+}
