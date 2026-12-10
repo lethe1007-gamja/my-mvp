@@ -1,6 +1,8 @@
 // 홈 : [오늘 저녁 | 주말 밀프렙] 탭. 처음엔 늘 오늘 저녁 (C3)
 import { Suspense } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { pendingReviewRound } from "@/utils/review";
 import LogoutButton from "../LogoutButton";
 import { createClient } from "@/utils/supabase/server";
 import { getMyHousehold } from "@/utils/supabase/household";
@@ -16,10 +18,19 @@ export default function Page({ searchParams }: PageProps<"/home">) {
         <LogoutButton />
       </div>
       <Suspense fallback={<p className="text-sm">불러오는 중…</p>}>
+        <ReviewGate />
         {searchParams.then((sp) => <Tabs tab={sp.tab === "weekend" ? "weekend" : "today"} />)}
       </Suspense>
     </main>
   );
+}
+
+// S26 : 다음 주 처음 들어오면 지난 주말 평가부터 (평가하거나 건너뛰면 다시 묻지 않음)
+async function ReviewGate() {
+  await getMyHousehold();
+  const supabase = await createClient();
+  if (await pendingReviewRound(supabase)) redirect("/review");
+  return null;
 }
 
 function Tabs({ tab }: { tab: "today" | "weekend" }) {
