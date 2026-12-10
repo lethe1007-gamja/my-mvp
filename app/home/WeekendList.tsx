@@ -80,7 +80,12 @@ export default function WeekendList({ list, asked, decided }: { list: Candidate[
     <div className="space-y-3 pb-24">
       {decided.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-neutral-500">이번 주말 결정 메뉴 {decided.length}개</p>
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-semibold text-neutral-500">이번 주말 결정 메뉴 {decided.length}개</p>
+            <Link href="/shopping?tab=weekend" className="rounded-full border border-neutral-300 px-3 py-1 text-xs">
+              장보기
+            </Link>
+          </div>
           {decided.map((d) => (
             <Link key={d.id} href={`/recipes/${d.id}`} className="block rounded-xl bg-neutral-900 p-3 text-white">
               <p className="text-sm font-semibold">{d.name}</p>
