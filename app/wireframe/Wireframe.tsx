@@ -243,7 +243,14 @@ export default function Wireframe({ season }: { season: SeasonData }) {
   const [toast, setToast] = useState<string | null>(null);
   const [toastUndo, setToastUndo] = useState<(() => void) | null>(null); // 토스트 [되돌리기] (decisions B8)
   const [notifSeen, setNotifSeen] = useState(false); // 알림 : 목록을 열면 점이 사라짐 (decisions B7)
-  const [askLink, setAskLink] = useState<"open" | "closed" | "expired">("open"); // 링크로 받은 사람 화면 상태 (decisions A4·B3)
+  const [askLink, setAskLink] = useState<"open" | "closed" | "expired" | "answered" | "none" | "mine">("open"); // 링크로 받은 사람 화면 상태 (decisions A4·B3, slices S14)
+  // slices 상태 (와이어프레임에 없던 것 채움, 2026-12-10)
+  const [loginError, setLoginError] = useState(false); // S1 : 로그인 실패
+  const [codeError, setCodeError] = useState<"" | "wrong" | "expired" | "full">(""); // S7 : 초대 코드 오류
+  const [inviteState, setInviteState] = useState<"code" | "expired" | "full">("code"); // S6 : 초대 화면 상태
+  const [partnerLocked, setPartnerLocked] = useState(false); // S4·S5·A2 : 상대가 직접 고친 칸은 보기만
+  const [recipeMissing, setRecipeMissing] = useState(false); // S9 : 없거나 비공개인 레시피
+  const [fewMenus, setFewMenus] = useState<"many" | "few" | "none">("many"); // S10·S20 : 후보가 적거나 없음
   const [leaveAsk, setLeaveAsk] = useState(false); // 탈퇴 확인 팝업 (decisions A7)
   const [panel, setPanel] = useState(false);
   const [seasonMonth, setSeasonMonth] = useState(12); // 제철 식재료 : 보고 있는 달 (실제는 이번 달로 시작)
@@ -513,6 +520,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
           <p className="text-sm text-neutral-500">두 사람 입맛에 맞춘 저녁 메뉴</p>
         </div>
         <div className="space-y-2">
+          {loginError && <p className="rounded-lg bg-red-50 p-2 text-center text-xs text-red-600">로그인하지 못했어요. 다시 시도해 주세요</p>}
           {joiner && <p className="rounded-lg bg-neutral-100 p-2 text-center text-xs text-neutral-600">초대 링크로 들어왔어요. 로그인하면 바로 우리 집에 들어가요</p>}
           <Btn onClick={() => go(joiner ? "joinConfirm" : "onb1")}>카카오로 시작하기</Btn>
           <Btn ghost onClick={() => go(joiner ? "joinConfirm" : "onb1")}>Google로 시작하기</Btn>
@@ -550,8 +558,13 @@ export default function Wireframe({ season }: { season: SeasonData }) {
             placeholder="K7P2QX"
             className="rounded-xl border border-neutral-300 p-3 text-center text-2xl tracking-[0.4em]"
           />
-          <Btn disabled={code.length !== 6} onClick={() => go("joinConfirm")}>확인</Btn>
-          <p className="text-[11px] text-neutral-400">우리 집이 이미 2명이면 코드가 안 먹혀요</p>
+          {codeError && (
+            <p className="rounded-lg bg-red-50 p-2 text-xs text-red-600">
+              {codeError === "wrong" ? "코드를 다시 확인해 주세요" : codeError === "expired" ? "기간이 지난 코드예요 · 상대에게 새 코드를 받아 주세요" : "이 우리 집은 이미 2명이에요"}
+            </p>
+          )}
+          <Btn disabled={code.length !== 6} onClick={() => (codeError ? setToast("코드가 맞지 않아요 (예시)") : go("joinConfirm"))}>확인</Btn>
+          <p className="text-[11px] text-neutral-400">우리 집이 이미 2명이면 코드가 안 먹혀요 · 코드는 만든 날부터 7일 동안 쓸 수 있어요</p>
         </div>
       </div>
     ),
@@ -569,6 +582,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
               </button>
             ))}
           </div>
+          {who === "you" && partnerLocked && !skipPartner && <p className="rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">OO님이 직접 고른 칸이라 보기만 할 수 있어요</p>}
           {who === "you" && skipPartner ? (
             <p className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">상대 칸은 나중에 채워요. 상대가 들어와서 직접 골라도 돼요</p>
           ) : (
@@ -576,7 +590,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
               {LIKES.map((c) => {
                 const on = (who === "me" ? likes : likesTheirs).has(c);
                 return (
-                  <button key={c} onClick={() => (who === "me" ? toggle(likes, setLikes, c) : toggle(likesTheirs, setLikesTheirs, c))} className="text-left">
+                  <button key={c} onClick={() => (who === "me" ? toggle(likes, setLikes, c) : !partnerLocked && toggle(likesTheirs, setLikesTheirs, c))} className="text-left">
                     <div className={"relative aspect-square overflow-hidden rounded-xl bg-neutral-200 " + (on ? "ring-2 ring-neutral-800" : "")}>
                       <div className="absolute inset-0 flex items-center justify-center text-[10px] text-neutral-400">메뉴 사진</div>
                       {on && <div className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-neutral-800 text-[11px] text-white">✓</div>}
@@ -607,6 +621,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
               </button>
             ))}
           </div>
+          {who === "you" && partnerLocked && !skipPartner && <p className="rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">OO님이 직접 고른 칸이라 보기만 할 수 있어요</p>}
           {who === "you" && skipPartner ? (
             <p className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">상대 칸은 나중에 채워요. 상대가 들어와서 직접 골라도 돼요</p>
           ) : (
@@ -617,7 +632,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
                   <div className="flex flex-wrap gap-1.5">
                     {items.map((c) => {
                       const set = who === "me" ? mine : theirs;
-                      return <Chip key={c} label={c} on={set.has(c)} onClick={() => (who === "me" ? toggle(mine, setMine, c) : toggle(theirs, setTheirs, c))} />;
+                      return <Chip key={c} label={c} on={set.has(c)} onClick={() => (who === "me" ? toggle(mine, setMine, c) : !partnerLocked && toggle(theirs, setTheirs, c))} />;
                     })}
                   </div>
                 </div>
@@ -629,7 +644,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
                   {ALLERGY.map((c) => {
                     const k = "알레르기:" + c;
                     const set = who === "me" ? mine : theirs;
-                    return <Chip key={k} label={c} on={set.has(k)} onClick={() => (who === "me" ? toggle(mine, setMine, k) : toggle(theirs, setTheirs, k))} />;
+                    return <Chip key={k} label={c} on={set.has(k)} onClick={() => (who === "me" ? toggle(mine, setMine, k) : !partnerLocked && toggle(theirs, setTheirs, k))} />;
                   })}
                 </div>
               </div>
@@ -657,19 +672,31 @@ export default function Wireframe({ season }: { season: SeasonData }) {
       <div className="flex flex-1 flex-col">
         <Header title="상대 초대" onBack={back} />
         <div className="flex-1 space-y-4 p-6">
-          <p className="text-sm text-neutral-600">링크를 메신저로 보내 주세요. 링크가 안 되면 코드를 불러 줘도 돼요</p>
-          <Card>
-            <p className="text-[11px] text-neutral-400">초대 링크</p>
-            <p className="truncate text-sm">https://example.app/i/K7P2QX</p>
-          </Card>
-          <Card>
-            <p className="text-[11px] text-neutral-400">초대 코드</p>
-            <p className="text-2xl font-semibold tracking-[0.3em]">K7P2QX</p>
-          </Card>
-          <p className="text-[11px] text-neutral-400">만든 날부터 7일 동안 쓸 수 있어요 · 새로 만들면 이전 코드와 링크는 안 돼요</p>
-          <Btn onClick={() => setToast("링크를 복사했어요 (예시)")}>링크 복사</Btn>
-          <Btn ghost onClick={() => setToast("카카오톡 공유 (예시)")}>카카오톡으로 보내기</Btn>
-          <Btn ghost onClick={() => setToast("새 코드를 만들었어요 · 이전 코드는 이제 쓸 수 없어요")}>새 코드 만들기</Btn>
+          {inviteState === "full" ? (
+            <Card>
+              <p className="text-sm font-semibold">우리 집이 다 찼어요</p>
+              <p className="mt-1 text-xs text-neutral-500">두 사람이 모두 들어와서 초대 코드는 숨겼어요</p>
+            </Card>
+          ) : (
+            <>
+              <p className="text-sm text-neutral-600">링크를 메신저로 보내 주세요. 링크가 안 되면 코드를 불러 줘도 돼요</p>
+              <Card>
+                <p className="text-[11px] text-neutral-400">초대 링크</p>
+                <p className={"truncate text-sm " + (inviteState === "expired" ? "text-neutral-400 line-through" : "")}>https://example.app/i/K7P2QX</p>
+              </Card>
+              <Card>
+                <p className="text-[11px] text-neutral-400">초대 코드</p>
+                <p className={"text-2xl font-semibold tracking-[0.3em] " + (inviteState === "expired" ? "text-neutral-400 line-through" : "")}>K7P2QX</p>
+                <p className={"mt-1 text-[11px] " + (inviteState === "expired" ? "text-red-500" : "text-neutral-500")}>
+                  {inviteState === "expired" ? "기간이 지났어요 · 새 코드를 만들어 주세요" : "12월 17일(목)까지 쓸 수 있어요"}
+                </p>
+              </Card>
+              <p className="text-[11px] text-neutral-400">만든 날부터 7일 동안 쓸 수 있어요 · 새로 만들면 이전 코드와 링크는 안 돼요</p>
+              {inviteState === "code" && <Btn onClick={() => setToast("링크를 복사했어요")}>링크 복사</Btn>}
+              {inviteState === "code" && <Btn ghost onClick={() => setToast("공유 창이 열려요 · 카카오톡을 고르면 돼요")}>카카오톡으로 보내기</Btn>}
+              <Btn ghost={inviteState === "code"} onClick={() => { setInviteState("code"); setToast("새 코드를 만들었어요 · 이전 코드는 이제 쓸 수 없어요"); }}>새 코드 만들기</Btn>
+            </>
+          )}
           <button onClick={() => reset("home")} className="w-full text-center text-xs text-neutral-400 underline">홈으로</button>
         </div>
       </div>
@@ -858,7 +885,10 @@ export default function Wireframe({ season }: { season: SeasonData }) {
                     <>
                       <p className="mt-1 text-sm font-semibold">답 기다리는 중 · {asked.length}개</p>
                       <p className="mt-0.5 text-[11px] text-neutral-500">{asked.join(" · ")}</p>
-                      <button className="mt-2 text-[11px] text-neutral-500 underline" onClick={() => { setVotes([]); go("askVote"); }}>상대가 보는 화면 (예시)</button>
+                      <div className="mt-2 flex gap-3">
+                        <button className="text-[11px] text-neutral-500 underline" onClick={() => setToast("링크를 복사했어요")}>링크 다시 복사</button>
+                        <button className="text-[11px] text-neutral-500 underline" onClick={() => { setVotes([]); go("askVote"); }}>상대가 보는 화면 (예시)</button>
+                      </div>
                     </>
                   )}
                 </Card>
@@ -870,7 +900,12 @@ export default function Wireframe({ season }: { season: SeasonData }) {
                 </div>
                 <p className="mt-0.5 text-[11px] text-neutral-400">30분 · 냄비·팬 1개 · 동그라미로 최대 3개 골라 정하거나 물어봐요</p>
               </div>
-              {TODAY.map((r, ti) => [r, ti] as const).filter(([r]) => !dinner.includes(r.name)).map(([r, ti]) => {
+              {fewMenus !== "many" && (
+                <p className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">
+                  {fewMenus === "few" ? "두 사람에게 맞는 메뉴가 적어서 쿨타임 조건을 조금 풀었어요" : "두 사람에게 맞는 오늘 저녁 메뉴가 아직 없어요 · 못 먹는 것을 줄이면 더 보여요"}
+                </p>
+              )}
+              {(fewMenus === "none" ? [] : fewMenus === "few" ? TODAY.slice(0, 2) : TODAY).map((r, ti) => [r, ti] as const).filter(([r]) => !dinner.includes(r.name)).map(([r, ti]) => {
                 const on = todayPicks.includes(r.name);
                 return (
                   <Card key={r.name} selected={on} onClick={() => openRecipe(r)}>
@@ -1027,7 +1062,12 @@ export default function Wireframe({ season }: { season: SeasonData }) {
                     </div>
                     <p className="mt-0.5 text-[11px] text-neutral-400">1시간 안 · 얼려 둘 수 있어요 · 동그라미로 최대 3개 골라 정하거나 물어봐요</p>
                   </div>
-                  {WEEKEND.map((r, i) => {
+                  {fewMenus !== "many" && (
+                    <p className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">
+                      {fewMenus === "few" ? "두 사람에게 맞는 메뉴가 적어서 제철·쿨타임 조건을 조금 풀었어요" : "두 사람에게 맞는 주말 메뉴가 아직 없어요 · 못 먹는 것을 줄이면 더 보여요"}
+                    </p>
+                  )}
+                  {(fewMenus === "none" ? [] : fewMenus === "few" ? WEEKEND.slice(0, 2) : WEEKEND).map((r, i) => {
                     const on = picks.includes(i);
                     return (
                       <Card key={r.name} selected={on} onClick={() => openRecipe(r)}>
@@ -1069,6 +1109,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
                 <Card>
                   <p className="text-sm font-semibold">상대가 고르는 중이에요</p>
                   <p className="text-xs text-neutral-500">{(weekendAsked.length ? weekendAsked : WEEKEND.slice(0, WEEKEND_TOP).map((r) => r.name)).join(" · ")}</p>
+                  <button className="mt-1 text-[11px] text-neutral-500 underline" onClick={() => setToast("링크를 복사했어요")}>링크 다시 복사</button>
                   <div className="mt-3 space-y-2">
                     <Btn onClick={() => { const n = weekendAsked[0] ?? WEEKEND[1].name; setMenus([WEEKEND.find((r) => r.name === n)!]); setActive(0); setStage("confirmed"); setToast(n + "을(를) 골랐어요 (예시)"); }}>[예시] 상대가 골랐다고 치기</Btn>
                     <Btn ghost onClick={() => { setStage("none"); }}>메신저로 답 받았어요 · 내가 대신 고르기</Btn>
@@ -1219,7 +1260,16 @@ export default function Wireframe({ season }: { season: SeasonData }) {
       </div>
     ),
 
-    recipe: recipe ? (
+    recipe: recipeMissing ? (
+      // S9 : 없거나 비공개인 레시피 (링크로 들어왔을 때 등)
+      <div className="flex flex-1 flex-col overflow-hidden">
+        <Header title="레시피" onBack={back} />
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
+          <p className="font-semibold">레시피를 찾을 수 없어요</p>
+          <p className="text-xs text-neutral-500">지워졌거나 아직 공개되지 않은 레시피예요</p>
+        </div>
+      </div>
+    ) : recipe ? (
       <div className="flex flex-1 flex-col overflow-hidden">
         <Header title={recipe.kind === "today" ? "오늘 저녁 레시피" : recipe.kind === "weekend" ? "주말 밀프렙 레시피" : "제철 레시피"} onBack={back} />
         <div className="flex-1 space-y-4 overflow-y-auto p-4">
@@ -1228,7 +1278,10 @@ export default function Wireframe({ season }: { season: SeasonData }) {
             <p className="text-lg font-semibold">{recipe.name}</p>
             <Meta r={recipe} />
           </div>
-          <div className="rounded-lg bg-neutral-100 p-2 text-[11px] text-neutral-600">알레르기 재료는 확인용 안내예요. 최종 확인은 직접 해 주세요</div>
+          <div className="rounded-lg bg-neutral-100 p-2 text-[11px] text-neutral-600">
+            <p className="font-semibold text-neutral-800">들어 있는 알레르기 : 달걀, 대두, 밀 (예시)</p>
+            <p className="mt-0.5">알레르기 재료는 확인용 안내예요. 최종 확인은 직접 해 주세요</p>
+          </div>
           <div>
             <p className="mb-1 text-sm font-semibold">재료{recipe.serving ? ` (${recipe.serving})` : ""}</p>
             <Box label="재료 목록" h="h-20" />
@@ -1341,7 +1394,10 @@ export default function Wireframe({ season }: { season: SeasonData }) {
           </Card>
           <p className="text-[11px] text-neutral-400">&ldquo;못 먹어요&rdquo;는 못 먹는 목록으로 옮겨요</p>
         </div>
-        <div className="p-4"><Btn onClick={() => needLogin("평가를 저장하려면 로그인이 필요해요", () => { setReviewed(true); setToast("평가를 남겼어요"); back(); })}>완료</Btn></div>
+        <div className="grid grid-cols-2 gap-2 p-4">
+          <Btn ghost onClick={() => { setReviewed(true); setToast("이번 평가는 건너뛰었어요 · 다시 묻지 않아요"); back(); }}>건너뛰기</Btn>
+          <Btn onClick={() => needLogin("평가를 저장하려면 로그인이 필요해요", () => { setReviewed(true); setToast("평가를 남겼어요"); back(); })}>완료</Btn>
+        </div>
       </div>
     ),
 
@@ -1609,6 +1665,18 @@ export default function Wireframe({ season }: { season: SeasonData }) {
               <p className="text-xs text-neutral-500">OO님이 다시 물어봐서 이 질문은 닫혔어요</p>
               <div className="w-full pt-2"><Btn onClick={() => setAskLink("open")}>새 질문 보기</Btn></div>
             </>
+          ) : askLink === "answered" ? (
+            <>
+              <p className="font-semibold">이미 답한 질문이에요</p>
+              <p className="text-xs text-neutral-500">답은 한 번만 보낼 수 있어요</p>
+            </>
+          ) : askLink === "none" ? (
+            <p className="font-semibold">질문을 찾을 수 없어요</p>
+          ) : askLink === "mine" ? (
+            <>
+              <p className="font-semibold">내가 보낸 질문이에요</p>
+              <p className="text-xs text-neutral-500">상대가 답하면 홈 맨 위 카드에 보여요</p>
+            </>
           ) : (
             <>
               <p className="font-semibold">기간이 지난 링크예요</p>
@@ -1846,12 +1914,44 @@ export default function Wireframe({ season }: { season: SeasonData }) {
                 <label className="flex items-center justify-between"><span>초대 링크로 들어온 사람</span><input type="checkbox" checked={joiner} onChange={(e) => setJoiner(e.target.checked)} /></label>
                 <label className="flex items-center justify-between">
                   <span>링크로 받은 화면</span>
-                  <select value={askLink} onChange={(e) => setAskLink(e.target.value as "open" | "closed" | "expired")} className="rounded border px-2 py-1">
+                  <select value={askLink} onChange={(e) => setAskLink(e.target.value as typeof askLink)} className="rounded border px-2 py-1">
                     <option value="open">답하기</option>
                     <option value="closed">새 질문이 있음</option>
                     <option value="expired">기간 지남</option>
+                    <option value="answered">이미 답함</option>
+                    <option value="none">찾을 수 없음</option>
+                    <option value="mine">내가 보낸 질문</option>
                   </select>
                 </label>
+                <label className="flex items-center justify-between"><span>로그인 실패</span><input type="checkbox" checked={loginError} onChange={(e) => setLoginError(e.target.checked)} /></label>
+                <label className="flex items-center justify-between">
+                  <span>초대 코드 입력 오류</span>
+                  <select value={codeError} onChange={(e) => setCodeError(e.target.value as typeof codeError)} className="rounded border px-2 py-1">
+                    <option value="">없음</option>
+                    <option value="wrong">틀린 코드</option>
+                    <option value="expired">기간 지난 코드</option>
+                    <option value="full">이미 2명</option>
+                  </select>
+                </label>
+                <label className="flex items-center justify-between">
+                  <span>초대 화면</span>
+                  <select value={inviteState} onChange={(e) => setInviteState(e.target.value as typeof inviteState)} className="rounded border px-2 py-1">
+                    <option value="code">코드 있음</option>
+                    <option value="expired">만료됨</option>
+                    <option value="full">2명 다 참</option>
+                  </select>
+                </label>
+                <label className="flex items-center justify-between"><span>상대가 직접 고친 칸 (보기만)</span><input type="checkbox" checked={partnerLocked} onChange={(e) => setPartnerLocked(e.target.checked)} /></label>
+                <label className="flex items-center justify-between"><span>레시피 찾을 수 없음</span><input type="checkbox" checked={recipeMissing} onChange={(e) => setRecipeMissing(e.target.checked)} /></label>
+                <label className="flex items-center justify-between">
+                  <span>후보 개수</span>
+                  <select value={fewMenus} onChange={(e) => setFewMenus(e.target.value as typeof fewMenus)} className="rounded border px-2 py-1">
+                    <option value="many">넉넉함</option>
+                    <option value="few">3개 미만</option>
+                    <option value="none">없음</option>
+                  </select>
+                </label>
+                <button onClick={() => { setPanel(false); setToast("저장하지 못했어요. 다시 시도해 주세요"); }} className="w-full rounded border px-2 py-1 text-left">저장 실패 토스트 보기</button>
                 <label className="flex items-center justify-between"><span>알림 안 읽음</span><input type="checkbox" checked={!notifSeen} onChange={(e) => setNotifSeen(!e.target.checked)} /></label>
                 <label className="flex items-center justify-between"><span>지난주 평가 안 함</span><input type="checkbox" checked={!reviewed} onChange={(e) => setReviewed(!e.target.checked)} /></label>
                 <label className="flex items-center justify-between">
