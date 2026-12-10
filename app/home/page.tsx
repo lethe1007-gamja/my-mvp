@@ -1,135 +1,267 @@
-// 홈 : [오늘 저녁 | 주말 밀프렙] 탭. 처음엔 늘 오늘 저녁 (C3)
+// 홈 : [오늘 저녁 | 주말 밀프렙] 탭 (와이어프레임 home). 처음엔 늘 오늘 저녁 (C3)
 import { Suspense } from "react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { pendingReviewRound } from "@/utils/review";
-import LogoutButton from "../LogoutButton";
 import { createClient } from "@/utils/supabase/server";
 import { getViewer } from "@/utils/supabase/household";
 import { candidates } from "@/utils/recommend";
+import { BottomNav, Card, LinkBtn, Screen } from "@/components/ui";
 import CandidateList, { type Asked, type Decided } from "./CandidateList";
 import FrozenCards, { type FrozenItem } from "./FrozenCards";
+import GuestBanner from "./GuestBanner";
+
+type Tab = "today" | "weekend";
+type Supa = Awaited<ReturnType<typeof createClient>>;
+type Seats = Awaited<ReturnType<typeof getViewer>>["seats"];
 
 export default function Page({ searchParams }: PageProps<"/home">) {
   return (
-    <main className="mx-auto max-w-sm space-y-4 p-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-base font-semibold">우리 집</h1>
+    <Screen>
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-neutral-200 bg-white px-4">
+        <span className="text-sm font-semibold">우리 집</span>
         <Suspense>
-          <AuthCorner />
+          <Avatars />
         </Suspense>
       </div>
-      <Suspense fallback={<p className="text-sm">불러오는 중…</p>}>
-        <ReviewGate />
-        {searchParams.then((sp) => <Tabs tab={sp.tab === "weekend" ? "weekend" : "today"} />)}
-      </Suspense>
-    </main>
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+        <Suspense fallback={<p className="text-sm text-neutral-500">불러오는 중…</p>}>
+          {searchParams.then((sp) => (
+            <Body tab={sp.tab === "weekend" ? "weekend" : "today"} />
+          ))}
+        </Suspense>
+      </div>
+      <BottomNav />
+    </Screen>
   );
 }
 
-// 오른쪽 위 : 로그인했으면 [로그아웃], 비회원이면 [로그인] (S3)
-async function AuthCorner() {
-  const { guest } = await getViewer();
-  return guest ? (
-    <Link href="/login" className="text-xs text-neutral-500 underline">
-      로그인
-    </Link>
-  ) : (
-    <LogoutButton />
+// 오른쪽 위 두 사람 동그라미 : 상대가 아직 안 들어왔으면 점선
+async function Avatars() {
+  const { seats, mySlot } = await getViewer();
+  const joined = seats.some((s) => s.slot !== mySlot && s.user_id);
+  return (
+    <div className="flex -space-x-2">
+      <div className="h-7 w-7 rounded-full border-2 border-white bg-neutral-300" />
+      <div className={"h-7 w-7 rounded-full border-2 border-white " + (joined ? "bg-neutral-400" : "border-dashed bg-neutral-100")} />
+    </div>
   );
 }
 
-// S26 : 다음 주 처음 들어오면 지난 주말 평가부터 (평가하거나 건너뛰면 다시 묻지 않음)
-async function ReviewGate() {
-  const { guest } = await getViewer();
-  if (guest) return null;
-  const supabase = await createClient();
-  if (await pendingReviewRound(supabase)) redirect("/review");
-  return null;
-}
-
-function Tabs({ tab }: { tab: "today" | "weekend" }) {
+async function Body({ tab }: { tab: Tab }) {
+  const { guest, seats } = await getViewer();
   return (
     <>
-      <div className="grid grid-cols-2 rounded-lg bg-neutral-100 p-1 text-sm">
+      {guest && <GuestBanner />}
+      {!guest && <ReviewCard />}
+      <div className="flex rounded-xl bg-neutral-100 p-1">
         {(
           [
             ["today", "오늘 저녁", "/home"],
             ["weekend", "주말 밀프렙", "/home?tab=weekend"],
           ] as const
         ).map(([key, label, href]) => (
-          <Link
-            key={key}
-            href={href}
-            className={"rounded-md py-2 text-center " + (tab === key ? "bg-white font-semibold shadow-sm" : "text-neutral-500")}
-          >
+          <Link key={key} href={href} className={"flex-1 rounded-lg py-2 text-center text-sm " + (tab === key ? "bg-white font-semibold shadow-sm" : "text-neutral-500")}>
             {label}
           </Link>
         ))}
       </div>
-      {tab === "weekend" ? (
-        <Weekend />
-      ) : (
-        <>
-          <Frozen />
-          <Today />
-        </>
-      )}
+      {tab === "weekend" ? <WeekendTab guest={guest} seats={seats} /> : <TodayTab guest={guest} seats={seats} />}
     </>
   );
 }
 
-async function Weekend() {
-  const { seats, guest } = await getViewer();
+// S26 : 지난 주말 평가 카드 (평가하거나 건너뛰면 사라짐, 2026-12-10 자동 이동 → 카드로 바꿈)
+async function ReviewCard() {
   const supabase = await createClient();
-  // 비회원(S3) : 후보 목록만
-  if (guest) return <CandidateList guest tab="weekend" list={await candidates(supabase, seats, "weekend", true)} asked={null} decided={[]} />;
-  const [list, { data: open }, { data: weekStart }] = await Promise.all([
-    candidates(supabase, seats, "weekend"),
-    openAsk(supabase, "weekend"),
-    supabase.rpc("kst_week_start"),
-  ]);
-  // 이번 주 결정 메뉴 (B2 : 회차는 정한 주에 속함)
-  const { data: round } = await supabase
-    .from("prep_rounds")
-    .select("prep_items(id, recipe_id, stored_count, done_at, created_at, recipes(name, minutes, servings))")
-    .eq("week_start", weekStart as string)
-    .maybeSingle();
-  type Item = { id: string; recipe_id: number; stored_count: number | null; done_at: string | null; created_at: string; recipes: { name: string; minutes: number | null; servings: number | null } | null };
-  const decided = ((round?.prep_items ?? []) as unknown as Item[])
-    .sort((a, b) => a.created_at.localeCompare(b.created_at))
-    .map((i) => ({ itemId: i.id, id: i.recipe_id, name: i.recipes?.name ?? "메뉴", servings: i.recipes?.servings ?? null, stored: i.stored_count, done: Boolean(i.done_at) }));
-  return <CandidateList tab="weekend" list={list} asked={await askCard(supabase, open)} decided={decided} />;
+  const round = await pendingReviewRound(supabase);
+  if (!round) return null;
+  return (
+    <Card>
+      <p className="text-sm font-semibold">지난 주말 메뉴 어땠어요?</p>
+      <p className="text-xs text-neutral-500">{round.items.map((i) => i.recipes?.name ?? "메뉴").join(" · ")}</p>
+      <div className="mt-2">
+        <LinkBtn href="/review">평가하기</LinkBtn>
+      </div>
+    </Card>
+  );
 }
 
-// S20·S21 : 오늘 저녁 (결정은 그날만, B1)
-async function Today() {
-  const { seats, guest } = await getViewer();
+// ---------- 오늘 저녁 (S19·S20·S21) ----------
+async function TodayTab({ guest, seats }: { guest: boolean; seats: Seats }) {
   const supabase = await createClient();
-  if (guest) return <CandidateList guest tab="today" list={await candidates(supabase, seats, "today", true)} asked={null} decided={[]} />;
+  // 비회원(S3) : 후보 목록만
+  if (guest)
+    return (
+      <>
+        <WeekendHint names={[]} asking={false} />
+        <CandidateList guest tab="today" list={await candidates(supabase, seats, "today", true)} asked={null} decided={[]} />
+      </>
+    );
+
   const { data: today } = await supabase.rpc("kst_today");
-  const [list, { data: open }, { data: picks }] = await Promise.all([
+  const [frozen, list, { data: open }, { data: picks }] = await Promise.all([
+    frozenItems(supabase),
     candidates(supabase, seats, "today"),
     openAsk(supabase, "today"),
-    supabase.from("tonight_picks").select("id, recipe_id, created_at, recipes(name)").eq("day", today as string).is("removed_at", null).order("created_at"),
+    supabase
+      .from("tonight_picks")
+      .select("id, recipe_id, created_at, recipes(name, minutes, servings, cookware, cookware_count, freezable, image_url)")
+      .eq("day", today as string)
+      .is("removed_at", null)
+      .order("created_at"),
   ]);
-  type Pick = { id: string; recipe_id: number; recipes: { name: string } | null };
+  type Pick = { id: string; recipe_id: number; recipes: (Omit<Decided, "itemId" | "id" | "name" | "stored" | "eaten" | "done"> & { name: string }) | null };
   const decided: Decided[] = ((picks ?? []) as unknown as Pick[]).map((p) => ({
     itemId: p.id,
     id: p.recipe_id,
     name: p.recipes?.name ?? "메뉴",
-    servings: null,
+    minutes: p.recipes?.minutes ?? null,
+    servings: p.recipes?.servings ?? null,
+    cookware: p.recipes?.cookware ?? null,
+    cookware_count: p.recipes?.cookware_count ?? null,
+    freezable: p.recipes?.freezable ?? false,
+    image_url: p.recipes?.image_url ?? null,
     stored: null,
+    eaten: 0,
     done: false,
   }));
-  return <CandidateList tab="today" list={list} asked={await askCard(supabase, open)} decided={decided} />;
+
+  // 얼려 둔 게 없으면 이번 주말 상태 안내 (정함 / 물어보는 중 / 아직 없음)
+  let hint = null;
+  if (frozen.length === 0) {
+    const [round, { data: weekAsk }] = await Promise.all([weekRound(supabase), openAsk(supabase, "weekend")]);
+    hint = <WeekendHint names={round.filter((d) => !d.done).map((d) => d.name)} asking={Boolean(weekAsk && !weekAsk.answered_at)} />;
+  }
+  return (
+    <>
+      {frozen.length > 0 ? <FrozenCards items={frozen} /> : hint}
+      <CandidateList
+        tab="today"
+        list={list}
+        asked={await askCard(supabase, open)}
+        decided={decided}
+        dateLabel={dayLabel(today as string)}
+        hasFrozen={frozen.some((f) => f.stored - f.eaten > 0)}
+      />
+    </>
+  );
 }
 
-type Supa = Awaited<ReturnType<typeof createClient>>;
+// "2026-12-10" → "12/10(목)"
+function dayLabel(day: string | null) {
+  if (!day) return "";
+  const d = new Date(`${day}T00:00:00Z`);
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${"일월화수목금토"[d.getUTCDay()]})`;
+}
+
+function WeekendHint({ names, asking }: { names: string[]; asking: boolean }) {
+  return (
+    <Card>
+      {names.length > 0 ? (
+        <>
+          <p className="text-[11px] text-neutral-400">이번 주말 밀프렙 · 결정 메뉴 {names.length}개</p>
+          <p className="mt-0.5 text-sm font-semibold">{names.join(" · ")} 만들어요</p>
+          <p className="mt-0.5 text-[11px] text-neutral-500">다 만들어 담아 두면 평일 저녁엔 여기서 꺼내 먹어요</p>
+          <Link href="/home?tab=weekend" className="mt-2 inline-block text-xs text-neutral-600 underline">
+            장보기·완료하러 가기 ›
+          </Link>
+        </>
+      ) : asking ? (
+        <>
+          <p className="text-sm font-semibold">상대가 이번 주말 메뉴를 고르는 중이에요</p>
+          <Link href="/home?tab=weekend" className="mt-2 inline-block text-xs text-neutral-600 underline">
+            주말 밀프렙 보기 ›
+          </Link>
+        </>
+      ) : (
+        <>
+          <p className="text-sm font-semibold">주말에 넉넉히 만들어 두면 평일이 편해요</p>
+          <p className="mt-0.5 text-[11px] text-neutral-500">한 번 만들어 3~4번 꺼내 먹어요 · 두 사람 입맛에 맞춰 골라 드려요</p>
+          <div className="mt-2">
+            <LinkBtn href="/home?tab=weekend">주말 메뉴 고르기 ›</LinkBtn>
+          </div>
+        </>
+      )}
+    </Card>
+  );
+}
+
+// S18·S19 : 얼려 둔 주말 메뉴 (남은 게 있는 모든 회차, B2). 먹은 번 수 = 기록장 "꺼내 먹음" 합계
+// 다 먹은 메뉴는 이번 주(월요일 새벽 4시~) 안에 마지막으로 먹었으면 "다 먹었어요 ✓"로 남김
+async function frozenItems(supabase: Supa): Promise<FrozenItem[]> {
+  const [{ data: items }, { data: ate }, { data: weekStart }] = await Promise.all([
+    supabase.from("prep_items").select("id, recipe_id, stored_count, done_at, recipes(name)").not("done_at", "is", null).order("done_at"),
+    supabase.from("events").select("prep_item_id, amount, at").eq("type", "ate").not("prep_item_id", "is", null),
+    supabase.rpc("kst_week_start"),
+  ]);
+  const weekFrom = weekStart ? new Date(`${weekStart}T04:00:00+09:00`).getTime() : 0;
+  const eaten = new Map<string, { n: number; last: number }>();
+  for (const e of ate ?? []) {
+    const k = e.prep_item_id as string;
+    const cur = eaten.get(k) ?? { n: 0, last: 0 };
+    eaten.set(k, { n: cur.n + (e.amount ?? 0), last: Math.max(cur.last, new Date(e.at as string).getTime()) });
+  }
+  type Row = { id: string; recipe_id: number; stored_count: number | null; recipes: { name: string } | null };
+  return ((items ?? []) as unknown as Row[])
+    .map((i) => {
+      const e = eaten.get(i.id) ?? { n: 0, last: 0 };
+      return { id: i.id, recipeId: i.recipe_id, name: i.recipes?.name ?? "메뉴", stored: i.stored_count ?? 0, eaten: e.n, last: e.last };
+    })
+    .filter((i) => i.stored - i.eaten > 0 || (i.stored > 0 && i.last >= weekFrom))
+    .map((i) => ({ id: i.id, recipeId: i.recipeId, name: i.name, stored: i.stored, eaten: i.eaten }));
+}
+
+// ---------- 주말 밀프렙 (S10·S13·S15·S18) ----------
+async function WeekendTab({ guest, seats }: { guest: boolean; seats: Seats }) {
+  const supabase = await createClient();
+  if (guest) return <CandidateList guest tab="weekend" list={await candidates(supabase, seats, "weekend", true)} asked={null} decided={[]} />;
+  const [list, { data: open }, decided] = await Promise.all([candidates(supabase, seats, "weekend"), openAsk(supabase, "weekend"), weekRound(supabase)]);
+  return <CandidateList tab="weekend" list={list} asked={await askCard(supabase, open)} decided={decided} />;
+}
+
+// 이번 주 결정 메뉴 (B2 : 회차는 정한 주에 속함) + 메뉴별 꺼내 먹은 번 수
+async function weekRound(supabase: Supa): Promise<Decided[]> {
+  const { data: weekStart } = await supabase.rpc("kst_week_start");
+  const { data: round } = await supabase
+    .from("prep_rounds")
+    .select("prep_items(id, recipe_id, stored_count, done_at, created_at, recipes(name, minutes, servings, cookware, cookware_count, freezable, image_url))")
+    .eq("week_start", weekStart as string)
+    .maybeSingle();
+  type Item = {
+    id: string;
+    recipe_id: number;
+    stored_count: number | null;
+    done_at: string | null;
+    created_at: string;
+    recipes: { name: string; minutes: number | null; servings: number | null; cookware: string | null; cookware_count: number | null; freezable: boolean; image_url: string | null } | null;
+  };
+  const items = ((round?.prep_items ?? []) as unknown as Item[]).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const eaten = new Map<string, number>();
+  if (items.length) {
+    const { data: ate } = await supabase.from("events").select("prep_item_id, amount").eq("type", "ate").in("prep_item_id", items.map((i) => i.id));
+    for (const e of ate ?? []) eaten.set(e.prep_item_id as string, (eaten.get(e.prep_item_id as string) ?? 0) + (e.amount ?? 0));
+  }
+  return items.map((i) => ({
+    itemId: i.id,
+    id: i.recipe_id,
+    name: i.recipes?.name ?? "메뉴",
+    minutes: i.recipes?.minutes ?? null,
+    servings: i.recipes?.servings ?? null,
+    cookware: i.recipes?.cookware ?? null,
+    cookware_count: i.recipes?.cookware_count ?? null,
+    freezable: i.recipes?.freezable ?? false,
+    image_url: i.recipes?.image_url ?? null,
+    stored: i.stored_count,
+    eaten: eaten.get(i.id) ?? 0,
+    done: Boolean(i.done_at),
+  }));
+}
+
+// ---------- 물어보기 ----------
 type OpenAsk = { token: string; recipe_ids: number[]; answer_liked: number[] | null; answer_all_bad: boolean; answered_at: string | null } | null;
 
 // 그 탭의 열린 물어보기 (B3 : 탭마다 1건)
-function openAsk(supabase: Supa, tab: "weekend" | "today") {
+function openAsk(supabase: Supa, tab: Tab) {
   return supabase
     .from("asks")
     .select("token, recipe_ids, created_at, answer_liked, answer_all_bad, answered_at")
@@ -145,49 +277,10 @@ function openAsk(supabase: Supa, tab: "weekend" | "today") {
 async function askCard(supabase: Supa, open: OpenAsk): Promise<Asked | null> {
   if (!open) return null;
   const { data: rs } = await supabase.from("recipes").select("id, name").in("id", open.recipe_ids);
-  const nameOf = (id: number) => rs?.find((r) => r.id === id)?.name ?? "메뉴";
   return {
     token: open.token,
-    names: open.recipe_ids.map(nameOf),
+    items: open.recipe_ids.map((id) => ({ id, name: rs?.find((r) => r.id === id)?.name ?? "메뉴" })),
     likedIds: open.answer_liked ?? [],
-    answer: open.answered_at ? { allBad: open.answer_all_bad, liked: (open.answer_liked ?? []).map(nameOf) } : null,
+    answer: open.answered_at ? { allBad: open.answer_all_bad } : null,
   };
-}
-
-// S18·S19 : 얼려 둔 주말 메뉴 (남은 게 있는 모든 회차, B2). 먹은 번 수 = 기록장 "꺼내 먹음" 합계
-// 다 먹은 메뉴는 이번 주(월요일 새벽 4시~) 안에 마지막으로 먹었으면 "다 먹었어요 ✓"로 남김
-const noFrozen = (
-  <Link href="/home?tab=weekend" className="block rounded-xl border border-dashed border-neutral-300 p-4 text-sm">
-    <p className="font-semibold">얼려 둔 주말 메뉴가 없어요</p>
-    <p className="text-xs text-neutral-500">주말 메뉴 고르기 →</p>
-  </Link>
-);
-
-async function Frozen() {
-  const { guest } = await getViewer();
-  if (guest) return noFrozen;
-  const supabase = await createClient();
-  const [{ data: items }, { data: ate }, { data: weekStart }] = await Promise.all([
-    supabase.from("prep_items").select("id, recipe_id, stored_count, done_at, recipes(name)").not("done_at", "is", null).order("done_at"),
-    supabase.from("events").select("prep_item_id, amount, at").eq("type", "ate").not("prep_item_id", "is", null),
-    supabase.rpc("kst_week_start"),
-  ]);
-  const weekFrom = weekStart ? new Date(`${weekStart}T04:00:00+09:00`).getTime() : 0;
-  const eaten = new Map<string, { n: number; last: number }>();
-  for (const e of ate ?? []) {
-    const k = e.prep_item_id as string;
-    const cur = eaten.get(k) ?? { n: 0, last: 0 };
-    eaten.set(k, { n: cur.n + (e.amount ?? 0), last: Math.max(cur.last, new Date(e.at as string).getTime()) });
-  }
-  type Row = { id: string; recipe_id: number; stored_count: number | null; recipes: { name: string } | null };
-  const cards: FrozenItem[] = ((items ?? []) as unknown as Row[])
-    .map((i) => {
-      const e = eaten.get(i.id) ?? { n: 0, last: 0 };
-      return { id: i.id, recipeId: i.recipe_id, name: i.recipes?.name ?? "메뉴", stored: i.stored_count ?? 0, eaten: e.n, last: e.last };
-    })
-    .filter((i) => i.stored - i.eaten > 0 || (i.stored > 0 && i.last >= weekFrom))
-    .map((i) => ({ id: i.id, recipeId: i.recipeId, name: i.name, stored: i.stored, eaten: i.eaten }));
-
-  if (cards.length === 0) return noFrozen;
-  return <FrozenCards items={cards} />;
 }

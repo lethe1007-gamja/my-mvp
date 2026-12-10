@@ -1,33 +1,76 @@
 "use client";
-// S13·S15·S20·S21 : 후보 목록 (주말 / 오늘 저녁 같이 씀). 오른쪽 동그라미로 최대 3개 고르기 → [바로 정하기] / [N개 물어보기]
+// S13·S15·S18·S20·S21 : 홈 탭 본문 (와이어프레임 home). 주말 / 오늘 저녁 같이 씀
+// 후보 오른쪽 동그라미로 최대 3개 고르기 → [바로 정하기] / [N개 물어보기]
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import type { Candidate } from "@/utils/recommend";
+import { recipeTags, type RecipeInfo } from "@/utils/recipeTags";
 import LoginSheet from "@/components/LoginSheet";
+import { Btn, Card, Sheet, Stepper, Tags, Thumb, Toast } from "@/components/ui";
 
 const MAX = 3;
-export type Asked = { token: string; names: string[]; likedIds: number[]; answer: { allBad: boolean; liked: string[] } | null };
-export type Decided = { itemId: string; id: number; name: string; servings: number | null; stored: number | null; done: boolean };
+type Tab = "weekend" | "today";
+export type Asked = { token: string; items: { id: number; name: string }[]; likedIds: number[]; answer: { allBad: boolean } | null };
+export type Decided = RecipeInfo & { itemId: string; id: number; name: string; image_url: string | null; stored: number | null; eaten: number; done: boolean };
+
 const TEXT = {
-  weekend: { top: "이번 주말 추천", decided: "이번 주말 결정 메뉴", asked: "물어본 주말 메뉴", empty: "두 사람에게 맞는 주말 메뉴가 아직 없어요", ask: "이번 주말 뭐 만들까?", done: "이번 주말 메뉴를 정했어요", max: "주말 메뉴는 3개까지 정할 수 있어요" },
-  today: { top: "오늘의 추천", decided: "오늘 저녁 결정 메뉴", asked: "물어본 오늘 저녁", empty: "두 사람에게 맞는 오늘 저녁 메뉴가 아직 없어요", ask: "오늘 저녁 뭐 먹을까?", done: "오늘 저녁 메뉴를 정했어요", max: "오늘 저녁 메뉴는 3개까지 정할 수 있어요" },
+  weekend: {
+    label: "주말 밀프렙",
+    top: "이번 주말 추천",
+    asked: "상대에게 물어본 주말 메뉴",
+    ask: "이번 주말 뭐 만들까?",
+    done: "이번 주말 메뉴를 정했어요",
+    max: "주말 메뉴는 3개까지 정할 수 있어요",
+    title: "이번 주말에 넉넉히 만들 메뉴",
+    sub: "1시간 안 · 얼려 둘 수 있어요 · 동그라미로 최대 3개 골라 정하거나 물어봐요",
+    empty: "두 사람에게 맞는 주말 메뉴가 아직 없어요 · 못 먹는 것을 줄이면 더 보여요",
+  },
+  today: {
+    label: "오늘 저녁",
+    top: "오늘의 추천",
+    asked: "상대에게 물어본 오늘 저녁",
+    ask: "오늘 저녁 뭐 먹을까?",
+    done: "오늘 저녁 메뉴를 정했어요",
+    max: "오늘 저녁 메뉴는 3개까지 정할 수 있어요",
+    title: "오늘은 간단하게",
+    sub: "30분 · 냄비·팬 1개 · 동그라미로 최대 3개 골라 정하거나 물어봐요",
+    empty: "두 사람에게 맞는 오늘 저녁 메뉴가 아직 없어요 · 못 먹는 것을 줄이면 더 보여요",
+  },
 } as const;
 const askUrl = (token: string) => `${window.location.origin}/ask/${token}`;
 
-export default function CandidateList({ tab, list, asked, decided, guest = false }: { tab: "weekend" | "today"; list: Candidate[]; asked: Asked | null; decided: Decided[]; guest?: boolean }) {
+export default function CandidateList({
+  tab,
+  list,
+  asked,
+  decided,
+  guest = false,
+  dateLabel = "",
+  hasFrozen = false,
+}: {
+  tab: Tab;
+  list: Candidate[];
+  asked: Asked | null;
+  decided: Decided[];
+  guest?: boolean;
+  dateLabel?: string;
+  hasFrozen?: boolean;
+}) {
   const T = TEXT[tab];
   const router = useRouter();
   const [picked, setPicked] = useState<number[]>([]);
   const [sheet, setSheet] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
   const [loginReason, setLoginReason] = useState<string | null>(null); // 비회원(S3) : 로그인 필요 시트
+  const [showList, setShowList] = useState(false); // 주말 : "내가 대신 고르기" / "+ 하나 더 만들기"를 누르면 후보 목록을 보여 줌
+  const [active, setActive] = useState(0); // 주말 결정 카드 : 보고 있는 카드
 
   function flash(text: string) {
-    setMsg(text);
-    setTimeout(() => setMsg(""), 2500);
+    setToast(text);
+    setTimeout(() => setToast((t) => (t === text ? null : t)), 2500);
   }
 
   const room = MAX - decided.length; // 더 정할 수 있는 수
@@ -60,6 +103,7 @@ export default function CandidateList({ tab, list, asked, decided, guest = false
     setBusy(false);
     setSheet(false);
     setPicked([]);
+    setShowList(false);
     flash(how === "copy" || !navigator.share ? "링크를 복사했어요 · 답이 오면 알려 드려요" : "물어봤어요 · 답이 오면 알려 드려요");
     router.refresh();
   }
@@ -75,6 +119,7 @@ export default function CandidateList({ tab, list, asked, decided, guest = false
       return;
     }
     setPicked([]);
+    setShowList(false);
     flash(T.done);
     router.refresh();
   }
@@ -84,133 +129,245 @@ export default function CandidateList({ tab, list, asked, decided, guest = false
     flash("링크를 복사했어요");
   }
 
+  const weekendDecided = tab === "weekend" && decided.length > 0;
+  const allDone = weekendDecided && decided.every((d) => d.done);
+  const canAdd = weekendDecided && !allDone && room > 0;
+  const waiting = asked !== null && asked.answer === null;
+  // 후보 목록을 보여 줄 때 : 오늘 저녁은 늘, 주말은 정하기 전(물어보는 중이면 "대신 고르기"를 누른 뒤) 또는 "+ 하나 더"를 누른 뒤
+  const listVisible = tab === "today" || (weekendDecided ? canAdd && showList : !(waiting && !showList));
+
+  // ---------- 조각 ----------
+  const askedCard = asked && (
+    <Card>
+      <p className="text-[11px] text-neutral-400">{T.asked}</p>
+      {asked.answer ? (
+        <>
+          <p className="mt-1 text-sm font-semibold">
+            {asked.answer.allBad
+              ? "상대는 다 별로래요 · 다른 걸 골라 볼까요?"
+              : `상대가 고른 메뉴 : ${asked.items.filter((i) => asked.likedIds.includes(i.id)).map((i) => i.name).join(", ")}`}
+          </p>
+          <div className="mt-2 space-y-1.5">
+            {asked.items.map((it) => {
+              const ok = asked.likedIds.includes(it.id);
+              return (
+                <Link
+                  key={it.id}
+                  href={`/recipes/${it.id}`}
+                  className={"flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs " + (ok ? "bg-neutral-800 text-white" : "bg-neutral-100 text-neutral-400")}
+                >
+                  <span>{it.name}</span>
+                  <span>{ok ? "👍 상대 · 레시피 보기 ›" : "—"}</span>
+                </Link>
+              );
+            })}
+          </div>
+          {!asked.answer.allBad && asked.likedIds.length > 0 && (
+            <div className="mt-2">
+              <Btn disabled={busy} onClick={() => decide(asked.likedIds)}>
+                {asked.likedIds.length > 1 ? `${asked.likedIds.length}개 다 이걸로 정하기` : "이걸로 정하기"}
+              </Btn>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <p className="mt-1 text-sm font-semibold">{tab === "weekend" ? "상대가 고르는 중이에요" : `답 기다리는 중 · ${asked.items.length}개`}</p>
+          <p className="mt-0.5 text-[11px] text-neutral-500">{asked.items.map((i) => i.name).join(" · ")}</p>
+          <button className="mt-2 text-[11px] text-neutral-500 underline" onClick={() => copyAgain(asked.token)}>
+            링크 다시 복사
+          </button>
+          {tab === "weekend" && !showList && (
+            <div className="mt-3">
+              <Btn ghost onClick={() => setShowList(true)}>
+                메신저로 답 받았어요 · 내가 대신 고르기
+              </Btn>
+            </div>
+          )}
+        </>
+      )}
+    </Card>
+  );
+
+  const listBlock = listVisible && (
+    <>
+      <div>
+        <div className="flex items-baseline justify-between">
+          <p className="text-sm font-semibold">{weekendDecided ? "하나 더 고르기" : tab === "today" && hasFrozen ? "아니면 간단하게" : T.title}</p>
+          <p className="text-[11px] text-neutral-400">{list.length}개</p>
+        </div>
+        <p className="mt-0.5 text-[11px] text-neutral-400">{weekendDecided ? `${room}개 더 정할 수 있어요 · 여러 개면 각각 적은 양` : T.sub}</p>
+      </div>
+      {list.length === 0 && <p className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">{T.empty}</p>}
+      {list.map((r) => {
+        const on = picked.includes(r.id);
+        return (
+          <Card key={r.id} selected={on}>
+            <div className="flex items-center gap-3">
+              <Link href={`/recipes/${r.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                <Thumb src={r.image_url} name={r.name} />
+                <div className="min-w-0 flex-1">
+                  {r.recommended && !weekendDecided && <span className="mb-1 mr-1 inline-block rounded-full bg-neutral-800 px-2 py-0.5 text-[10px] text-white">{T.top}</span>}
+                  <p className="text-sm font-semibold">{r.name}</p>
+                  <Tags items={recipeTags(r)} />
+                </div>
+              </Link>
+              <button
+                onClick={() => toggle(r.id)}
+                aria-label={on ? "후보에서 빼기" : "후보로 고르기"}
+                className={"flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs " + (on ? "border-neutral-800 bg-neutral-800 text-white" : "border-neutral-300 text-transparent")}
+              >
+                ✓
+              </button>
+            </div>
+          </Card>
+        );
+      })}
+      {picked.length > 0 && (
+        <div className="sticky bottom-2 grid grid-cols-2 gap-2 pt-1">
+          <Btn ghost disabled={busy} onClick={() => decide(picked)}>
+            바로 정하기
+          </Btn>
+          <Btn disabled={busy} onClick={() => (guest ? setLoginReason("상대에게 물어보려면 로그인이 필요해요") : setSheet(true))}>
+            {picked.length}개 물어보기
+          </Btn>
+        </div>
+      )}
+    </>
+  );
+
   return (
-    <div className="space-y-3 pb-24">
-      {decided.length > 0 && (
-        <div className="space-y-2">
+    <div className="space-y-3">
+      {/* 오늘 저녁 결정 메뉴 (그날만, B1) */}
+      {tab === "today" && decided.length > 0 && (
+        <Card selected>
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-neutral-500">{T.decided} {decided.length}개</p>
-            <Link href={`/shopping?tab=${tab}`} className="rounded-full border border-neutral-300 px-3 py-1 text-xs">
+            <p className="text-[11px] text-neutral-400">
+              {dateLabel && <b className="mr-1 font-semibold text-neutral-700">{dateLabel}</b>}오늘 저녁 · 결정 메뉴 {decided.length}개
+            </p>
+            <Link href="/shopping?tab=today" className="rounded-lg bg-neutral-800 px-3 py-1.5 text-xs text-white">
               장보기
             </Link>
           </div>
-          {decided.map((d) =>
-            tab === "weekend" ? (
-              <DecidedCard key={d.itemId} d={d} onSaved={(t) => { flash(t); router.refresh(); }} />
-            ) : (
-              <Link key={d.itemId} href={`/recipes/${d.id}`} className="block rounded-xl bg-neutral-900 p-3 text-sm font-semibold text-white">
-                {d.name}
+          <div className="mt-2 space-y-1.5">
+            {decided.map((d) => (
+              <Link key={d.itemId} href={`/recipes/${d.id}`} className="flex items-center gap-3 rounded-lg bg-neutral-100 p-2">
+                <Thumb src={d.image_url} name={d.name} size="h-10 w-10" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold">{d.name}</span>
+                  <span className="block text-[11px] text-neutral-500">{recipeTags(d).slice(0, 2).filter(Boolean).join(" · ")}</span>
+                </span>
+                <span className="text-xs text-neutral-500">레시피 ›</span>
               </Link>
-            ),
-          )}
-          {room > 0 && <p className="text-[11px] text-neutral-400">아래에서 {room}개 더 정할 수 있어요</p>}
-        </div>
-      )}
-
-      {asked && (
-        <div className="space-y-2 rounded-xl border border-neutral-900 p-3">
-          <p className="text-xs text-neutral-500">{T.asked}</p>
-          {asked.answer ? (
-            <>
-              <p className="text-sm font-semibold">
-                {asked.answer.allBad ? "상대가 다 별로래요" : `상대가 ${asked.answer.liked.join(", ")}를 골랐어요`}
-              </p>
-              <p className="text-xs text-neutral-600">보낸 후보 : {asked.names.join(" · ")}</p>
-              {!asked.answer.allBad && asked.likedIds.length > 0 && (
-                <button
-                  disabled={busy}
-                  onClick={() => decide(asked.likedIds)}
-                  className="w-full rounded-xl bg-neutral-900 py-2.5 text-sm font-semibold text-white disabled:bg-neutral-300"
-                >
-                  이걸로 정하기
-                </button>
-              )}
-            </>
-          ) : (
-            <>
-              <p className="text-sm font-semibold">상대가 고르는 중…</p>
-              <p className="text-xs text-neutral-600">{asked.names.join(" · ")}</p>
-              <button onClick={() => copyAgain(asked.token)} className="text-xs text-neutral-500 underline">
-                링크 다시 복사
-              </button>
-            </>
-          )}
-        </div>
-      )}
-
-      {list.length === 0 ? (
-        <p className="rounded-lg bg-neutral-100 p-4 text-sm text-neutral-500">{T.empty}</p>
-      ) : (
-        <ul className="space-y-2">
-          {list.map((r) => {
-            const on = picked.includes(r.id);
-            return (
-              <li key={r.id} className={"flex items-center gap-3 rounded-xl border p-3 " + (on ? "border-neutral-900" : "border-neutral-200")}>
-                <Link href={`/recipes/${r.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-neutral-100 text-[10px] text-neutral-400">
-                    {r.image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={r.image_url} alt="" className="h-full w-full object-cover" />
-                    ) : (
-                      <span className="px-1 text-center">{r.name}</span>
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    {r.recommended && <span className="mb-1 inline-block rounded bg-neutral-900 px-1.5 py-0.5 text-[10px] text-white">{T.top}</span>}
-                    <p className="truncate text-sm font-semibold">{r.name}</p>
-                    <p className="text-xs text-neutral-500">{[r.minutes && `${r.minutes}분`, r.servings && `${r.servings}번 먹을 양`].filter(Boolean).join(" · ")}</p>
-                  </div>
-                </Link>
-                <button
-                  onClick={() => toggle(r.id)}
-                  aria-label={on ? "후보에서 빼기" : "후보로 고르기"}
-                  className={"flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs " + (on ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300 text-transparent")}
-                >
-                  ✓
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      {picked.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 mx-auto grid max-w-sm grid-cols-2 gap-2 bg-white p-4 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
-          <button disabled={busy} onClick={() => decide(picked)} className="rounded-xl border border-neutral-300 py-3 text-sm font-semibold disabled:text-neutral-300">
-            바로 정하기
-          </button>
-          <button disabled={busy} onClick={() => (guest ? setLoginReason("상대에게 물어보려면 로그인이 필요해요") : setSheet(true))} className="rounded-xl bg-neutral-900 py-3 text-sm font-semibold text-white disabled:bg-neutral-300">
-            {picked.length}개 물어보기
-          </button>
-        </div>
-      )}
-
-      {sheet && (
-        <div className="fixed inset-0 z-10 flex items-end bg-black/30" onClick={() => !busy && setSheet(false)}>
-          <div className="mx-auto w-full max-w-sm space-y-2 rounded-t-2xl bg-white p-4" onClick={(e) => e.stopPropagation()}>
-            <p className="pb-1 text-sm font-semibold">어떻게 보낼까요?</p>
-            <button disabled={busy} onClick={() => send("share")} className="w-full rounded-xl bg-neutral-900 py-3 text-sm font-semibold text-white disabled:bg-neutral-300">
-              카카오톡·메신저로 보내기
-            </button>
-            <button disabled={busy} onClick={() => send("copy")} className="w-full rounded-xl border border-neutral-300 py-3 text-sm font-semibold disabled:text-neutral-300">
-              링크 복사
-            </button>
-            <button disabled={busy} onClick={() => setSheet(false)} className="w-full py-2 text-xs text-neutral-500">
-              취소
-            </button>
+            ))}
           </div>
-        </div>
+          <p className="mt-2 text-[11px] text-neutral-400">오늘 하루만 여기 보여요 · 내일은 새로 골라요{room > 0 ? ` · 아래에서 ${room}개 더 정할 수 있어요` : ""}</p>
+        </Card>
       )}
 
-      <LoginSheet reason={loginReason} onClose={() => setLoginReason(null)} />
+      {/* 주말 결정 메뉴 : 좌우로 넘기는 카드 */}
+      {weekendDecided && (
+        <>
+          <div className="flex items-end justify-between">
+            <div>
+              <p className="text-[11px] text-neutral-400">
+                주말 밀프렙 · 결정 메뉴 {decided.length}개 · {allDone ? "다 만들었어요" : `${decided.filter((d) => d.done).length}/${decided.length} 완료`}
+              </p>
+              <p className="text-sm font-semibold">이번 주말에 만들어요</p>
+            </div>
+            <Link href="/shopping?tab=weekend" className="rounded-lg bg-neutral-800 px-3 py-1.5 text-xs text-white">
+              장보기
+            </Link>
+          </div>
+          <div
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? 1;
+              setActive(Math.round(el.scrollLeft / (w + 8)));
+            }}
+            className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-1"
+          >
+            {decided.map((d, i) => (
+              <Link
+                key={d.itemId}
+                href={`/recipes/${d.id}`}
+                className={"w-[85%] shrink-0 snap-center rounded-xl border bg-white p-3 " + (active === i ? "border-neutral-800" : "border-neutral-200")}
+              >
+                <p className="text-[11px] text-neutral-400">
+                  {i + 1} / {decided.length} · 정했어요
+                </p>
+                <p className="font-semibold">{d.name} ›</p>
+                <Tags items={recipeTags(d)} />
+                <p className="mt-2 text-xs text-neutral-500">{d.done ? `다 만들었어요 ✓ · 담아 둔 ${d.stored ?? 0}번 · 꺼내 먹은 ${d.eaten}번` : "아직 안 만들었어요"}</p>
+              </Link>
+            ))}
+            {canAdd && (
+              <button
+                onClick={() => {
+                  setShowList(true);
+                  setActive(decided.length);
+                }}
+                className={"flex w-[85%] shrink-0 snap-center flex-col items-center justify-center rounded-xl border border-dashed p-3 text-sm text-neutral-500 " + (active === decided.length ? "border-neutral-800" : "border-neutral-300")}
+              >
+                + 하나 더 만들기
+                <span className="mt-1 text-[11px] text-neutral-400">최대 3개 · 여러 개면 각각 적은 양 · 아래에서 골라요</span>
+              </button>
+            )}
+          </div>
+          <div className="flex justify-center gap-1">
+            {Array.from({ length: decided.length + (canAdd ? 1 : 0) }, (_, i) => (
+              <span key={i} className={"h-1.5 w-1.5 rounded-full " + (active === i ? "bg-neutral-800" : "bg-neutral-300")} />
+            ))}
+          </div>
+        </>
+      )}
 
-      {msg && <div className="fixed inset-x-0 bottom-24 mx-auto w-fit rounded-full bg-neutral-900 px-4 py-2 text-xs text-white">{msg}</div>}
+      {!weekendDecided && askedCard}
+      {listBlock}
+
+      {/* S18 : 다 만들고 담아 둔 번 수 */}
+      {weekendDecided && !allDone && (
+        <>
+          <div>
+            <p className="text-sm font-semibold">다 만들었다면, 몇 번 먹을 만큼 담아 뒀어요?</p>
+            <p className="text-[11px] text-neutral-400">두 사람이 함께 한 번 먹는 양이 1번이에요 · 냉장·냉동 모두 세요</p>
+          </div>
+          {decided.map((d) => (
+            <PrepRow key={d.itemId} d={d} onSaved={(t) => { flash(t); router.refresh(); }} />
+          ))}
+        </>
+      )}
+      {allDone && (
+        <Card>
+          <p className="text-sm font-semibold">이번 주 밀프렙 끝</p>
+          <p className="text-xs text-neutral-500">
+            담아 둔 {decided.reduce((a, d) => a + (d.stored ?? 0), 0)}번 중 {decided.reduce((a, d) => a + d.eaten, 0)}번 꺼내 먹었어요 · 오늘 저녁 탭 맨 위에서 기록해요
+          </p>
+          <p className="mt-2 text-[11px] text-neutral-400">다음 주 후보는 월요일 새벽 4시에 열려요</p>
+        </Card>
+      )}
+
+      <Sheet open={sheet} onClose={() => !busy && setSheet(false)}>
+        <p className="text-sm font-semibold">
+          {T.label} 후보 {picked.length}개 물어보기
+        </p>
+        <p className="text-[11px] text-neutral-500">{list.filter((r) => picked.includes(r.id)).map((r) => r.name).join(" · ")}</p>
+        <Btn disabled={busy} onClick={() => send("share")}>
+          카카오톡·메신저로 물어보기
+        </Btn>
+        <Btn ghost disabled={busy} onClick={() => send("copy")}>
+          링크 복사
+        </Btn>
+        <p className="pt-1 text-[11px] text-neutral-400">링크를 받은 사람은 로그인 없이 마음에 드는 걸 고를 수 있어요</p>
+      </Sheet>
+      <LoginSheet reason={loginReason} onClose={() => setLoginReason(null)} />
+      <Toast message={toast} />
     </div>
   );
 }
 
-// S18 : 결정 메뉴 카드. 아직 안 만들었으면 "몇 번 먹을 만큼 담아 뒀어요?" −/+ [완료], 완료했으면 담아 둔 번 수와 [고치기]
-function DecidedCard({ d, onSaved }: { d: Decided; onSaved: (msg: string) => void }) {
+// S18 : 결정 메뉴마다 "몇 번 먹을 만큼 담아 뒀어요?" −/+ [완료], 완료했으면 담아 둔 번 수와 [고치기]
+function PrepRow({ d, onSaved }: { d: Decided; onSaved: (msg: string) => void }) {
   const [editing, setEditing] = useState(false);
   const [count, setCount] = useState(d.stored ?? d.servings ?? 3);
   const [busy, setBusy] = useState(false);
@@ -221,41 +378,31 @@ function DecidedCard({ d, onSaved }: { d: Decided; onSaved: (msg: string) => voi
     setBusy(false);
     if (error) return onSaved("저장하지 못했어요. 다시 시도해 주세요");
     setEditing(false);
-    onSaved(d.done ? "담아 둔 번 수를 고쳤어요" : `${d.name} ${count}번 담아 뒀어요`);
+    onSaved(d.done ? "담아 둔 번 수를 고쳤어요" : `${d.name} 완료 · ${count}번 먹을 만큼 담아 뒀어요`);
   }
 
-  const open = !d.done || editing;
-  return (
-    <div className="space-y-2 rounded-xl bg-neutral-900 p-3 text-white">
-      <div className="flex items-center justify-between">
-        <Link href={`/recipes/${d.id}`} className="text-sm font-semibold underline-offset-2 hover:underline">
-          {d.name}
-        </Link>
-        {d.done && !editing && (
-          <button onClick={() => setEditing(true)} className="text-xs text-neutral-300 underline">
-            고치기
-          </button>
-        )}
+  if (d.done && !editing)
+    return (
+      <div className="flex items-center justify-between rounded-lg border border-neutral-200 p-2 text-xs">
+        <span>
+          <b>{d.name}</b> · 다 만들었어요 ✓ {d.stored ?? 0}번
+        </span>
+        <button className="text-[11px] text-neutral-500 underline" onClick={() => setEditing(true)}>
+          고치기
+        </button>
       </div>
-      {open ? (
-        <>
-          <p className="text-xs text-neutral-300">{d.done ? "담아 둔 번 수 고치기" : "다 만들었으면 몇 번 먹을 만큼 담아 뒀어요?"}</p>
-          <div className="flex items-center gap-2">
-            <button onClick={() => setCount(Math.max(0, count - 1))} className="h-8 w-8 rounded-full bg-white/15 text-sm">
-              −
-            </button>
-            <span className="w-12 text-center text-sm font-semibold">{count}번</span>
-            <button onClick={() => setCount(Math.min(20, count + 1))} className="h-8 w-8 rounded-full bg-white/15 text-sm">
-              +
-            </button>
-            <button disabled={busy} onClick={save} className="ml-auto rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-neutral-900 disabled:opacity-50">
-              {d.done ? "저장" : "완료"}
-            </button>
-          </div>
-        </>
-      ) : (
-        <p className="text-xs text-neutral-300">담아 둔 {d.stored ?? 0}번</p>
-      )}
+    );
+  return (
+    <div className="flex items-center gap-2 rounded-lg bg-neutral-100 p-2 text-xs">
+      <span className="flex-1">{d.name}</span>
+      <Stepper value={count} min={0} max={20} onChange={setCount} />
+      <button
+        disabled={count === 0 || busy}
+        onClick={save}
+        className="shrink-0 rounded-lg bg-neutral-800 px-3 py-1.5 text-white disabled:bg-neutral-200 disabled:text-neutral-400"
+      >
+        {d.done ? "저장" : "완료"}
+      </button>
     </div>
   );
 }

@@ -5,6 +5,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 // 화면 틀 : 휴대폰 폭 가운데, 위아래 꽉 채움 (실제 화면용)
 export function Screen({ children }: { children: ReactNode }) {
@@ -25,6 +26,18 @@ export function Btn({ children, onClick, ghost, disabled, type = "button" }: { c
     >
       {children}
     </button>
+  );
+}
+
+// 버튼 모양 링크 (다른 화면으로 갈 때)
+export function LinkBtn({ href, children, ghost }: { href: string; children: ReactNode; ghost?: boolean }) {
+  return (
+    <Link
+      href={href}
+      className={"block w-full rounded-xl py-3 text-center text-sm font-medium " + (ghost ? "border border-neutral-300 bg-white text-neutral-700" : "bg-neutral-800 text-white")}
+    >
+      {children}
+    </Link>
   );
 }
 
@@ -50,6 +63,20 @@ export function Card({ children, onClick, selected }: { children: ReactNode; onC
       className={"rounded-xl border bg-white p-3 " + (selected ? "border-neutral-800 ring-1 ring-neutral-800" : "border-neutral-200") + (onClick ? " cursor-pointer" : "")}
     >
       {children}
+    </div>
+  );
+}
+
+// 메뉴 사진 자리 : 사진이 없으면 이름 그림 (D6)
+export function Thumb({ src, name, size = "h-16 w-16" }: { src?: string | null; name: string; size?: string }) {
+  return (
+    <div className={size + " flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-neutral-200 text-[10px] text-neutral-500"}>
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt="" className="h-full w-full object-cover" />
+      ) : (
+        <span className="px-1 text-center leading-tight">{name}</span>
+      )}
     </div>
   );
 }
@@ -107,6 +134,39 @@ export function Toast({ message, onUndo, inFrame }: { message: string | null; on
       <span>{message}</span>
       {onUndo && <button type="button" onClick={onUndo} className="font-semibold underline">되돌리기</button>}
     </div>
+  );
+}
+
+// 아래 메뉴 : 앞 3개는 메뉴를 추천하는 영역, 뒤 2개는 관리하는 영역 (PRD 홈 구조)
+// 주소가 없는 칸은 아직 안 만든 화면이라 흐리게, 눌리지 않음 (랜덤 S28, 제철 S29, 기록 S27)
+const NAV: [string | null, string][] = [
+  ["/home", "홈"],
+  [null, "랜덤 메뉴"],
+  [null, "제철 식재료"],
+  [null, "기록"],
+  ["/profile", "프로필"],
+];
+export function BottomNav() {
+  const path = usePathname();
+  return (
+    <nav className="grid shrink-0 grid-cols-5 border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)]">
+      {NAV.map(([href, label], i) => {
+        const on = href !== null && path.startsWith(href);
+        const cls = "py-3 text-center text-[11px] " + (i === 3 ? "border-l border-neutral-200 " : "");
+        const icon = <div className={"mx-auto mb-1 h-5 w-5 rounded " + (on ? "bg-neutral-800" : "bg-neutral-300")} />;
+        return href ? (
+          <Link key={label} href={href} className={cls + (on ? "font-semibold text-neutral-900" : "text-neutral-400")}>
+            {icon}
+            {label}
+          </Link>
+        ) : (
+          <span key={label} aria-disabled="true" className={cls + "cursor-not-allowed text-neutral-400 opacity-40"}>
+            {icon}
+            {label}
+          </span>
+        );
+      })}
+    </nav>
   );
 }
 

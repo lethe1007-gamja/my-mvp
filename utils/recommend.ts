@@ -3,6 +3,7 @@
 // 순서 : 점수 높은 순. 좋아하는 메뉴 종류(둘 다 +5, 한 명 +3) + 지난 평가(둘 다 좋아요 +5, 한 명 +3, 별로예요 −3, PRD 점수표). 날씨 등은 S11
 // 쿨타임 (C1) : 주말 = 최근 4주(28일) 안에 정한 메뉴, 오늘 저녁 = 최근 3일 안에 정한 메뉴를 뺌. 이번에 정한 메뉴도 여기서 빠짐
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { RecipeInfo } from "./recipeTags";
 
 type SeatTaste = { liked_kinds: number[] | null; avoid_ids: number[] | null; allergen_names: string[] | null };
 type Row = {
@@ -11,11 +12,14 @@ type Row = {
   minutes: number | null;
   servings: number | null;
   image_url: string | null;
+  cookware: string | null;
+  cookware_count: number | null;
+  freezable: boolean;
   menu_kind: number | null;
   tastes: string[] | null;
   recipe_ingredients: { ingredients: { name: string; groups: string[] | null; ingredient_allergens: { allergen: string }[] } | null }[];
 };
-export type Candidate = { id: number; name: string; minutes: number | null; servings: number | null; image_url: string | null; recommended: boolean };
+export type Candidate = RecipeInfo & { id: number; name: string; image_url: string | null; recommended: boolean };
 
 export async function candidates(supabase: SupabaseClient, seats: SeatTaste[], kind: "weekend" | "today", guest = false): Promise<Candidate[]> {
   const none = Promise.resolve({ data: null });
@@ -23,7 +27,7 @@ export async function candidates(supabase: SupabaseClient, seats: SeatTaste[], k
   const [{ data: recipes }, { data: avoidItems }, { data: recent }, { data: ratings }] = await Promise.all([
     supabase
       .from("recipes")
-      .select("id, name, minutes, servings, image_url, menu_kind, tastes, recipe_ingredients(ingredients(name, groups, ingredient_allergens(allergen)))")
+      .select("id, name, minutes, servings, image_url, cookware, cookware_count, freezable, menu_kind, tastes, recipe_ingredients(ingredients(name, groups, ingredient_allergens(allergen)))")
       .eq("kind", kind)
       .order("id"),
     avoidIds.length
@@ -77,6 +81,9 @@ export async function candidates(supabase: SupabaseClient, seats: SeatTaste[], k
     minutes: r.minutes,
     servings: r.servings,
     image_url: r.image_url,
+    cookware: r.cookware,
+    cookware_count: r.cookware_count,
+    freezable: r.freezable,
     recommended: i < 3, // 맨 위 3개만 "이번 주말 추천" (지킬 것 4 : 선택지 3개 이하)
   }));
 }

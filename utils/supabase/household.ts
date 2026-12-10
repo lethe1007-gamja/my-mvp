@@ -1,4 +1,5 @@
 // 로그인한 사람의 우리 집과 자리 2개를 읽음 (없으면 로그인 화면으로)
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
@@ -19,7 +20,8 @@ export async function getMyHousehold() {
 
 // S3 : 로그인했으면 우리 집 자리, 비회원이면 쿠키 입맛으로 만든 자리 2개 (slot 1 = 나, 2 = 상대). 둘 다 없으면 로그인 화면으로
 // 비회원도 볼 수 있는 화면(온보딩·홈)에서만 씀. 저장하는 화면은 getMyHousehold
-export async function getViewer() {
+// 한 번 요청 안에서 여러 번 불러도 한 번만 읽음 (cache)
+export const getViewer = cache(async () => {
   await connection();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -41,4 +43,4 @@ export async function getViewer() {
     allergen_self: false,
   });
   return { user: null, guest: true as const, seats: [seat(1, g.me), seat(2, g.skipPartner ? { liked: [], avoid: [], allergens: [] } : g.you)], mySlot: 1 };
-}
+});
