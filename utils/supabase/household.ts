@@ -1,7 +1,11 @@
 // 로그인한 사람의 우리 집과 자리 2개를 읽음 (없으면 로그인 화면으로)
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
+import { GUEST_COOKIE, parseGuest } from "@/utils/guest";
 import { createClient } from "./server";
+
+const SEAT_COLS = "slot, user_id, name, liked_kinds, liked_self, avoid_ids, allergen_names, avoid_self, allergen_self";
 
 export async function getMyHousehold() {
   // 요청 때마다 읽는다고 먼저 알려 줌 (로그인 확인이 현재 시각을 써서, 미리 만들기에서 빼야 함)
@@ -9,6 +13,32 @@ export async function getMyHousehold() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data: seats } = await supabase.from("seats").select("slot, user_id, name, liked_kinds, liked_self, avoid_ids, allergen_names, avoid_self, allergen_self").order("slot");
+  const { data: seats } = await supabase.from("seats").select(SEAT_COLS).order("slot");
   return { user, seats: seats ?? [] };
+}
+
+// S3 : 로그인했으면 우리 집 자리, 비회원이면 쿠키 입맛으로 만든 자리 2개 (slot 1 = 나, 2 = 상대). 둘 다 없으면 로그인 화면으로
+// 비회원도 볼 수 있는 화면(온보딩·홈)에서만 씀. 저장하는 화면은 getMyHousehold
+export async function getViewer() {
+  await connection();
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) {
+    const { data: seats } = await supabase.from("seats").select(SEAT_COLS).order("slot");
+    return { user, guest: false as const, seats: seats ?? [], mySlot: (seats ?? []).find((s) => s.user_id === user.id)?.slot ?? null };
+  }
+  const g = parseGuest((await cookies()).get(GUEST_COOKIE)?.value);
+  if (!g) redirect("/login");
+  const seat = (slot: number, s: typeof g.me) => ({
+    slot,
+    user_id: null,
+    name: null,
+    liked_kinds: s.liked,
+    liked_self: false,
+    avoid_ids: s.avoid,
+    allergen_names: s.allergens,
+    avoid_self: false,
+    allergen_self: false,
+  });
+  return { user: null, guest: true as const, seats: [seat(1, g.me), seat(2, g.skipPartner ? { liked: [], avoid: [], allergens: [] } : g.you)], mySlot: 1 };
 }

@@ -1,20 +1,27 @@
-/* 와이어프레임 다크 모드 : 회색 단계를 어두운 쪽으로 뒤집어요.
-   Tailwind 색 변수(--color-*)를 이 영역 안에서만 바꿔서, 화면 코드는 그대로 둬요. */
+/* 와이어프레임 색 : 기본은 앱과 같은 다크 (색 표는 app/globals.css 한 곳).
+   상태 패널에서 "다크 모드"를 끄면 .wf-light 가 Tailwind 원래 밝은 색으로 되돌림 */
 .wf-dark {
-  color-scheme: dark;
-  --color-white: #1c1c1e;
-  --color-neutral-50: #0e0e10;
-  --color-neutral-100: #26262a;
-  --color-neutral-200: #34343a;
-  --color-neutral-300: #4a4a50;
-  --color-neutral-400: #8b8b92;
-  --color-neutral-500: #a3a3aa;
-  --color-neutral-600: #c3c3c9;
-  --color-neutral-700: #d9d9de;
-  --color-neutral-800: #e9e9ec;
-  --color-neutral-900: #f6f6f8;
   background-color: #08080a;
 }
 .wf-dark .wf-bezel {
   border-color: #2c2c30;
+}
+.wf-light {
+  color-scheme: light;
+  --color-white: #fff;
+  --color-neutral-50: oklch(98.5% 0 none);
+  --color-neutral-100: oklch(97% 0 none);
+  --color-neutral-200: oklch(92.2% 0 none);
+  --color-neutral-300: oklch(87% 0 none);
+  --color-neutral-400: oklch(70.8% 0 none);
+  --color-neutral-500: oklch(55.6% 0 none);
+  --color-neutral-600: oklch(43.9% 0 none);
+  --color-neutral-700: oklch(37.1% 0 none);
+  --color-neutral-800: oklch(26.9% 0 none);
+  --color-neutral-900: oklch(20.5% 0 none);
+  --color-red-50: oklch(97.1% 0.013 17.38);
+  --color-red-500: oklch(63.7% 0.237 25.331);
+  --color-red-600: oklch(57.7% 0.245 27.325);
+  --color-red-700: oklch(50.5% 0.213 27.518);
+  color: #171717;
 }

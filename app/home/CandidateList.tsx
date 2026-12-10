@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import type { Candidate } from "@/utils/recommend";
+import LoginSheet from "@/components/LoginSheet";
 
 const MAX = 3;
 export type Asked = { token: string; names: string[]; likedIds: number[]; answer: { allBad: boolean; liked: string[] } | null };
@@ -15,13 +16,14 @@ const TEXT = {
 } as const;
 const askUrl = (token: string) => `${window.location.origin}/ask/${token}`;
 
-export default function CandidateList({ tab, list, asked, decided }: { tab: "weekend" | "today"; list: Candidate[]; asked: Asked | null; decided: Decided[] }) {
+export default function CandidateList({ tab, list, asked, decided, guest = false }: { tab: "weekend" | "today"; list: Candidate[]; asked: Asked | null; decided: Decided[]; guest?: boolean }) {
   const T = TEXT[tab];
   const router = useRouter();
   const [picked, setPicked] = useState<number[]>([]);
   const [sheet, setSheet] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [loginReason, setLoginReason] = useState<string | null>(null); // 비회원(S3) : 로그인 필요 시트
 
   function flash(text: string) {
     setMsg(text);
@@ -64,6 +66,7 @@ export default function CandidateList({ tab, list, asked, decided }: { tab: "wee
 
   // 정하기 (바로 정하기 / 답 카드의 이걸로 정하기)
   async function decide(ids: number[]) {
+    if (guest) return setLoginReason("메뉴를 정하려면 로그인이 필요해요");
     setBusy(true);
     const { error } = await createClient().rpc(tab === "weekend" ? "decide_weekend" : "decide_tonight", { p_recipe_ids: ids });
     setBusy(false);
@@ -176,7 +179,7 @@ export default function CandidateList({ tab, list, asked, decided }: { tab: "wee
           <button disabled={busy} onClick={() => decide(picked)} className="rounded-xl border border-neutral-300 py-3 text-sm font-semibold disabled:text-neutral-300">
             바로 정하기
           </button>
-          <button disabled={busy} onClick={() => setSheet(true)} className="rounded-xl bg-neutral-900 py-3 text-sm font-semibold text-white disabled:bg-neutral-300">
+          <button disabled={busy} onClick={() => (guest ? setLoginReason("상대에게 물어보려면 로그인이 필요해요") : setSheet(true))} className="rounded-xl bg-neutral-900 py-3 text-sm font-semibold text-white disabled:bg-neutral-300">
             {picked.length}개 물어보기
           </button>
         </div>
@@ -198,6 +201,8 @@ export default function CandidateList({ tab, list, asked, decided }: { tab: "wee
           </div>
         </div>
       )}
+
+      <LoginSheet reason={loginReason} onClose={() => setLoginReason(null)} />
 
       {msg && <div className="fixed inset-x-0 bottom-24 mx-auto w-fit rounded-full bg-neutral-900 px-4 py-2 text-xs text-white">{msg}</div>}
     </div>

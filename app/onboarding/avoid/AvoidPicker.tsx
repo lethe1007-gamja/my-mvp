@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
+import { Box, Btn, Chip } from "@/components/ui";
+import { emptyGuest, readGuest, writeGuest } from "@/utils/guest";
 
 type Item = { id: number; grp: string; name: string };
 type Seat = { slot: number; avoid: number[]; allergens: string[] };
@@ -11,7 +13,7 @@ type Partner = Seat & { avoidLocked: boolean; allergenLocked: boolean; joined: b
 // 칩에 덧붙이는 설명 (알레르기 표 이름은 짧게 두고 화면에서만)
 const ALLERGEN_HINT: Record<string, string> = { 조개류: "조개류 (굴·전복·홍합)" };
 
-export default function AvoidPicker({ items, allergens, me, partner }: { items: Item[]; allergens: string[]; me: Seat; partner: Partner }) {
+export default function AvoidPicker({ guest, items, allergens, me, partner }: { guest: boolean; items: Item[]; allergens: string[]; me: Seat; partner: Partner }) {
   const router = useRouter();
   const [who, setWho] = useState<"me" | "you">("me");
   const [avoid, setAvoid] = useState({ me: new Set(me.avoid), you: new Set(partner.avoid) });
@@ -42,6 +44,15 @@ export default function AvoidPicker({ items, allergens, me, partner }: { items: 
   }
 
   async function save() {
+    // 비회원(S3) : 쿠키에만 저장하고 바로 홈 (초대는 로그인해야 함)
+    if (guest) {
+      const g = readGuest() ?? emptyGuest();
+      const you = skipPartner ? { ...g.you, avoid: [], allergens: [] } : { ...g.you, avoid: [...avoid.you], allergens: [...allg.you] };
+      writeGuest({ ...g, me: { ...g.me, avoid: [...avoid.me], allergens: [...allg.me] }, you, skipPartner: g.skipPartner || skipPartner });
+      router.push("/home");
+      router.refresh();
+      return;
+    }
     setSaving(true);
     setError("");
     const supabase = createClient();
@@ -65,6 +76,7 @@ export default function AvoidPicker({ items, allergens, me, partner }: { items: 
   if (done) {
     return (
       <div className="flex flex-1 flex-col justify-center gap-4 p-6 text-center">
+        <Box label="두 사람 일러스트" h="h-28" />
         <p className="font-semibold">상대도 초대할까요?</p>
         <p className="text-xs text-neutral-500">
           같이 쓰면 두 사람 입맛을 함께 거르고, 같은 기록을 봐요.
@@ -72,36 +84,25 @@ export default function AvoidPicker({ items, allergens, me, partner }: { items: 
           혼자서도 다 쓸 수 있어요
         </p>
         {/* 초대 화면은 S6에서 만듦 */}
-        <button disabled className="w-full rounded-xl bg-neutral-300 py-3 text-sm font-semibold text-white">
-          초대하기 (준비 중)
-        </button>
-        <button
+        <Btn disabled>초대하기 (준비 중)</Btn>
+        <Btn
+          ghost
           onClick={() => {
             router.push("/home");
             router.refresh();
           }}
-          className="w-full rounded-xl border border-neutral-300 py-3 text-sm font-semibold"
         >
           나중에
-        </button>
+        </Btn>
       </div>
     );
   }
 
-  const chip = (label: string, on: boolean, onClick: () => void, ro: boolean) => (
-    <button
-      key={label}
-      onClick={onClick}
-      disabled={ro}
-      className={"rounded-full border px-3 py-1.5 text-xs " + (on ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300 text-neutral-700")}
-    >
-      {label}
-    </button>
-  );
+  const chip = (label: string, on: boolean, onClick: () => void, ro: boolean) => <Chip key={label} label={label} on={on} onClick={onClick} disabled={ro} />;
 
   return (
     <>
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
         <p className="text-sm font-semibold">싫어하거나 못 먹는 것, 알레르기를 골라 주세요</p>
         <div className="grid grid-cols-2 rounded-lg bg-neutral-100 p-1 text-xs">
           {(["me", "you"] as const).map((w) => (
@@ -148,9 +149,9 @@ export default function AvoidPicker({ items, allergens, me, partner }: { items: 
         {error && <p className="rounded-lg bg-red-50 p-2 text-xs text-red-600">{error}</p>}
       </div>
       <div className="p-4">
-        <button onClick={save} disabled={saving} className="w-full rounded-xl bg-neutral-900 py-3 text-sm font-semibold text-white disabled:bg-neutral-300">
-          {saving ? "저장 중…" : "완료"}
-        </button>
+        <Btn onClick={save} disabled={saving}>
+          {saving ? "저장 중…" : partner.joined || guest ? "시작하기" : "다음"}
+        </Btn>
       </div>
     </>
   );

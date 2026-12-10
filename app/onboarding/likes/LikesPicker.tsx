@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
+import { Btn } from "@/components/ui";
+import { emptyGuest, readGuest, writeGuest } from "@/utils/guest";
 
 type Kind = { id: number; name: string; image_url: string | null };
 type Seat = { slot: number; liked: number[] };
 
-export default function LikesPicker({ kinds, me, partner }: { kinds: Kind[]; me: Seat; partner: Seat & { locked: boolean } }) {
+export default function LikesPicker({ guest, kinds, me, partner }: { guest: boolean; kinds: Kind[]; me: Seat; partner: Seat & { locked: boolean } }) {
   const router = useRouter();
   const [who, setWho] = useState<"me" | "you">("me");
   const [mine, setMine] = useState(new Set(me.liked));
@@ -29,6 +31,14 @@ export default function LikesPicker({ kinds, me, partner }: { kinds: Kind[]; me:
   }
 
   async function save() {
+    // 비회원(S3) : 쿠키에만 저장
+    if (guest) {
+      const g = readGuest() ?? emptyGuest();
+      writeGuest({ ...g, me: { ...g.me, liked: [...mine] }, you: { ...g.you, liked: skipPartner ? [] : [...theirs] }, skipPartner });
+      router.push("/onboarding/avoid");
+      router.refresh();
+      return;
+    }
     setSaving(true);
     setError("");
     const supabase = createClient();
@@ -45,7 +55,7 @@ export default function LikesPicker({ kinds, me, partner }: { kinds: Kind[]; me:
 
   return (
     <>
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-4">
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
         <p className="text-sm font-semibold">자주 먹고 좋아하는 메뉴를 5개 안팎으로 골라 주세요</p>
         <div className="grid grid-cols-2 rounded-lg bg-neutral-100 p-1 text-xs">
           {(["me", "you"] as const).map((w) => (
@@ -93,13 +103,9 @@ export default function LikesPicker({ kinds, me, partner }: { kinds: Kind[]; me:
         {error && <p className="rounded-lg bg-red-50 p-2 text-xs text-red-600">{error}</p>}
       </div>
       <div className="p-4">
-        <button
-          onClick={save}
-          disabled={saving || mine.size === 0}
-          className="w-full rounded-xl bg-neutral-900 py-3 text-sm font-semibold text-white disabled:bg-neutral-300"
-        >
+        <Btn onClick={save} disabled={saving || mine.size === 0}>
           {saving ? "저장 중…" : "다음"}
-        </button>
+        </Btn>
       </div>
     </>
   );

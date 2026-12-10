@@ -1,8 +1,28 @@
 @import "tailwindcss";
 
+/* 화면 색 : 와이어프레임 다크 스타일을 앱 전체 기본으로 씀 (작성자 결정, 2026-12-10)
+   Tailwind 색 이름(white, neutral-50~900)이 가리키는 실제 색만 어두운 쪽으로 뒤집어서, 화면 코드는 그대로 둠.
+   디자인을 입힐 때는 이 표만 고치면 전체 색이 바뀜. 와이어프레임 "다크 모드 끔"은 wireframe.css 의 .wf-light */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --color-white: #1c1c1e;
+  --color-neutral-50: #0e0e10;
+  --color-neutral-100: #26262a;
+  --color-neutral-200: #34343a;
+  --color-neutral-300: #4a4a50;
+  --color-neutral-400: #8b8b92;
+  --color-neutral-500: #a3a3aa;
+  --color-neutral-600: #c3c3c9;
+  --color-neutral-700: #d9d9de;
+  --color-neutral-800: #e9e9ec;
+  --color-neutral-900: #f6f6f8;
+  /* 오류 상자 : 어두운 바탕에 맞춘 빨강 */
+  --color-red-50: #3a1618;
+  --color-red-500: #ff7b72;
+  --color-red-600: #ff9b94;
+  --color-red-700: #ff9b94;
+  --background: #08080a;
+  --foreground: #f6f6f8;
 }
 
 @theme inline {
@@ -10,11 +30,6 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-/* 화면은 밝은 색 하나로만 만듦 (다크 모드 디자인은 아직 없음). 기기가 다크 모드여도 밝게 보임 */
-:root {
-  color-scheme: light;
 }
 
 body {

@@ -1745,7 +1745,7 @@ export default function Wireframe({ season }: { season: SeasonData }) {
   ];
 
   return (
-    <div className={"flex min-h-screen items-center justify-center bg-neutral-100 sm:py-6" + (dark ? " wf-dark" : "")}>
+    <div className={"flex min-h-screen items-center justify-center bg-neutral-100 sm:py-6" + (dark ? " wf-dark" : " wf-light")}>
       {/* 3개 넘게 고를 때 : 지금 3개를 보여 주고 그대로 둘지, 하나 빼고 바꿀지 */}
       {limitAsk && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={() => setLimitAsk(null)}>

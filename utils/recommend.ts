@@ -17,7 +17,8 @@ type Row = {
 };
 export type Candidate = { id: number; name: string; minutes: number | null; servings: number | null; image_url: string | null; recommended: boolean };
 
-export async function candidates(supabase: SupabaseClient, seats: SeatTaste[], kind: "weekend" | "today"): Promise<Candidate[]> {
+export async function candidates(supabase: SupabaseClient, seats: SeatTaste[], kind: "weekend" | "today", guest = false): Promise<Candidate[]> {
+  const none = Promise.resolve({ data: null });
   const avoidIds = [...new Set(seats.flatMap((s) => s.avoid_ids ?? []))];
   const [{ data: recipes }, { data: avoidItems }, { data: recent }, { data: ratings }] = await Promise.all([
     supabase
@@ -28,8 +29,9 @@ export async function candidates(supabase: SupabaseClient, seats: SeatTaste[], k
     avoidIds.length
       ? supabase.from("avoid_items").select("match_kind, match_value").in("id", avoidIds)
       : Promise.resolve({ data: [] as { match_kind: string; match_value: string }[] }),
-    recentPicks(supabase, kind),
-    supabase.from("ratings").select("seat_id, value, prep_items(recipe_id)"),
+    // 비회원(S3)은 우리 집 기록이 없음
+    guest ? none : recentPicks(supabase, kind),
+    guest ? none : supabase.from("ratings").select("seat_id, value, prep_items(recipe_id)"),
   ]);
   // 메뉴별 평가 : 좋아요 누른 자리, 별로예요 누른 자리
   const rated = new Map<number, { like: Set<string>; dislike: Set<string> }>();

@@ -4,6 +4,12 @@
 // 나중에 디자인을 입힐 때는 이 파일만 고치면 모든 화면이 같이 바뀜 (docs/slices.md "UI 정리")
 
 import type { ReactNode } from "react";
+import Link from "next/link";
+
+// 화면 틀 : 휴대폰 폭 가운데, 위아래 꽉 채움 (실제 화면용)
+export function Screen({ children }: { children: ReactNode }) {
+  return <main className="mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden bg-white">{children}</main>;
+}
 
 // 큰 버튼 : 기본(검정) / ghost(흰 바탕 테두리) / disabled(회색)
 export function Btn({ children, onClick, ghost, disabled, type = "button" }: { children: ReactNode; onClick?: () => void; ghost?: boolean; disabled?: boolean; type?: "button" | "submit" }) {
@@ -64,11 +70,13 @@ export function Stepper({ value, min, max, onChange }: { value: number; min: num
   );
 }
 
-// 위쪽 제목줄 : 왼쪽 뒤로가기, 가운데 제목, 오른쪽 자리
-export function Header({ title, onBack, right }: { title: string; onBack?: () => void; right?: ReactNode }) {
+// 위쪽 제목줄 : 왼쪽 뒤로가기(onBack 또는 backHref 주소), 가운데 제목, 오른쪽 자리
+export function Header({ title, onBack, backHref, right }: { title: string; onBack?: () => void; backHref?: string; right?: ReactNode }) {
   return (
     <div className="flex h-12 shrink-0 items-center gap-2 border-b border-neutral-200 bg-white px-3">
-      {onBack ? (
+      {backHref ? (
+        <Link href={backHref} className="w-8 text-lg" aria-label="뒤로">‹</Link>
+      ) : onBack ? (
         <button type="button" onClick={onBack} className="w-8 text-lg" aria-label="뒤로">‹</button>
       ) : (
         <span className="w-8" />

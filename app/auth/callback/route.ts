@@ -1,6 +1,9 @@
 // S1 : 구글 로그인 후 돌아오는 주소. 로그인 처리 → 처음이면 우리 집을 만들고 온보딩, 아니면 홈
+// S3 : 비회원으로 고른 입맛(쿠키)이 있으면 처음 만든 우리 집 자리로 옮기고 온보딩을 건너뜀. 이미 있던 계정이면 계정 입맛을 씀 (A3)
 import { NextResponse, type NextRequest } from "next/server";
+import { cookies } from "next/headers";
 import { createClient } from "@/utils/supabase/server";
+import { GUEST_COOKIE, parseGuest } from "@/utils/guest";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -12,12 +15,39 @@ export async function GET(request: NextRequest) {
   if (!code) return NextResponse.redirect(origin + "/login?error=1");
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  const { data: auth, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) return NextResponse.redirect(origin + "/login?error=1");
 
   // 처음 로그인이면 true (우리 집 + 자리 2개 생성)
   const { data: created, error: hhError } = await supabase.rpc("ensure_household");
   if (hhError) return NextResponse.redirect(origin + "/login?error=1");
 
-  return NextResponse.redirect(origin + (created ? "/onboarding/likes" : "/home"));
+  const jar = await cookies();
+  const guest = parseGuest(jar.get(GUEST_COOKIE)?.value);
+  if (!guest) return NextResponse.redirect(origin + (created ? "/onboarding/likes" : "/home"));
+
+  // 비회원 입맛 옮기기 : 새로 만든 우리 집이고, 비회원 온보딩을 마쳤을 때만
+  let moved = false;
+  if (created && guest.me.liked.length > 0) {
+    const { data: seats } = await supabase.from("seats").select("slot, user_id").order("slot");
+    const me = seats?.find((s) => s.user_id === auth.user.id);
+    const you = seats?.find((s) => s.slot !== me?.slot);
+    if (me) {
+      const saves = [
+        supabase.rpc("save_liked_kinds", { p_slot: me.slot, p_ids: guest.me.liked }),
+        supabase.rpc("save_avoid", { p_slot: me.slot, p_avoid_ids: guest.me.avoid, p_allergens: guest.me.allergens }),
+      ];
+      if (you && !guest.skipPartner) {
+        saves.push(
+          supabase.rpc("save_liked_kinds", { p_slot: you.slot, p_ids: guest.you.liked }),
+          supabase.rpc("save_avoid", { p_slot: you.slot, p_avoid_ids: guest.you.avoid, p_allergens: guest.you.allergens }),
+        );
+      }
+      const results = await Promise.all(saves);
+      moved = results.every((r) => !r.error);
+    }
+  }
+  // 옮겼거나 계정 입맛을 쓰기로 했으면 브라우저 쪽은 지움 (옮기다 실패하면 남겨 두고 온보딩)
+  if (moved || !created) jar.delete(GUEST_COOKIE);
+  return NextResponse.redirect(origin + (created && !moved ? "/onboarding/likes" : "/home"));
 }
