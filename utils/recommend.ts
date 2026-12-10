@@ -1,7 +1,7 @@
-// S10 : 주말 후보 계산 (PRD 큐레이션 규칙 ① 거르기 → 단순 순서). 결과는 저장하지 않음
+// S10·S20 : 후보 계산 (PRD 큐레이션 규칙 ① 거르기 → 단순 순서). 결과는 저장하지 않음
 // 거르기 : 두 자리의 알레르기(재료별 알레르기), 못 먹는 것(재료 이름·묶음 또는 레시피 맛, D2)
 // 순서 : 둘 다 좋아하는 메뉴 종류 → 한 명만 → 나머지. 점수표·날씨는 S11
-// 쿨타임 : 최근 4주(28일) 안에 정한 주말 메뉴는 뺌 (C1). 이번 주에 정한 메뉴도 여기서 빠짐
+// 쿨타임 (C1) : 주말 = 최근 4주(28일) 안에 정한 메뉴, 오늘 저녁 = 최근 3일 안에 정한 메뉴를 뺌. 이번에 정한 메뉴도 여기서 빠짐
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 type SeatTaste = { liked_kinds: number[] | null; avoid_ids: number[] | null; allergen_names: string[] | null };
@@ -17,19 +17,18 @@ type Row = {
 };
 export type Candidate = { id: number; name: string; minutes: number | null; servings: number | null; image_url: string | null; recommended: boolean };
 
-export async function weekendCandidates(supabase: SupabaseClient, seats: SeatTaste[]): Promise<Candidate[]> {
+export async function candidates(supabase: SupabaseClient, seats: SeatTaste[], kind: "weekend" | "today"): Promise<Candidate[]> {
   const avoidIds = [...new Set(seats.flatMap((s) => s.avoid_ids ?? []))];
-  const since = new Date(Date.now() - 28 * 24 * 60 * 60 * 1000).toISOString();
   const [{ data: recipes }, { data: avoidItems }, { data: recent }] = await Promise.all([
     supabase
       .from("recipes")
       .select("id, name, minutes, servings, image_url, menu_kind, tastes, recipe_ingredients(ingredients(name, groups, ingredient_allergens(allergen)))")
-      .eq("kind", "weekend")
+      .eq("kind", kind)
       .order("id"),
     avoidIds.length
       ? supabase.from("avoid_items").select("match_kind, match_value").in("id", avoidIds)
       : Promise.resolve({ data: [] as { match_kind: string; match_value: string }[] }),
-    supabase.from("prep_items").select("recipe_id").gte("created_at", since),
+    recentPicks(supabase, kind),
   ]);
   const cooled = new Set((recent ?? []).map((r) => r.recipe_id as number));
 
@@ -58,4 +57,17 @@ export async function weekendCandidates(supabase: SupabaseClient, seats: SeatTas
     image_url: r.image_url,
     recommended: i < 3, // 맨 위 3개만 "이번 주말 추천" (지킬 것 4 : 선택지 3개 이하)
   }));
+}
+
+// 쿨타임에 걸리는 최근 결정 메뉴
+async function recentPicks(supabase: SupabaseClient, kind: "weekend" | "today") {
+  if (kind === "weekend") {
+    const since = new Date(Date.now() - 28 * 24 * 60 * 60 * 1000).toISOString();
+    return supabase.from("prep_items").select("recipe_id").gte("created_at", since);
+  }
+  // 오늘 포함 3일 (그날 = 새벽 4시 기준)
+  const { data: today } = await supabase.rpc("kst_today");
+  const from = new Date(`${today}T00:00:00Z`);
+  from.setUTCDate(from.getUTCDate() - 2);
+  return supabase.from("tonight_picks").select("recipe_id").is("removed_at", null).gte("day", from.toISOString().slice(0, 10));
 }
