@@ -69,20 +69,64 @@ export default function CandidateList({
   const [picked, setPicked] = useState<number[]>([]);
   const [sheet, setSheet] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
+  const [swap, setSwap] = useState<Decided | null>(null); // S16 : 다른 메뉴로 바꿀 주말 결정 메뉴
+  const [full, setFull] = useState<number | null>(null); // S16 : 오늘 저녁 3개가 찼을 때 더 고른 메뉴 → 교체 팝업
   const [loginReason, setLoginReason] = useState<string | null>(null); // 비회원(S3) : 로그인 필요 시트
   const [showList, setShowList] = useState(false); // 주말 : "내가 대신 고르기" / "+ 하나 더 만들기"를 누르면 후보 목록을 보여 줌
   const [active, setActive] = useState(0); // 주말 결정 카드 : 보고 있는 카드
 
-  function flash(text: string) {
-    setToast(text);
-    setTimeout(() => setToast((t) => (t === text ? null : t)), 2500);
+  // 토스트 (B8) : 보통 2.5초, 되돌리기가 있으면 5초
+  function flash(text: string, undo?: () => void) {
+    const t = { text, undo };
+    setToast(t);
+    setTimeout(() => setToast((cur) => (cur === t ? null : cur)), undo ? 5000 : 2500);
+  }
+
+  // S16 : [×] 빼기 → "OO을 뺐어요 · 되돌리기" (뺀 메뉴와 버린 장보기 체크를 다시 넣음)
+  async function remove(d: Decided) {
+    setBusy(true);
+    const supabase = createClient();
+    const { data: gone, error } = await supabase.rpc("remove_decided", { p_tab: tab, p_id: d.itemId });
+    setBusy(false);
+    if (error) return flash("빼지 못했어요. 다시 시도해 주세요");
+    router.refresh();
+    flash(`${josa(d.name, "을", "를")} 뺐어요`, async () => {
+      setToast(null);
+      const { error: e2 } = await supabase.rpc("restore_decided", { p_tab: tab, p_id: d.itemId, p_recipe_id: d.id, p_checks: gone ?? [] });
+      router.refresh();
+      flash(e2 ? "되돌리지 못했어요" : "되돌렸어요");
+    });
+  }
+
+  // S16 : 주말 결정 메뉴를 다른 메뉴로 바꾸기 (겹치는 재료의 장보기 체크는 남김, B6)
+  async function swapTo(d: Decided, r: Candidate) {
+    setBusy(true);
+    const { data: kept, error } = await createClient().rpc("swap_prep_item", { p_item_id: d.itemId, p_recipe_id: r.id });
+    setBusy(false);
+    setSwap(null);
+    if (error) return flash("바꾸지 못했어요. 다시 시도해 주세요");
+    router.refresh();
+    flash(`${d.name} → ${josa(r.name, "으로", "로")} 바꿨어요` + ((kept as number) > 0 ? ` · 겹치는 재료 ${kept}개는 체크를 남겼어요` : ""));
+  }
+
+  // S16 : 오늘 저녁 3개가 찬 상태에서 더 고르면 [빼고 교체] / [지금대로 두기]
+  async function replaceWith(out: Decided, inId: number) {
+    setBusy(true);
+    const supabase = createClient();
+    const { error } = await supabase.rpc("remove_decided", { p_tab: "today", p_id: out.itemId });
+    const { error: e2 } = error ? { error } : await supabase.rpc("decide_tonight", { p_recipe_ids: [inId] });
+    setBusy(false);
+    setFull(null);
+    router.refresh();
+    flash(e2 ? "바꾸지 못했어요. 다시 시도해 주세요" : `${josa(out.name, "을", "를")} 빼고 ${josa(list.find((r) => r.id === inId)?.name ?? "메뉴", "으로", "로")} 정했어요`);
   }
 
   const room = MAX - decided.length; // 더 정할 수 있는 수
 
   function toggle(id: number) {
     if (picked.includes(id)) setPicked(picked.filter((p) => p !== id));
+    else if (tab === "today" && !guest && room <= 0) setFull(id); // 3개가 찼으면 교체 팝업 (PRD)
     else if (decided.length > 0 && picked.length >= room) flash(T.max);
     else if (picked.length >= MAX) flash("후보는 3개까지 고를 수 있어요");
     else setPicked([...picked, id]);
@@ -262,14 +306,17 @@ export default function CandidateList({
           </div>
           <div className="mt-2 space-y-1.5">
             {decided.map((d) => (
-              <Link key={d.itemId} href={`/recipes/${d.id}`} className="flex items-center gap-3 rounded-lg bg-neutral-100 p-2">
-                <Thumb src={d.image_url} name={d.name} size="h-10 w-10" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold">{d.name}</span>
-                  <span className="block text-[11px] text-neutral-500">{recipeTags(d).slice(0, 2).filter(Boolean).join(" · ")}</span>
-                </span>
-                <span className="text-xs text-neutral-500">레시피 ›</span>
-              </Link>
+              <div key={d.itemId} className="flex items-center gap-1 rounded-lg bg-neutral-100 p-2">
+                <Link href={`/recipes/${d.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                  <Thumb src={d.image_url} name={d.name} size="h-10 w-10" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold">{d.name}</span>
+                    <span className="block text-[11px] text-neutral-500">{recipeTags(d).slice(0, 2).filter(Boolean).join(" · ")}</span>
+                  </span>
+                  <span className="text-xs text-neutral-500">레시피 ›</span>
+                </Link>
+                <XBtn name={d.name} disabled={busy} onClick={() => remove(d)} />
+              </div>
             ))}
           </div>
           <p className="mt-2 text-[11px] text-neutral-400">오늘 하루만 여기 보여요 · 내일은 새로 골라요{room > 0 ? ` · 아래에서 ${room}개 더 정할 수 있어요` : ""}</p>
@@ -299,18 +346,32 @@ export default function CandidateList({
             className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-1"
           >
             {decided.map((d, i) => (
-              <Link
+              <div
                 key={d.itemId}
-                href={`/recipes/${d.id}`}
-                className={"w-[85%] shrink-0 snap-center rounded-xl border bg-white p-3 " + (active === i ? "border-neutral-800" : "border-neutral-200")}
+                className={"relative w-[85%] shrink-0 snap-center rounded-xl border bg-white p-3 " + (active === i ? "border-neutral-800" : "border-neutral-200")}
               >
-                <p className="text-[11px] text-neutral-400">
-                  {i + 1} / {decided.length} · 정했어요
-                </p>
-                <p className="font-semibold">{d.name} ›</p>
-                <Tags items={recipeTags(d)} />
-                <p className="mt-2 text-xs text-neutral-500">{d.done ? `다 만들었어요 ✓ · 담아 둔 ${d.stored ?? 0}번 · 꺼내 먹은 ${d.eaten}번` : "아직 안 만들었어요"}</p>
-              </Link>
+                {/* 이미 다 만든 메뉴엔 [×]·바꾸기 없음 (S16) */}
+                {!d.done && (
+                  <span className="absolute right-2 top-2">
+                    <XBtn name={d.name} disabled={busy} onClick={() => remove(d)} />
+                  </span>
+                )}
+                <Link href={`/recipes/${d.id}`} className="block pr-8">
+                  <p className="text-[11px] text-neutral-400">
+                    {i + 1} / {decided.length} · 정했어요
+                  </p>
+                  <p className="font-semibold">{d.name} ›</p>
+                  <Tags items={recipeTags(d)} />
+                </Link>
+                <div className="mt-2 flex items-center justify-between">
+                  <p className="text-xs text-neutral-500">{d.done ? `다 만들었어요 ✓ · 담아 둔 ${d.stored ?? 0}번 · 꺼내 먹은 ${d.eaten}번` : "아직 안 만들었어요"}</p>
+                  {!d.done && (
+                    <button disabled={busy} onClick={() => setSwap(d)} className="shrink-0 text-[11px] text-neutral-500 underline">
+                      다른 메뉴로 바꾸기
+                    </button>
+                  )}
+                </div>
+              </div>
             ))}
             {canAdd && (
               <button
@@ -372,7 +433,36 @@ export default function CandidateList({
         <p className="pt-1 text-[11px] text-neutral-400">링크를 받은 사람은 로그인 없이 마음에 드는 걸 고를 수 있어요</p>
       </Sheet>
       <LoginSheet reason={loginReason} onClose={() => setLoginReason(null)} />
-      <Toast message={toast} />
+      {/* S16 : 다른 메뉴로 바꾸기 목록 */}
+      <Sheet open={swap !== null} onClose={() => !busy && setSwap(null)}>
+        <p className="text-sm font-semibold">{swap?.name} 대신 만들 메뉴</p>
+        <p className="text-[11px] text-neutral-500">겹치는 재료의 장보기 체크는 그대로 남아요</p>
+        <div className="max-h-72 space-y-1.5 overflow-y-auto">
+          {list.length === 0 && <p className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">바꿀 수 있는 메뉴가 없어요</p>}
+          {list.map((r) => (
+            <button key={r.id} disabled={busy} onClick={() => swap && swapTo(swap, r)} className="flex w-full items-center gap-3 rounded-lg bg-neutral-100 p-2 text-left">
+              <Thumb src={r.image_url} name={r.name} size="h-10 w-10" />
+              <span className="min-w-0 flex-1 text-sm font-semibold">{r.name}</span>
+              <span className="text-xs text-neutral-500">바꾸기</span>
+            </button>
+          ))}
+        </div>
+      </Sheet>
+      {/* S16 : 오늘 저녁 3개가 찼을 때 교체 팝업 */}
+      <Sheet open={full !== null} onClose={() => !busy && setFull(null)}>
+        <p className="text-sm font-semibold">오늘 저녁 메뉴는 3개까지예요</p>
+        <p className="text-[11px] text-neutral-500">{josa(list.find((r) => r.id === full)?.name ?? "메뉴", "으로", "로")} 바꾸려면 하나를 빼 주세요</p>
+        {decided.map((d) => (
+          <button key={d.itemId} disabled={busy} onClick={() => full !== null && replaceWith(d, full)} className="flex w-full items-center justify-between rounded-lg bg-neutral-100 p-3 text-left text-sm">
+            <span className="font-semibold">{d.name}</span>
+            <span className="text-xs text-neutral-500">빼고 교체</span>
+          </button>
+        ))}
+        <Btn ghost disabled={busy} onClick={() => setFull(null)}>
+          지금대로 두기
+        </Btn>
+      </Sheet>
+      <Toast message={toast?.text ?? null} onUndo={toast?.undo ?? null} />
     </div>
   );
 }
@@ -415,5 +505,20 @@ function PrepRow({ d, onSaved }: { d: Decided; onSaved: (msg: string) => void })
         {d.done ? "저장" : "완료"}
       </button>
     </div>
+  );
+}
+
+// S16 : 결정 메뉴 [×] 빼기 버튼
+function XBtn({ name, disabled, onClick }: { name: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      aria-label={`${name} 빼기`}
+      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-200 disabled:opacity-50"
+    >
+      ×
+    </button>
   );
 }
