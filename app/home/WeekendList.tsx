@@ -7,9 +7,10 @@ import { createClient } from "@/utils/supabase/client";
 import type { Candidate } from "@/utils/recommend";
 
 const MAX = 3;
+export type Asked = { token: string; names: string[]; answer: { allBad: boolean; liked: string[] } | null };
 const askUrl = (token: string) => `${window.location.origin}/ask/${token}`;
 
-export default function WeekendList({ list, asked }: { list: Candidate[]; asked: { token: string; names: string[] } | null }) {
+export default function WeekendList({ list, asked }: { list: Candidate[]; asked: Asked | null }) {
   const router = useRouter();
   const [picked, setPicked] = useState<number[]>([]);
   const [sheet, setSheet] = useState(false);
@@ -62,11 +63,22 @@ export default function WeekendList({ list, asked }: { list: Candidate[]; asked:
       {asked && (
         <div className="space-y-2 rounded-xl border border-neutral-900 p-3">
           <p className="text-xs text-neutral-500">물어본 주말 메뉴</p>
-          <p className="text-sm font-semibold">상대가 고르는 중…</p>
-          <p className="text-xs text-neutral-600">{asked.names.join(" · ")}</p>
-          <button onClick={() => copyAgain(asked.token)} className="text-xs text-neutral-500 underline">
-            링크 다시 복사
-          </button>
+          {asked.answer ? (
+            <>
+              <p className="text-sm font-semibold">
+                {asked.answer.allBad ? "상대가 다 별로래요" : `상대가 ${asked.answer.liked.join(", ")}를 골랐어요`}
+              </p>
+              <p className="text-xs text-neutral-600">보낸 후보 : {asked.names.join(" · ")}</p>
+            </>
+          ) : (
+            <>
+              <p className="text-sm font-semibold">상대가 고르는 중…</p>
+              <p className="text-xs text-neutral-600">{asked.names.join(" · ")}</p>
+              <button onClick={() => copyAgain(asked.token)} className="text-xs text-neutral-500 underline">
+                링크 다시 복사
+              </button>
+            </>
+          )}
         </div>
       )}
 

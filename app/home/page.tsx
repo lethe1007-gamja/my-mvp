@@ -5,7 +5,7 @@ import LogoutButton from "../LogoutButton";
 import { createClient } from "@/utils/supabase/server";
 import { getMyHousehold } from "@/utils/supabase/household";
 import { weekendCandidates } from "@/utils/recommend";
-import WeekendList from "./WeekendList";
+import WeekendList, { type Asked } from "./WeekendList";
 
 export default function Page({ searchParams }: PageProps<"/home">) {
   return (
@@ -52,7 +52,7 @@ async function Weekend() {
     weekendCandidates(supabase, seats),
     supabase
       .from("asks")
-      .select("token, recipe_ids, created_at")
+      .select("token, recipe_ids, created_at, answer_liked, answer_all_bad, answered_at")
       .eq("tab", "weekend")
       .is("closed_at", null)
       .gt("expires_at", new Date().toISOString())
@@ -61,10 +61,15 @@ async function Weekend() {
       .maybeSingle(),
   ]);
   // 물어본 후보 이름 (목록에서 빠진 메뉴일 수도 있어서 따로 읽음)
-  let asked: { token: string; names: string[] } | null = null;
+  let asked: Asked | null = null;
   if (open) {
     const { data: rs } = await supabase.from("recipes").select("id, name").in("id", open.recipe_ids);
-    asked = { token: open.token, names: open.recipe_ids.map((id: number) => rs?.find((r) => r.id === id)?.name ?? "메뉴") };
+    const nameOf = (id: number) => rs?.find((r) => r.id === id)?.name ?? "메뉴";
+    asked = {
+      token: open.token,
+      names: open.recipe_ids.map(nameOf),
+      answer: open.answered_at ? { allBad: open.answer_all_bad, liked: (open.answer_liked ?? []).map(nameOf) } : null,
+    };
   }
   return <WeekendList list={list} asked={asked} />;
 }
