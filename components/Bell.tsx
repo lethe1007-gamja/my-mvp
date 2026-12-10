@@ -1,0 +1,20 @@
+// S24 : 헤더의 종 아이콘 (decisions B7). 상대가 한 일 중 안 본 것이 있으면 점. 비회원은 안 보임
+import Link from "next/link";
+import { connection } from "next/server";
+import { createClient } from "@/utils/supabase/server";
+import { loadNotifs } from "@/utils/notifications";
+
+export default async function Bell() {
+  await connection();
+  const n = await loadNotifs(await createClient());
+  if (!n) return null;
+  return (
+    <Link href="/notifications" prefetch={false} aria-label={n.unseen ? "알림 · 새 알림 있음" : "알림"} className="relative flex h-8 w-8 items-center justify-center text-lg">
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+        <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" strokeLinejoin="round" />
+        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" strokeLinecap="round" />
+      </svg>
+      {n.unseen && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500" />}
+    </Link>
+  );
+}

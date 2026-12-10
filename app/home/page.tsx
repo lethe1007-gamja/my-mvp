@@ -10,6 +10,7 @@ import { Avatar, BottomNav, Card, LinkBtn, Screen } from "@/components/ui";
 import CandidateList, { type Asked, type Decided } from "./CandidateList";
 import FrozenCards, { type FrozenItem } from "./FrozenCards";
 import GuestBanner from "./GuestBanner";
+import Bell from "@/components/Bell";
 
 type Tab = "today" | "weekend";
 type Supa = Awaited<ReturnType<typeof createClient>>;
@@ -20,9 +21,14 @@ export default function Page({ searchParams }: PageProps<"/home">) {
     <Screen>
       <div className="flex h-12 shrink-0 items-center justify-between border-b border-neutral-200 bg-white px-4">
         <span className="text-sm font-semibold">우리 집</span>
-        <Suspense>
-          <Avatars />
-        </Suspense>
+        <div className="flex items-center gap-2">
+          <Suspense>
+            <Bell />
+          </Suspense>
+          <Suspense>
+            <Avatars />
+          </Suspense>
+        </div>
       </div>
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
         <Suspense fallback={<p className="text-sm text-neutral-500">불러오는 중…</p>}>

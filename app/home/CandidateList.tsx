@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import type { Candidate } from "@/utils/recommend";
+import { askedToast, hadLastRoundChecks } from "@/utils/toasts";
 import { josa } from "@/utils/profile";
 import { recipeTags, type RecipeInfo } from "@/utils/recipeTags";
 import LoginSheet from "@/components/LoginSheet";
@@ -109,7 +110,7 @@ export default function CandidateList({
     setSheet(false);
     setPicked([]);
     setShowList(false);
-    flash(how === "copy" || !navigator.share ? "링크를 복사했어요 · 답이 오면 알려 드려요" : "물어봤어요 · 답이 오면 알려 드려요");
+    flash(askedToast(how === "copy" || !navigator.share, asked !== null)); // asked : 이 탭에 열려 있던 물어보기 (새로 물으면 닫힘, B3)
     router.refresh();
   }
 
@@ -117,7 +118,8 @@ export default function CandidateList({
   async function decide(ids: number[]) {
     if (guest) return setLoginReason("메뉴를 정하려면 로그인이 필요해요");
     setBusy(true);
-    const { error } = await createClient().rpc(tab === "weekend" ? "decide_weekend" : "decide_tonight", { p_recipe_ids: ids });
+    const supabase = createClient();
+    const { error } = await supabase.rpc(tab === "weekend" ? "decide_weekend" : "decide_tonight", { p_recipe_ids: ids });
     setBusy(false);
     if (error) {
       flash(error.message.includes("3개") ? T.max : "정하지 못했어요. 다시 시도해 주세요");
@@ -125,7 +127,9 @@ export default function CandidateList({
     }
     setPicked([]);
     setShowList(false);
-    flash(T.done);
+    // 이번 주 첫 결정이면 지난 회차 장보기 체크는 새 목록에서 안 보임 (B6·B8)
+    const cleared = tab === "weekend" && decided.length === 0 && (await hadLastRoundChecks(supabase));
+    flash(cleared ? `${T.done} · 지난 장보기 체크를 비웠어요` : T.done);
     router.refresh();
   }
 

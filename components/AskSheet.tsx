@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { Btn, Sheet } from "@/components/ui";
+import { askedToast, hasOpenAsk } from "@/utils/toasts";
 
 const ASK = { today: "오늘 저녁 뭐 먹을까?", weekend: "이번 주말 뭐 만들까?" } as const;
 
@@ -20,7 +21,9 @@ export default function AskSheet({
   async function send(how: "share" | "copy") {
     if (!recipe) return;
     setBusy(true);
-    const { data: token, error } = await createClient().rpc("create_ask", { p_tab: recipe.tab, p_recipe_ids: [recipe.id] });
+    const supabase = createClient();
+    const closedPrev = await hasOpenAsk(supabase, recipe.tab);
+    const { data: token, error } = await supabase.rpc("create_ask", { p_tab: recipe.tab, p_recipe_ids: [recipe.id] });
     if (error || !token) {
       setBusy(false);
       return onDone("보내지 못했어요. 다시 시도해 주세요");
@@ -34,7 +37,7 @@ export default function AskSheet({
     }
     setBusy(false);
     onClose();
-    onDone(how === "copy" || !navigator.share ? "링크를 복사했어요 · 답이 오면 알려 드려요" : "물어봤어요 · 답이 오면 알려 드려요");
+    onDone(askedToast(how === "copy" || !navigator.share, closedPrev));
   }
 
   return (
