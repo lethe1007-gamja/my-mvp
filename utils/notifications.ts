@@ -1,12 +1,12 @@
 // S24 : 종 알림 (decisions B7, 2026-12-10 작성자 결정으로 "챙김" 추가). 최신이 위
 // 상대가 한 일 (최근 2주) : 물어보기 받음 · 내 물어보기에 답 옴 · 주말 메뉴 정함 · 우리 집에 들어옴
-//   공유 받음은 공유(S23)를 만들 때 추가
+//   + 공유 받음 (S23, 상대가 만든 공유 링크)
 // 챙김 (지금 상태로 계산, 해결되면 사라짐)
 //   담아 둔 메뉴 : 냉동 보관 일수(recipes.freeze_days)가 있으면 기한 3일 전부터, 없으면 만든 지 14일 [가정]이 지나도 남아 있을 때
 //   답 없는 물어보기 : 오늘 저녁 2시간, 주말 하루 [가정] 동안 답이 없고 아직 열려 있을 때
 // 따로 저장하지 않고 그때그때 읽음. 점 = 내 notif_seen_at 뒤에 생긴 것이 있음
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { josa } from "./profile";
+import { callName, josa } from "./profile";
 
 export type Notif = {
   key: string;
@@ -44,6 +44,7 @@ export async function loadNotifs(
     { data: events },
     { data: preps },
     { data: ate },
+    { data: shares },
   ] = await Promise.all([
     supabase
       .from("seats")
@@ -70,19 +71,23 @@ export async function loadNotifs(
       .select("prep_item_id, amount")
       .eq("type", "ate")
       .not("prep_item_id", "is", null),
+    supabase.from("shares").select("id, token, kind, recipe_ids, created_by, created_at").gte("created_at", since),
   ]);
   const me = (seats ?? []).find((s) => s.user_id === user.id);
   if (!me) return null;
   const who = (seatId: string | null) => {
     const s = (seats ?? []).find((x) => x.id === seatId);
-    return josa(s?.name?.trim() || "상대", "이", "가");
+    return josa(callName(s?.name), "이", "가");
   };
   const partner = (seats ?? []).find((s) => s.id !== me.id && s.slot !== null);
   const items: Notif[] = [];
 
   // 물어본 메뉴 이름
   const ids = [
-    ...new Set((asks ?? []).flatMap((a) => (a.answer_liked ?? []) as number[])),
+    ...new Set([
+      ...(asks ?? []).flatMap((a) => (a.answer_liked ?? []) as number[]),
+      ...(shares ?? []).flatMap((s) => s.recipe_ids as number[]),
+    ]),
   ];
   const { data: names } = ids.length
     ? await supabase.from("recipes").select("id, name").in("id", ids)
@@ -212,6 +217,17 @@ export async function loadNotifs(
       care: true,
     });
   }
+
+  // 상대가 공유함 (S23) : 링크를 누르면 공유 화면으로
+  const SHARE_WHAT = { today: "오늘 저녁 메뉴를", weekend: "주말 메뉴를", recipe: "레시피를" } as const;
+  for (const sh of shares ?? [])
+    if (sh.created_by && sh.created_by !== me.id)
+      items.push({
+        key: `share-${sh.id}`,
+        at: sh.created_at,
+        text: `${who(sh.created_by)} ${SHARE_WHAT[sh.kind as keyof typeof SHARE_WHAT]} 공유했어요 · ${(sh.recipe_ids as number[]).map(nameOf).join(", ")}`,
+        href: `/share/${sh.token}`,
+      });
 
   items.sort((a, b) => b.at.localeCompare(a.at));
   const seenAt = me.notif_seen_at as string | null;

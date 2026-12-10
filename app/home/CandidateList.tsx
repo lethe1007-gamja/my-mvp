@@ -10,6 +10,7 @@ import { askedToast, hadLastRoundChecks } from "@/utils/toasts";
 import { josa } from "@/utils/profile";
 import { recipeTags, type RecipeInfo } from "@/utils/recipeTags";
 import LoginSheet from "@/components/LoginSheet";
+import ShareSheet, { type ShareTarget } from "@/components/ShareSheet";
 import { Btn, Card, Sheet, Stepper, Tags, Thumb, Toast } from "@/components/ui";
 
 const MAX = 3;
@@ -70,6 +71,7 @@ export default function CandidateList({
   const [sheet, setSheet] = useState(false);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
+  const [share, setShare] = useState<ShareTarget | null>(null); // S23 : 결정 메뉴 공유
   const [swap, setSwap] = useState<Decided | null>(null); // S16 : 다른 메뉴로 바꿀 주말 결정 메뉴
   const [full, setFull] = useState<number | null>(null); // S16 : 오늘 저녁 3개가 찼을 때 더 고른 메뉴 → 교체 팝업
   const [loginReason, setLoginReason] = useState<string | null>(null); // 비회원(S3) : 로그인 필요 시트
@@ -300,9 +302,14 @@ export default function CandidateList({
             <p className="text-[11px] text-neutral-400">
               {dateLabel && <b className="mr-1 font-semibold text-neutral-700">{dateLabel}</b>}오늘 저녁 · 결정 메뉴 {decided.length}개
             </p>
-            <Link href="/shopping?tab=today" className="rounded-lg bg-neutral-800 px-3 py-1.5 text-xs text-white">
-              장보기
-            </Link>
+            <div className="flex gap-1.5">
+              <button onClick={() => setShare({ kind: "today", names: decided.map((d) => d.name), weekly: false })} className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs">
+                공유
+              </button>
+              <Link href="/shopping?tab=today" className="rounded-lg bg-neutral-800 px-3 py-1.5 text-xs text-white">
+                장보기
+              </Link>
+            </div>
           </div>
           <div className="mt-2 space-y-1.5">
             {decided.map((d) => (
@@ -333,9 +340,14 @@ export default function CandidateList({
               </p>
               <p className="text-sm font-semibold">이번 주말에 만들어요</p>
             </div>
-            <Link href="/shopping?tab=weekend" className="rounded-lg bg-neutral-800 px-3 py-1.5 text-xs text-white">
-              장보기
-            </Link>
+            <div className="flex gap-1.5">
+              <button onClick={() => setShare({ kind: "weekend", names: decided.map((d) => d.name), weekly: true })} className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs">
+                공유
+              </button>
+              <Link href="/shopping?tab=weekend" className="rounded-lg bg-neutral-800 px-3 py-1.5 text-xs text-white">
+                장보기
+              </Link>
+            </div>
           </div>
           <div
             onScroll={(e) => {
@@ -433,6 +445,7 @@ export default function CandidateList({
         <p className="pt-1 text-[11px] text-neutral-400">링크를 받은 사람은 로그인 없이 마음에 드는 걸 고를 수 있어요</p>
       </Sheet>
       <LoginSheet reason={loginReason} onClose={() => setLoginReason(null)} />
+      <ShareSheet target={share} onClose={() => setShare(null)} onDone={(m) => flash(m)} />
       {/* S16 : 다른 메뉴로 바꾸기 목록 */}
       <Sheet open={swap !== null} onClose={() => !busy && setSwap(null)}>
         <p className="text-sm font-semibold">{swap?.name} 대신 만들 메뉴</p>

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/server";
 import { getMyHousehold } from "@/utils/supabase/household";
+import { callName } from "@/utils/profile";
 import { BottomNav, Header, LinkBtn, Screen } from "@/components/ui";
 
 type Filter = "all" | "today" | "weekend";
@@ -74,6 +75,8 @@ function describe(e: Ev): { label: string; right: string } {
       return { label: "평가 · 별로예요", right: "👎" };
     case "rated_cant":
       return { label: "평가 · 못 먹어요", right: "🚫" };
+    case "shared":
+      return { label: e.tab === "today" ? "오늘 저녁 공유" : e.tab === "weekend" ? "주말 메뉴 공유" : "레시피 공유", right: "🔗" };
     case "review_skipped":
       return { label: "평가 건너뜀", right: "—" };
     default:
@@ -103,7 +106,7 @@ async function Body({ filter }: { filter: Filter }) {
     if (!e.seats) return null;
     if (e.seats.user_id === user.id) return "나";
     if (e.seats.left_at) return "떠난 사람";
-    return e.seats.name || "상대";
+    return callName(e.seats.name);
   };
 
   // 날짜별로 묶기 (최신 날짜가 위)

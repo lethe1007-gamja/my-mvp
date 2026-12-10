@@ -1,11 +1,13 @@
 "use client";
-// 레시피 아래 버튼 : [☆](스크랩 S22) [바로 정하기] [물어보기] (와이어프레임 recipe). 제철 원문 레시피는 [☆]만 (PRD)
+// 레시피 아래 버튼 : [☆](스크랩 S22) [바로 정하기] [물어보기] (와이어프레임 recipe)
+// 정한 뒤 연 주말 레시피·제철 원문 레시피는 [☆] [공유하기] (PRD, S23)
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import LoginSheet from "@/components/LoginSheet";
 import AskSheet from "@/components/AskSheet";
 import ScrapButton from "@/components/ScrapButton";
+import ShareSheet, { type ShareTarget } from "@/components/ShareSheet";
 import { Btn, Toast } from "@/components/ui";
 
 export default function RecipeActions({
@@ -30,6 +32,8 @@ export default function RecipeActions({
   const [sheet, setSheet] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [loginReason, setLoginReason] = useState<string | null>(null);
+  const [share, setShare] = useState<ShareTarget | null>(null);
+  const shareOnly = tab === "seasonal" || (tab === "weekend" && decided);
 
   function flash(text: string) {
     setToast(text);
@@ -50,8 +54,17 @@ export default function RecipeActions({
   return (
     <div className="flex shrink-0 gap-2 border-t border-neutral-200 p-4">
       <ScrapButton recipeId={id} on={scraped} guest={guest} onToast={flash} />
-      {tab === "seasonal" && <p className="flex-1 self-center text-[11px] text-neutral-400">제철 원문 레시피는 스크랩만 할 수 있어요</p>}
-      {tab !== "seasonal" && (
+      {shareOnly && (
+        <div className="flex-1">
+          <Btn
+            disabled={busy}
+            onClick={() => (guest ? setLoginReason("공유하려면 로그인이 필요해요") : setShare({ kind: "recipe", recipeId: id, names: [name], weekly: true }))}
+          >
+            공유하기
+          </Btn>
+        </div>
+      )}
+      {!shareOnly && (
         <>
           <div className="flex-1">
             {decided ? (
@@ -72,6 +85,7 @@ export default function RecipeActions({
         </>
       )}
       <AskSheet recipe={sheet && tab !== "seasonal" ? { id, name, tab } : null} onClose={() => setSheet(false)} onDone={flash} />
+      <ShareSheet target={share} onClose={() => setShare(null)} onDone={flash} />
       <LoginSheet reason={loginReason} onClose={() => setLoginReason(null)} />
       <Toast message={toast} />
     </div>

@@ -10,7 +10,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { RecipeRow, SeatTaste } from "./recommend";
 import { eveningWeather, type Weather } from "./weather";
 import { SPECIAL_DAYS, type SpecialDay } from "./specialDays";
-import { josa } from "./profile";
+import { callName, josa } from "./profile";
 
 type Rated = Map<number, { like: Set<string>; dislike: Set<string> }>;
 export type Scored = {
@@ -310,7 +310,7 @@ export async function scoreAndMent(
   // 멘트 : 맨 위 3개, 가장 앞선 이유 하나. 같은 이유는 날마다 문구를 돌리고, 한 목록 안에서 겹치지 않게
   const nameOf = (id: string) => {
     if (id === me) return "내가";
-    const n = seats.find((s) => s.id === id)?.name?.trim() || "상대";
+    const n = callName(seats.find((s) => s.id === id)?.name);
     return josa(n, "이", "가");
   };
   const used = new Set<string>();

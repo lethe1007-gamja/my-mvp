@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 import { Header, LinkBtn, Screen } from "@/components/ui";
+import { callName, josa } from "@/utils/profile";
 import AskVote, { type AskRecipe } from "./AskVote";
 
 export default function Page({ params }: PageProps<"/ask/[token]">) {
@@ -26,7 +27,8 @@ async function Ask({ token }: { token: string }) {
   const supabase = await createClient();
   const { data } = await supabase.rpc("get_ask", { p_token: token });
   const a = (data ?? { status: "none" }) as AskData;
-  const who = a.asker ? `${a.asker}님` : "상대";
+  const who = callName(a.asker);
+  const whoGa = josa(who, "이", "가");
   const what = a.tab === "today" ? "오늘 저녁" : "이번 주말";
   const title = a.status === "none" ? "물어보기" : `${what} 뭐 먹을까?`;
   const until = a.tab === "today" ? "다음 날 새벽 4시까지" : "그 주 일요일까지";
@@ -35,7 +37,7 @@ async function Ask({ token }: { token: string }) {
     return (
       <>
         <Header title={title} />
-        <AskVote token={token} lead={`${who}이 ${what} 후보 ${a.recipes?.length ?? 0}개를 보냈어요`} until={until} recipes={a.recipes ?? []} />
+        <AskVote token={token} lead={`${whoGa} ${what} 후보 ${a.recipes?.length ?? 0}개를 보냈어요`} until={until} recipes={a.recipes ?? []} />
       </>
     );
 
@@ -52,7 +54,7 @@ async function Ask({ token }: { token: string }) {
         {a.status === "closed" && (
           <>
             <p className="font-semibold">새 질문이 있어요</p>
-            <p className="text-xs text-neutral-500">{who}이 다시 물어봐서 이 질문은 닫혔어요</p>
+            <p className="text-xs text-neutral-500">{whoGa} 다시 물어봐서 이 질문은 닫혔어요</p>
             {a.latest_token && (
               <div className="w-full pt-2">
                 <LinkBtn href={`/ask/${a.latest_token}`}>새 질문 보기</LinkBtn>

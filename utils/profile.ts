@@ -10,14 +10,25 @@ export const NICK_MAX = 10;
 
 export const avatarLabel = (id: string | null | undefined) => AVATARS.find((a) => a.id === id)?.label ?? null;
 
-// 화면에서 상대를 부르는 말 : 상대가 정한 부르는 이름, 없으면 "상대"
-export function partnerName(seats: { slot: number; name?: string | null }[], mySlot: number | null) {
-  return seats.find((s) => s.slot !== mySlot)?.name?.trim() || "상대";
+// 사람을 부르는 말 : 한글로 끝나면 그대로("남편"), 아니면 "님"을 붙임("sun" → "sun님"). 영어 이름은 받침을 알 수 없어서 (2026-12-11)
+export function callName(name: string | null | undefined) {
+  const n = name?.trim() || "상대";
+  return isHangul(n.charCodeAt(n.length - 1)) ? n : `${n}님`;
 }
 
+// 화면에서 상대를 부르는 말 : 상대가 정한 부르는 이름, 없으면 "상대"
+export function partnerName(seats: { slot: number; name?: string | null }[], mySlot: number | null) {
+  return callName(seats.find((s) => s.slot !== mySlot)?.name);
+}
+
+const isHangul = (c: number) => c >= 0xac00 && c <= 0xd7a3;
+
 // 받침에 따라 조사 붙이기 : josa("남편", "이", "가") → "남편이", josa("아내", "이", "가") → "아내가"
+// 끝의 괄호는 건너뛰고 봄 ("카레 (테스트)" → "카레"). "으로/로"는 ㄹ 받침도 "로" ("물로")
 export function josa(word: string, withFinal: string, withoutFinal: string) {
-  const c = word.charCodeAt(word.length - 1);
-  const hasFinal = c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 !== 0 : false;
+  const base = word.replace(/\s*\([^)]*\)\s*$/, "") || word;
+  const c = base.charCodeAt(base.length - 1);
+  const fin = isHangul(c) ? (c - 0xac00) % 28 : 0;
+  const hasFinal = withFinal === "으로" ? fin !== 0 && fin !== 8 : fin !== 0;
   return word + (hasFinal ? withFinal : withoutFinal);
 }
