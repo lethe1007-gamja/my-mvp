@@ -39,8 +39,7 @@ export default function LikesPicker({ kinds, me, partner }: { kinds: Kind[]; me:
       setError("저장하지 못했어요. 다시 시도해 주세요");
       return;
     }
-    // S5(못 먹는 것) 화면을 만들면 /onboarding/avoid로 바꿈
-    router.push("/home");
+    router.push("/onboarding/avoid");
     router.refresh();
   }
 
