@@ -5,11 +5,25 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { Btn } from "@/components/ui";
 import { emptyGuest, readGuest, writeGuest } from "@/utils/guest";
+import { josa } from "@/utils/profile";
 
 type Kind = { id: number; name: string; image_url: string | null };
 type Seat = { slot: number; liked: number[] };
 
-export default function LikesPicker({ guest, joined, kinds, me, partner }: { guest: boolean; joined?: boolean; kinds: Kind[]; me: Seat; partner: Seat & { locked: boolean } }) {
+export default function LikesPicker({
+  guest,
+  joined,
+  fromProfile,
+  partnerName: pn = "상대",
+  kinds,
+  me,
+  partner,
+}: {
+  guest: boolean;
+  joined?: boolean;
+  fromProfile?: boolean;
+  partnerName?: string;
+  kinds: Kind[]; me: Seat; partner: Seat & { locked: boolean } }) {
   const router = useRouter();
   const [who, setWho] = useState<"me" | "you">("me");
   const [mine, setMine] = useState(new Set(me.liked));
@@ -49,7 +63,7 @@ export default function LikesPicker({ guest, joined, kinds, me, partner }: { gue
       setError("저장하지 못했어요. 다시 시도해 주세요");
       return;
     }
-    router.push(joined ? "/onboarding/avoid?joined=1" : "/onboarding/avoid");
+    router.push("/onboarding/avoid" + (joined ? "?joined=1" : fromProfile ? "?from=profile" : ""));
     router.refresh();
   }
 
@@ -65,12 +79,12 @@ export default function LikesPicker({ guest, joined, kinds, me, partner }: { gue
               onClick={() => setWho(w)}
               className={"rounded-md py-1.5 " + (who === w ? "bg-white font-semibold text-neutral-900 shadow-sm" : "text-neutral-500")}
             >
-              {w === "me" ? `나 (${mine.size})` : `상대 (${theirs.size})`}
+              {w === "me" ? `나 (${mine.size})` : `${pn} (${theirs.size})`}
             </button>
           ))}
         </div>
 
-        {readOnly && <p className="rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">상대가 직접 고른 칸이라 보기만 할 수 있어요</p>}
+        {readOnly && <p className="rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">{josa(pn, "이", "가")} 직접 고른 칸이라 보기만 할 수 있어요</p>}
 
         {who === "you" && skipPartner ? (
           <p className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">상대 칸은 나중에 채워요. 상대가 들어와서 직접 골라도 돼요</p>

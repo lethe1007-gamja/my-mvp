@@ -5,7 +5,8 @@ import { pendingReviewRound } from "@/utils/review";
 import { createClient } from "@/utils/supabase/server";
 import { getViewer } from "@/utils/supabase/household";
 import { candidates } from "@/utils/recommend";
-import { BottomNav, Card, LinkBtn, Screen } from "@/components/ui";
+import { avatarLabel, josa, partnerName } from "@/utils/profile";
+import { Avatar, BottomNav, Card, LinkBtn, Screen } from "@/components/ui";
 import CandidateList, { type Asked, type Decided } from "./CandidateList";
 import FrozenCards, { type FrozenItem } from "./FrozenCards";
 import GuestBanner from "./GuestBanner";
@@ -38,11 +39,12 @@ export default function Page({ searchParams }: PageProps<"/home">) {
 // 오른쪽 위 두 사람 동그라미 : 상대가 아직 안 들어왔으면 점선
 async function Avatars() {
   const { seats, mySlot } = await getViewer();
-  const joined = seats.some((s) => s.slot !== mySlot && s.user_id);
+  const me = seats.find((s) => s.slot === mySlot);
+  const you = seats.find((s) => s.slot !== mySlot);
   return (
     <div className="flex -space-x-2">
-      <div className="h-7 w-7 rounded-full border-2 border-white bg-neutral-300" />
-      <div className={"h-7 w-7 rounded-full border-2 border-white " + (joined ? "bg-neutral-400" : "border-dashed bg-neutral-100")} />
+      <Avatar label={avatarLabel(me?.avatar)} size="h-8 w-8 border-2 border-white" />
+      <Avatar label={avatarLabel(you?.avatar)} size="h-8 w-8" empty={!you?.user_id} />
     </div>
   );
 }
@@ -72,7 +74,7 @@ async function Body({ tab }: { tab: Tab }) {
           </Link>
         ))}
       </div>
-      {tab === "weekend" ? <WeekendTab guest={guest} seats={seats} /> : <TodayTab guest={guest} seats={seats} />}
+      {tab === "weekend" ? <WeekendTab guest={guest} seats={seats} partner={partnerName(seats, mySlot)} /> : <TodayTab guest={guest} seats={seats} partner={partnerName(seats, mySlot)} />}
     </>
   );
 }
@@ -94,13 +96,13 @@ async function ReviewCard() {
 }
 
 // ---------- 오늘 저녁 (S19·S20·S21) ----------
-async function TodayTab({ guest, seats }: { guest: boolean; seats: Seats }) {
+async function TodayTab({ guest, seats, partner }: { guest: boolean; seats: Seats; partner: string }) {
   const supabase = await createClient();
   // 비회원(S3) : 후보 목록만
   if (guest)
     return (
       <>
-        <WeekendHint names={[]} asking={false} />
+        <WeekendHint names={[]} asking={false} partner={partner} />
         <CandidateList guest tab="today" list={await candidates(supabase, seats, "today", true)} asked={null} decided={[]} />
       </>
     );
@@ -137,7 +139,7 @@ async function TodayTab({ guest, seats }: { guest: boolean; seats: Seats }) {
   let hint = null;
   if (frozen.length === 0) {
     const [round, { data: weekAsk }] = await Promise.all([weekRound(supabase), openAsk(supabase, "weekend")]);
-    hint = <WeekendHint names={round.filter((d) => !d.done).map((d) => d.name)} asking={Boolean(weekAsk && !weekAsk.answered_at)} />;
+    hint = <WeekendHint names={round.filter((d) => !d.done).map((d) => d.name)} asking={Boolean(weekAsk && !weekAsk.answered_at)} partner={partner} />;
   }
   return (
     <>
@@ -146,6 +148,7 @@ async function TodayTab({ guest, seats }: { guest: boolean; seats: Seats }) {
         tab="today"
         list={list}
         asked={await askCard(supabase, open)}
+        partner={partner}
         decided={decided}
         dateLabel={dayLabel(today as string)}
         hasFrozen={frozen.some((f) => f.stored - f.eaten > 0)}
@@ -161,7 +164,7 @@ function dayLabel(day: string | null) {
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${"일월화수목금토"[d.getUTCDay()]})`;
 }
 
-function WeekendHint({ names, asking }: { names: string[]; asking: boolean }) {
+function WeekendHint({ names, asking, partner }: { names: string[]; asking: boolean; partner: string }) {
   return (
     <Card>
       {names.length > 0 ? (
@@ -175,7 +178,7 @@ function WeekendHint({ names, asking }: { names: string[]; asking: boolean }) {
         </>
       ) : asking ? (
         <>
-          <p className="text-sm font-semibold">상대가 이번 주말 메뉴를 고르는 중이에요</p>
+          <p className="text-sm font-semibold">{josa(partner, "이", "가")} 이번 주말 메뉴를 고르는 중이에요</p>
           <Link href="/home?tab=weekend" className="mt-2 inline-block text-xs text-neutral-600 underline">
             주말 밀프렙 보기 ›
           </Link>
@@ -219,11 +222,11 @@ async function frozenItems(supabase: Supa): Promise<FrozenItem[]> {
 }
 
 // ---------- 주말 밀프렙 (S10·S13·S15·S18) ----------
-async function WeekendTab({ guest, seats }: { guest: boolean; seats: Seats }) {
+async function WeekendTab({ guest, seats, partner }: { guest: boolean; seats: Seats; partner: string }) {
   const supabase = await createClient();
   if (guest) return <CandidateList guest tab="weekend" list={await candidates(supabase, seats, "weekend", true)} asked={null} decided={[]} />;
   const [list, { data: open }, decided] = await Promise.all([candidates(supabase, seats, "weekend"), openAsk(supabase, "weekend"), weekRound(supabase)]);
-  return <CandidateList tab="weekend" list={list} asked={await askCard(supabase, open)} decided={decided} />;
+  return <CandidateList tab="weekend" list={list} asked={await askCard(supabase, open)} decided={decided} partner={partner} />;
 }
 
 // 이번 주 결정 메뉴 (B2 : 회차는 정한 주에 속함) + 메뉴별 꺼내 먹은 번 수

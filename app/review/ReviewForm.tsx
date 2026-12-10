@@ -5,12 +5,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { Btn, Card, Chip, Stepper } from "@/components/ui";
+import { josa } from "@/utils/profile";
 
 type Item = { id: string; name: string; stored: number; eaten: number };
 type Val = "like" | "dislike" | "cant" | undefined;
 const LABEL = { like: "좋아요", dislike: "별로예요", cant: "못 먹어요" } as const;
 
-export default function ReviewForm({ roundId, meSeat, partnerSeat, items }: { roundId: string; meSeat: string; partnerSeat: string; items: Item[] }) {
+export default function ReviewForm({ roundId, meSeat, partnerSeat, partnerName = "상대", items }: { roundId: string; meSeat: string; partnerSeat: string; partnerName?: string; items: Item[] }) {
   const router = useRouter();
   const [vals, setVals] = useState<Record<string, Val>>({});
   const [counts, setCounts] = useState<Record<string, number>>(Object.fromEntries(items.map((i) => [i.id, i.eaten])));
@@ -57,14 +58,14 @@ export default function ReviewForm({ roundId, meSeat, partnerSeat, items }: { ro
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
         <div>
           <p className="font-semibold">{items.map((i) => i.name).join(" · ")} 어땠어요?</p>
-          <p className="mt-0.5 text-[11px] text-neutral-500">상대가 아직 안 눌렀으면 메신저 답을 보고 대신 눌러도 돼요</p>
+          <p className="mt-0.5 text-[11px] text-neutral-500">{josa(partnerName, "이", "가")} 아직 안 눌렀으면 메신저 답을 보고 대신 눌러도 돼요</p>
         </div>
         {items.map((i) => (
           <Card key={i.id}>
             <p className="mb-3 text-sm font-semibold">{i.name}</p>
             <div className="space-y-3">
               {row(i.id, meSeat, "나")}
-              {row(i.id, partnerSeat, "상대")}
+              {row(i.id, partnerSeat, partnerName)}
             </div>
             <div className="mt-3 flex items-center gap-2 border-t border-neutral-200 pt-3 text-sm">
               <p className="flex-1">

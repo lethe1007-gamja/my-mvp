@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { Box, Btn, Chip } from "@/components/ui";
 import { emptyGuest, readGuest, writeGuest } from "@/utils/guest";
+import { josa } from "@/utils/profile";
 
 type Item = { id: number; grp: string; name: string };
 type Seat = { slot: number; avoid: number[]; allergens: string[] };
@@ -13,7 +14,23 @@ type Partner = Seat & { avoidLocked: boolean; allergenLocked: boolean; joined: b
 // 칩에 덧붙이는 설명 (알레르기 표 이름은 짧게 두고 화면에서만)
 const ALLERGEN_HINT: Record<string, string> = { 조개류: "조개류 (굴·전복·홍합)" };
 
-export default function AvoidPicker({ guest, items, allergens, me, partner }: { guest: boolean; items: Item[]; allergens: string[]; me: Seat; partner: Partner }) {
+export default function AvoidPicker({
+  guest,
+  fromProfile,
+  partnerName: pn = "상대",
+  items,
+  allergens,
+  me,
+  partner,
+}: {
+  guest: boolean;
+  fromProfile?: boolean;
+  partnerName?: string;
+  items: Item[];
+  allergens: string[];
+  me: Seat;
+  partner: Partner;
+}) {
   const router = useRouter();
   const [who, setWho] = useState<"me" | "you">("me");
   const [avoid, setAvoid] = useState({ me: new Set(me.avoid), you: new Set(partner.avoid) });
@@ -66,9 +83,9 @@ export default function AvoidPicker({ guest, items, allergens, me, partner }: { 
       setError("저장하지 못했어요. 다시 시도해 주세요");
       return;
     }
-    // 상대가 이미 들어와 있으면 초대 묻기 없이 홈으로
-    if (partner.joined) {
-      router.push("/home");
+    // 프로필에서 왔으면 프로필로, 상대가 이미 들어와 있으면 초대 묻기 없이 홈으로
+    if (fromProfile || partner.joined) {
+      router.push(fromProfile ? "/profile" : "/home");
       router.refresh();
     } else setDone(true);
   }
@@ -117,7 +134,7 @@ export default function AvoidPicker({ guest, items, allergens, me, partner }: { 
               onClick={() => setWho(w)}
               className={"rounded-md py-1.5 " + (who === w ? "bg-white font-semibold text-neutral-900 shadow-sm" : "text-neutral-500")}
             >
-              {w === "me" ? "나" : "상대"} ({avoid[w].size + allg[w].size})
+              {w === "me" ? "나" : pn} ({avoid[w].size + allg[w].size})
             </button>
           ))}
         </div>
@@ -126,7 +143,7 @@ export default function AvoidPicker({ guest, items, allergens, me, partner }: { 
           <p className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">상대 칸은 나중에 채워요. 상대가 들어와서 직접 골라도 돼요</p>
         ) : (
           <>
-            {avoidRO && <p className="rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">못 먹는 것은 상대가 직접 고른 칸이라 보기만 할 수 있어요</p>}
+            {avoidRO && <p className="rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">못 먹는 것은 {josa(pn, "이", "가")} 직접 고른 칸이라 보기만 할 수 있어요</p>}
             {groups.map((g) => (
               <div key={g} className="space-y-1.5">
                 <p className="text-[11px] text-neutral-400">{g}</p>
@@ -138,7 +155,7 @@ export default function AvoidPicker({ guest, items, allergens, me, partner }: { 
             <div className="space-y-1.5 border-t border-neutral-200 pt-3">
               <p className="text-xs font-semibold">알레르기 (재료)</p>
               <p className="text-[11px] text-neutral-400">식약처 알레르기 표시 대상 기준. 고르면 그 재료가 든 메뉴는 절대 추천하지 않아요</p>
-              {allgRO && <p className="rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">알레르기는 상대가 직접 고른 칸이라 보기만 할 수 있어요</p>}
+              {allgRO && <p className="rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">알레르기는 {josa(pn, "이", "가")} 직접 고른 칸이라 보기만 할 수 있어요</p>}
               <div className="flex flex-wrap gap-1.5">
                 {allergens.map((a) => chip(ALLERGEN_HINT[a] ?? a, allg[who].has(a), () => toggleAllg(a), allgRO))}
               </div>

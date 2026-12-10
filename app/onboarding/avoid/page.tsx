@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Header, Screen } from "@/components/ui";
 import { createClient } from "@/utils/supabase/server";
 import { getViewer } from "@/utils/supabase/household";
+import { partnerName } from "@/utils/profile";
 import AvoidPicker from "./AvoidPicker";
 
 export default function Page({ searchParams }: PageProps<"/onboarding/avoid">) {
@@ -10,13 +11,13 @@ export default function Page({ searchParams }: PageProps<"/onboarding/avoid">) {
     <Screen>
       <Header title="2 / 2  못 먹는 것" backHref="/onboarding/likes" />
       <Suspense fallback={<p className="p-4 text-sm">불러오는 중…</p>}>
-        {searchParams.then((sp) => <Picker joined={sp.joined === "1"} />)}
+        {searchParams.then((sp) => <Picker joined={sp.joined === "1"} fromProfile={sp.from === "profile"} />)}
       </Suspense>
     </Screen>
   );
 }
 
-async function Picker({ joined: fromInvite }: { joined: boolean }) {
+async function Picker({ joined: fromInvite, fromProfile }: { joined: boolean; fromProfile: boolean }) {
   const { seats, mySlot, guest } = await getViewer();
   const supabase = await createClient();
   const [{ data: items }, { data: allergens }] = await Promise.all([
@@ -32,6 +33,8 @@ async function Picker({ joined: fromInvite }: { joined: boolean }) {
     {fromInvite && <p className="mx-4 mt-4 rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">상대가 적어 둔 내 칸이에요. 알레르기는 꼭 직접 확인해 주세요</p>}
     <AvoidPicker
       guest={guest}
+      fromProfile={fromProfile}
+      partnerName={partnerName(seats, mySlot)}
       items={items ?? []}
       allergens={(allergens ?? []).map((a) => a.name)}
       me={{ slot: mine.slot, avoid: mine.avoid_ids ?? [], allergens: mine.allergen_names ?? [] }}

@@ -6,6 +6,7 @@ import { getMyHousehold } from "@/utils/supabase/household";
 import { pendingReviewRound } from "@/utils/review";
 import { BackHeader, LinkBtn, Screen } from "@/components/ui";
 import ReviewForm from "./ReviewForm";
+import { partnerName } from "@/utils/profile";
 
 export default function Page() {
   return (
@@ -53,6 +54,7 @@ async function Review() {
       roundId={round.id}
       meSeat={me.id}
       partnerSeat={partner.id}
+      partnerName={partnerName(seats, seats.find((s) => s.user_id === user.id)?.slot ?? null)}
       items={round.items.map((i) => ({ id: i.id, name: i.recipes?.name ?? "메뉴", stored: i.stored_count ?? 0, eaten: eaten.get(i.id) ?? 0 }))}
     />
   );

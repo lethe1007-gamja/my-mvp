@@ -86,6 +86,23 @@ export function Box({ label, h = "h-24" }: { label: string; h?: string }) {
   return <div className={h + " flex items-center justify-center rounded-lg bg-neutral-200 text-xs text-neutral-500"}>{label}</div>;
 }
 
+// 프로필 동그라미 : 일러스트가 생기기 전까지 고른 모습 이름(예 : 짧은 머리)을 글자로. 안 골랐으면 "기본"
+// empty = 아직 안 들어온 빈자리(점선)
+export function Avatar({ label, size = "h-14 w-14", empty, ring }: { label?: string | null; size?: string; empty?: boolean; ring?: boolean }) {
+  return (
+    <div
+      className={
+        size +
+        " flex shrink-0 items-center justify-center rounded-full p-1 text-center text-[9px] leading-tight " +
+        (empty ? "border-2 border-dashed border-neutral-300 bg-neutral-100 text-neutral-400" : "bg-neutral-300 text-neutral-600") +
+        (ring ? " ring-2 ring-neutral-800" : "")
+      }
+    >
+      {empty ? "" : (label ?? "기본")}
+    </div>
+  );
+}
+
 // − 숫자 + 버튼
 export function Stepper({ value, min, max, onChange }: { value: number; min: number; max: number; onChange: (v: number) => void }) {
   return (

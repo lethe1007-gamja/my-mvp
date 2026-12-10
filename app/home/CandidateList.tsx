@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import type { Candidate } from "@/utils/recommend";
+import { josa } from "@/utils/profile";
 import { recipeTags, type RecipeInfo } from "@/utils/recipeTags";
 import LoginSheet from "@/components/LoginSheet";
 import { Btn, Card, Sheet, Stepper, Tags, Thumb, Toast } from "@/components/ui";
@@ -49,6 +50,7 @@ export default function CandidateList({
   guest = false,
   dateLabel = "",
   hasFrozen = false,
+  partner = "상대",
 }: {
   tab: Tab;
   list: Candidate[];
@@ -57,6 +59,7 @@ export default function CandidateList({
   guest?: boolean;
   dateLabel?: string;
   hasFrozen?: boolean;
+  partner?: string;
 }) {
   const T = TEXT[tab];
   const router = useRouter();
@@ -139,13 +142,13 @@ export default function CandidateList({
   // ---------- 조각 ----------
   const askedCard = asked && (
     <Card>
-      <p className="text-[11px] text-neutral-400">{T.asked}</p>
+      <p className="text-[11px] text-neutral-400">{T.asked.replace("상대", partner)}</p>
       {asked.answer ? (
         <>
           <p className="mt-1 text-sm font-semibold">
             {asked.answer.allBad
-              ? "상대는 다 별로래요 · 다른 걸 골라 볼까요?"
-              : `상대가 고른 메뉴 : ${asked.items.filter((i) => asked.likedIds.includes(i.id)).map((i) => i.name).join(", ")}`}
+              ? `${josa(partner, "은", "는")} 다 별로래요 · 다른 걸 골라 볼까요?`
+              : `${josa(partner, "이", "가")} 고른 메뉴 : ${asked.items.filter((i) => asked.likedIds.includes(i.id)).map((i) => i.name).join(", ")}`}
           </p>
           <div className="mt-2 space-y-1.5">
             {asked.items.map((it) => {
@@ -157,7 +160,7 @@ export default function CandidateList({
                   className={"flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs " + (ok ? "bg-neutral-800 text-white" : "bg-neutral-100 text-neutral-400")}
                 >
                   <span>{it.name}</span>
-                  <span>{ok ? "👍 상대 · 레시피 보기 ›" : "—"}</span>
+                  <span>{ok ? `👍 ${partner} · 레시피 보기 ›` : "—"}</span>
                 </Link>
               );
             })}
@@ -172,7 +175,7 @@ export default function CandidateList({
         </>
       ) : (
         <>
-          <p className="mt-1 text-sm font-semibold">{tab === "weekend" ? "상대가 고르는 중이에요" : `답 기다리는 중 · ${asked.items.length}개`}</p>
+          <p className="mt-1 text-sm font-semibold">{tab === "weekend" ? `${josa(partner, "이", "가")} 고르는 중이에요` : `답 기다리는 중 · ${asked.items.length}개`}</p>
           <p className="mt-0.5 text-[11px] text-neutral-500">{asked.items.map((i) => i.name).join(" · ")}</p>
           <button className="mt-2 text-[11px] text-neutral-500 underline" onClick={() => copyAgain(asked.token)}>
             링크 다시 복사
