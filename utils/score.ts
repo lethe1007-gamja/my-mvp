@@ -29,7 +29,8 @@ type Why =
   | { k: "leftover"; ing: string }
   | { k: "popular" }
   | { k: "monday"; minutes: number }
-  | { k: "season"; ing: string; month: number };
+  | { k: "season"; ing: string; month: number }
+  | { k: "base"; tab: "weekend" | "today"; times: number | null };
 const ORDER: Why["k"][] = [
   "special",
   "weather",
@@ -39,6 +40,7 @@ const ORDER: Why["k"][] = [
   "popular",
   "monday",
   "season",
+  "base",
 ];
 
 const WEATHER_MENT: Record<Weather, string[]> = {
@@ -85,6 +87,13 @@ function ments(w: Why, who: (id: string) => string): string[] {
       return [
         `지금 제일 맛있는 ${ro(w.ing)} 만든`,
         `${w.month}월이라 더 맛있는`,
+      ];
+    case "base":
+      // 기본 멘트 : 다른 이유가 없을 때 (2026-12-10 작성자 결정으로 넣음). N번 = 인분 ÷ 2 (1번 = 두 사람이 한 번 먹는 양)
+      if (w.tab === "today") return ["오늘 저녁으로 딱 좋은"];
+      return [
+        ...(w.times && w.times >= 2 ? [`한 번 만들면 ${w.times}번 먹는`] : []),
+        "평일 저녁 걱정을 덜어 줄",
       ];
   }
 }
@@ -308,7 +317,12 @@ export async function scoreAndMent(
   return scored.map((x, i) => {
     let ment: string | null = null;
     if (i < 3) {
-      const whys = [...x.whys].sort(
+      const base: Why = {
+        k: "base",
+        tab: kind,
+        times: x.row.servings ? Math.floor(x.row.servings / 2) : null,
+      };
+      const whys = [...x.whys, base].sort(
         (a, b) => ORDER.indexOf(a.k) - ORDER.indexOf(b.k),
       );
       for (const w of whys) {
