@@ -164,7 +164,7 @@ export function Toast({ message, onUndo, inFrame }: { message: string | null; on
 // 주소가 없는 칸은 아직 안 만든 화면이라 흐리게, 눌리지 않음 (랜덤 S28, 제철 S29, 기록 S27)
 const NAV: [string | null, string][] = [
   ["/home", "홈"],
-  [null, "랜덤 메뉴"],
+  ["/random", "랜덤 메뉴"],
   [null, "제철 식재료"],
   ["/records", "기록"],
   ["/profile", "프로필"],
