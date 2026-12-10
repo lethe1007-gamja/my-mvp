@@ -7,10 +7,11 @@ import { createClient } from "@/utils/supabase/client";
 import type { Candidate } from "@/utils/recommend";
 
 const MAX = 3;
-export type Asked = { token: string; names: string[]; answer: { allBad: boolean; liked: string[] } | null };
+export type Asked = { token: string; names: string[]; likedIds: number[]; answer: { allBad: boolean; liked: string[] } | null };
+export type Decided = { id: number; name: string; stored: number | null; done: boolean };
 const askUrl = (token: string) => `${window.location.origin}/ask/${token}`;
 
-export default function WeekendList({ list, asked }: { list: Candidate[]; asked: Asked | null }) {
+export default function WeekendList({ list, asked, decided }: { list: Candidate[]; asked: Asked | null; decided: Decided[] }) {
   const router = useRouter();
   const [picked, setPicked] = useState<number[]>([]);
   const [sheet, setSheet] = useState(false);
@@ -22,8 +23,11 @@ export default function WeekendList({ list, asked }: { list: Candidate[]; asked:
     setTimeout(() => setMsg(""), 2500);
   }
 
+  const room = MAX - decided.length; // 이번 주에 더 정할 수 있는 수
+
   function toggle(id: number) {
     if (picked.includes(id)) setPicked(picked.filter((p) => p !== id));
+    else if (decided.length > 0 && picked.length >= room) flash("주말 메뉴는 3개까지 정할 수 있어요");
     else if (picked.length >= MAX) flash("후보는 3개까지 고를 수 있어요");
     else setPicked([...picked, id]);
   }
@@ -53,6 +57,20 @@ export default function WeekendList({ list, asked }: { list: Candidate[]; asked:
     router.refresh();
   }
 
+  // 주말 메뉴 정하기 (바로 정하기 / 답 카드의 이걸로 정하기)
+  async function decide(ids: number[]) {
+    setBusy(true);
+    const { error } = await createClient().rpc("decide_weekend", { p_recipe_ids: ids });
+    setBusy(false);
+    if (error) {
+      flash(error.message.includes("3개") ? "주말 메뉴는 3개까지 정할 수 있어요" : "정하지 못했어요. 다시 시도해 주세요");
+      return;
+    }
+    setPicked([]);
+    flash("이번 주말 메뉴를 정했어요");
+    router.refresh();
+  }
+
   async function copyAgain(token: string) {
     await navigator.clipboard.writeText(askUrl(token));
     flash("링크를 복사했어요");
@@ -60,6 +78,19 @@ export default function WeekendList({ list, asked }: { list: Candidate[]; asked:
 
   return (
     <div className="space-y-3 pb-24">
+      {decided.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-neutral-500">이번 주말 결정 메뉴 {decided.length}개</p>
+          {decided.map((d) => (
+            <Link key={d.id} href={`/recipes/${d.id}`} className="block rounded-xl bg-neutral-900 p-3 text-white">
+              <p className="text-sm font-semibold">{d.name}</p>
+              <p className="text-xs text-neutral-300">{d.done ? `담아 둔 ${d.stored ?? 0}번` : "아직 안 만들었어요"}</p>
+            </Link>
+          ))}
+          {room > 0 && <p className="text-[11px] text-neutral-400">아래에서 {room}개 더 정할 수 있어요</p>}
+        </div>
+      )}
+
       {asked && (
         <div className="space-y-2 rounded-xl border border-neutral-900 p-3">
           <p className="text-xs text-neutral-500">물어본 주말 메뉴</p>
@@ -69,6 +100,15 @@ export default function WeekendList({ list, asked }: { list: Candidate[]; asked:
                 {asked.answer.allBad ? "상대가 다 별로래요" : `상대가 ${asked.answer.liked.join(", ")}를 골랐어요`}
               </p>
               <p className="text-xs text-neutral-600">보낸 후보 : {asked.names.join(" · ")}</p>
+              {!asked.answer.allBad && asked.likedIds.length > 0 && (
+                <button
+                  disabled={busy}
+                  onClick={() => decide(asked.likedIds)}
+                  className="w-full rounded-xl bg-neutral-900 py-2.5 text-sm font-semibold text-white disabled:bg-neutral-300"
+                >
+                  이걸로 정하기
+                </button>
+              )}
             </>
           ) : (
             <>
@@ -119,9 +159,12 @@ export default function WeekendList({ list, asked }: { list: Candidate[]; asked:
       )}
 
       {picked.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 mx-auto max-w-sm bg-white p-4 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
-          <button onClick={() => setSheet(true)} className="w-full rounded-xl bg-neutral-900 py-3 text-sm font-semibold text-white">
-            {picked.length}개 보내서 상대에게 물어보기
+        <div className="fixed inset-x-0 bottom-0 mx-auto grid max-w-sm grid-cols-2 gap-2 bg-white p-4 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+          <button disabled={busy} onClick={() => decide(picked)} className="rounded-xl border border-neutral-300 py-3 text-sm font-semibold disabled:text-neutral-300">
+            바로 정하기
+          </button>
+          <button disabled={busy} onClick={() => setSheet(true)} className="rounded-xl bg-neutral-900 py-3 text-sm font-semibold text-white disabled:bg-neutral-300">
+            {picked.length}개 물어보기
           </button>
         </div>
       )}

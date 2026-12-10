@@ -48,7 +48,7 @@ function Tabs({ tab }: { tab: "today" | "weekend" }) {
 async function Weekend() {
   const { seats } = await getMyHousehold();
   const supabase = await createClient();
-  const [list, { data: open }] = await Promise.all([
+  const [list, { data: open }, { data: weekStart }] = await Promise.all([
     weekendCandidates(supabase, seats),
     supabase
       .from("asks")
@@ -59,7 +59,18 @@ async function Weekend() {
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
+    supabase.rpc("kst_week_start"),
   ]);
+  // 이번 주 결정 메뉴 (B2 : 회차는 정한 주에 속함)
+  const { data: round } = await supabase
+    .from("prep_rounds")
+    .select("prep_items(recipe_id, stored_count, done_at, created_at, recipes(name, minutes, servings))")
+    .eq("week_start", weekStart as string)
+    .maybeSingle();
+  type Item = { recipe_id: number; stored_count: number | null; done_at: string | null; created_at: string; recipes: { name: string; minutes: number | null; servings: number | null } | null };
+  const decided = ((round?.prep_items ?? []) as unknown as Item[])
+    .sort((a, b) => a.created_at.localeCompare(b.created_at))
+    .map((i) => ({ id: i.recipe_id, name: i.recipes?.name ?? "메뉴", stored: i.stored_count, done: Boolean(i.done_at) }));
   // 물어본 후보 이름 (목록에서 빠진 메뉴일 수도 있어서 따로 읽음)
   let asked: Asked | null = null;
   if (open) {
@@ -68,8 +79,9 @@ async function Weekend() {
     asked = {
       token: open.token,
       names: open.recipe_ids.map(nameOf),
+      likedIds: open.answer_liked ?? [],
       answer: open.answered_at ? { allBad: open.answer_all_bad, liked: (open.answer_liked ?? []).map(nameOf) } : null,
     };
   }
-  return <WeekendList list={list} asked={asked} />;
+  return <WeekendList list={list} asked={asked} decided={decided} />;
 }

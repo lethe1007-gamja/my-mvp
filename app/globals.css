@@ -12,11 +12,9 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* 화면은 밝은 색 하나로만 만듦 (다크 모드 디자인은 아직 없음). 기기가 다크 모드여도 밝게 보임 */
+:root {
+  color-scheme: light;
 }
 
 body {

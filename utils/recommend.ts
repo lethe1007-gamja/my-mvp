@@ -1,7 +1,7 @@
 // S10 : 주말 후보 계산 (PRD 큐레이션 규칙 ① 거르기 → 단순 순서). 결과는 저장하지 않음
 // 거르기 : 두 자리의 알레르기(재료별 알레르기), 못 먹는 것(재료 이름·묶음 또는 레시피 맛, D2)
 // 순서 : 둘 다 좋아하는 메뉴 종류 → 한 명만 → 나머지. 점수표·날씨는 S11
-// 아직 없음 : 최근 4주 정한 메뉴 빼기(쿨타임)는 주말 결정 표(S15)가 생기면 더함
+// 쿨타임 : 최근 4주(28일) 안에 정한 주말 메뉴는 뺌 (C1). 이번 주에 정한 메뉴도 여기서 빠짐
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 type SeatTaste = { liked_kinds: number[] | null; avoid_ids: number[] | null; allergen_names: string[] | null };
@@ -19,7 +19,8 @@ export type Candidate = { id: number; name: string; minutes: number | null; serv
 
 export async function weekendCandidates(supabase: SupabaseClient, seats: SeatTaste[]): Promise<Candidate[]> {
   const avoidIds = [...new Set(seats.flatMap((s) => s.avoid_ids ?? []))];
-  const [{ data: recipes }, { data: avoidItems }] = await Promise.all([
+  const since = new Date(Date.now() - 28 * 24 * 60 * 60 * 1000).toISOString();
+  const [{ data: recipes }, { data: avoidItems }, { data: recent }] = await Promise.all([
     supabase
       .from("recipes")
       .select("id, name, minutes, servings, image_url, menu_kind, tastes, recipe_ingredients(ingredients(name, groups, ingredient_allergens(allergen)))")
@@ -28,13 +29,16 @@ export async function weekendCandidates(supabase: SupabaseClient, seats: SeatTas
     avoidIds.length
       ? supabase.from("avoid_items").select("match_kind, match_value").in("id", avoidIds)
       : Promise.resolve({ data: [] as { match_kind: string; match_value: string }[] }),
+    supabase.from("prep_items").select("recipe_id").gte("created_at", since),
   ]);
+  const cooled = new Set((recent ?? []).map((r) => r.recipe_id as number));
 
   const allergens = new Set(seats.flatMap((s) => s.allergen_names ?? []));
   const avoidGroups = new Set((avoidItems ?? []).filter((a) => a.match_kind === "group").map((a) => a.match_value));
   const avoidTastes = new Set((avoidItems ?? []).filter((a) => a.match_kind === "taste").map((a) => a.match_value));
 
   const passed = ((recipes ?? []) as unknown as Row[]).filter((r) => {
+    if (cooled.has(r.id)) return false;
     const ings = r.recipe_ingredients.map((ri) => ri.ingredients).filter((i) => i !== null);
     if (ings.some((i) => i.ingredient_allergens.some((a) => allergens.has(a.allergen)))) return false;
     if (ings.some((i) => avoidGroups.has(i.name) || (i.groups ?? []).some((g) => avoidGroups.has(g)))) return false;
