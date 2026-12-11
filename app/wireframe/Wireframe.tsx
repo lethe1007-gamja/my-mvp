@@ -1748,8 +1748,8 @@ export default function Wireframe({ season }: { season: SeasonData }) {
     <div className={"flex min-h-screen items-center justify-center bg-neutral-100 sm:py-6" + (dark ? " wf-dark" : " wf-light")}>
       {/* 3개 넘게 고를 때 : 지금 3개를 보여 주고 그대로 둘지, 하나 빼고 바꿀지 */}
       {limitAsk && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={() => setLimitAsk(null)}>
-          <div className="w-full max-w-[390px] space-y-2 rounded-t-2xl bg-white p-5 text-neutral-900 sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6" onClick={() => setLimitAsk(null)}>
+          <div className="w-full max-w-[342px] space-y-2 rounded-2xl bg-white p-5 text-neutral-900 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <p className="text-base font-semibold">{limitAsk.kind === "dinner" ? "오늘 저녁 결정 메뉴는 최대 3개예요" : "최대 3개까지 고를 수 있어요"}</p>
             <p className="text-sm text-neutral-500">
               {limitAsk.kind === "todayPick" && dinner.length > 0 ? `결정 메뉴 ${dinner.length}개와 합쳐 3개예요. ` : ""}
@@ -1782,8 +1782,8 @@ export default function Wireframe({ season }: { season: SeasonData }) {
       )}
       {/* 탈퇴 확인 팝업 (decisions A7) */}
       {leaveAsk && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={() => setLeaveAsk(false)}>
-          <div className="w-full max-w-[390px] space-y-2 rounded-t-2xl bg-white p-5 text-neutral-900 sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6" onClick={() => setLeaveAsk(false)}>
+          <div className="w-full max-w-[342px] space-y-2 rounded-2xl bg-white p-5 text-neutral-900 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <p className="text-base font-semibold">정말 탈퇴할까요?</p>
             <ul className="list-disc space-y-1 pb-1 pl-5 text-sm text-neutral-600">
               <li>내 계정·입맛·스크랩이 지워져요</li>
@@ -1797,8 +1797,8 @@ export default function Wireframe({ season }: { season: SeasonData }) {
       )}
       {/* 로그인 필요 팝업 */}
       {loginAsk && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={() => setLoginAsk(null)}>
-          <div className="w-full max-w-[390px] space-y-2 rounded-t-2xl bg-white p-5 text-neutral-900 sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6" onClick={() => setLoginAsk(null)}>
+          <div className="w-full max-w-[342px] space-y-2 rounded-2xl bg-white p-5 text-neutral-900 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <p className="text-base font-semibold">로그인이 필요해요</p>
             <p className="text-sm text-neutral-500">{loginAsk.reason}</p>
             <p className="pb-1 text-[11px] text-neutral-400">지금까지 고른 입맛은 그대로 가져가요</p>

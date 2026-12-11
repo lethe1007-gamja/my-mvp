@@ -3,7 +3,7 @@
 // 공통 화면 부품 : 와이어프레임(/wireframe)과 실제 화면이 같이 씀
 // 나중에 디자인을 입힐 때는 이 파일만 고치면 모든 화면이 같이 바뀜 (docs/slices.md "UI 정리")
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -193,12 +193,42 @@ export function BottomNav() {
   );
 }
 
+// Esc 키로 닫기 (시트·팝업 공통)
+function useEscClose(open: boolean, onClose: () => void) {
+  useEffect(() => {
+    if (!open) return;
+    const h = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [open, onClose]);
+}
+
 // 바텀시트 : 뒤를 어둡게 하고 아래에서 올라오는 창. 바깥을 누르면 닫힘
+// 길거나 고르는 것(공유·물어보기·목록)에 씀. 되돌릴 수 없는 확인·꼭 골라야 하는 것은 Popup
 export function Sheet({ open, onClose, children, inFrame }: { open: boolean; onClose: () => void; children: ReactNode; inFrame?: boolean }) {
+  useEscClose(open, onClose);
   if (!open) return null;
   return (
     <div className={(inFrame ? "absolute" : "fixed") + " inset-0 z-30 flex flex-col bg-black/40"} onClick={onClose}>
-      <div className="mx-auto mt-auto max-h-[80%] w-full max-w-md space-y-2 overflow-y-auto rounded-t-2xl bg-white p-4" onClick={(e) => e.stopPropagation()}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="mx-auto mt-auto max-h-[80%] w-full max-w-md space-y-2 overflow-y-auto rounded-t-2xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// 팝업 : 화면 가운데에 뜨는 짧은 창. 탈퇴 확인·로그인 필요·교체처럼 한 번 멈추고 답해야 할 때 씀 (작성자 결정, 2026-12-11)
+export function Popup({ open, onClose, children, inFrame }: { open: boolean; onClose: () => void; children: ReactNode; inFrame?: boolean }) {
+  useEscClose(open, onClose);
+  if (!open) return null;
+  return (
+    <div className={(inFrame ? "absolute" : "fixed") + " inset-0 z-30 flex items-center justify-center bg-black/40 p-6"} onClick={onClose}>
+      <div role="dialog" aria-modal="true" className="max-h-[80%] w-full max-w-sm space-y-2 overflow-y-auto rounded-2xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
         {children}
       </div>
     </div>

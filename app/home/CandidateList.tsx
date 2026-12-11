@@ -11,7 +11,7 @@ import { josa } from "@/utils/profile";
 import { recipeTags, type RecipeInfo } from "@/utils/recipeTags";
 import LoginSheet from "@/components/LoginSheet";
 import ShareSheet, { type ShareTarget } from "@/components/ShareSheet";
-import { Btn, Card, Sheet, Stepper, Tags, Thumb, Toast } from "@/components/ui";
+import { Btn, Card, Popup, Sheet, Stepper, Tags, Thumb, Toast } from "@/components/ui";
 
 const MAX = 3;
 type Tab = "weekend" | "today";
@@ -471,7 +471,7 @@ export default function CandidateList({
         </div>
       </Sheet>
       {/* S16 : 오늘 저녁 3개가 찼을 때 교체 팝업 */}
-      <Sheet open={full !== null} onClose={() => !busy && setFull(null)}>
+      <Popup open={full !== null} onClose={() => !busy && setFull(null)}>
         <p className="text-sm font-semibold">오늘 저녁 메뉴는 3개까지예요</p>
         <p className="text-[11px] text-neutral-500">{josa(list.find((r) => r.id === full)?.name ?? "메뉴", "으로", "로")} 바꾸려면 하나를 빼 주세요</p>
         {decided.map((d) => (
@@ -483,7 +483,7 @@ export default function CandidateList({
         <Btn ghost disabled={busy} onClick={() => setFull(null)}>
           지금대로 두기
         </Btn>
-      </Sheet>
+      </Popup>
       <Toast message={toast?.text ?? null} onUndo={toast?.undo ?? null} />
     </div>
   );

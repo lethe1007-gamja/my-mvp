@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { GUEST_COOKIE } from "@/utils/guest";
-import { Btn, Sheet } from "@/components/ui";
+import { Btn, Popup } from "@/components/ui";
 
 export default function LeaveButton({ partner }: { partner: string | null }) {
   const router = useRouter();
@@ -34,7 +34,7 @@ export default function LeaveButton({ partner }: { partner: string | null }) {
       <button type="button" onClick={() => setOpen(true)} className="text-xs text-neutral-500 underline">
         탈퇴하기
       </button>
-      <Sheet open={open} onClose={() => !busy && setOpen(false)}>
+      <Popup open={open} onClose={() => !busy && setOpen(false)}>
         <p className="text-base font-semibold">정말 탈퇴할까요?</p>
         <ul className="list-disc space-y-1 pb-1 pl-5 text-left text-sm text-neutral-600">
           <li>내 계정·입맛·이미지·부르는 이름이 지워져요</li>
@@ -48,7 +48,7 @@ export default function LeaveButton({ partner }: { partner: string | null }) {
         <button type="button" onClick={() => setOpen(false)} disabled={busy} className="w-full py-2 text-sm text-neutral-500">
           취소
         </button>
-      </Sheet>
+      </Popup>
     </>
   );
 }
