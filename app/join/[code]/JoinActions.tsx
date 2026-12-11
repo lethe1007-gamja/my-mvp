@@ -13,9 +13,10 @@ const FAIL: Record<string, string> = {
   expired: "기간이 지난 코드예요 · 상대에게 새 코드를 받아 주세요",
   full: "이 우리 집은 이미 2명이에요",
   has_home: "이미 내 우리 집이 있어요",
+  has_partner: "지금 우리 집에 상대가 있어서 옮길 수 없어요",
 };
 
-export default function JoinActions({ code }: { code: string }) {
+export default function JoinActions({ code, move = false }: { code: string; move?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -24,7 +25,7 @@ export default function JoinActions({ code }: { code: string }) {
     setBusy(true);
     setError("");
     const supabase = createClient();
-    const { data, error: e } = await supabase.rpc("join_household", { p_code: code });
+    const { data, error: e } = await supabase.rpc("join_household", { p_code: code, p_move: move });
     if (e || (data !== "ok" && data !== "already")) {
       setBusy(false);
       setError(FAIL[data as string] ?? "들어가지 못했어요. 다시 시도해 주세요");
@@ -45,6 +46,11 @@ export default function JoinActions({ code }: { code: string }) {
 
   async function cancel() {
     setBusy(true);
+    if (move) {
+      router.push("/home");
+      router.refresh();
+      return;
+    }
     await createClient().rpc("ensure_household");
     router.push("/onboarding/likes");
     router.refresh();
@@ -57,7 +63,7 @@ export default function JoinActions({ code }: { code: string }) {
         {busy ? "들어가는 중…" : "들어가기"}
       </Btn>
       <Btn ghost onClick={cancel} disabled={busy}>
-        취소하고 혼자 시작하기
+        {move ? "취소" : "취소하고 혼자 시작하기"}
       </Btn>
     </div>
   );
