@@ -62,18 +62,23 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
   const rows = ((data ?? []) as unknown as Seasonal[])
     .filter((r) => !(r.ingredients?.ingredient_allergens ?? []).some((a) => allergens.has(a.allergen)))
     .sort((a, b) => (a.sort ?? 999) - (b.sort ?? 999) || a.id - b.id);
-  const recipesOf = (ingredientId: number) => pool.filter((p) => p.ingredient_ids.includes(ingredientId));
   // 아직 레시피 화면이 없는 공공데이터 레시피 이름 (고른 알레르기 이름이 들어간 것은 뺌, 이미 공개된 같은 이름은 뺌)
   const key = (s: string) => s.replace(/\s|\([^)]*\)/g, "");
+  // 이 재료의 레시피 : 공공데이터 "이달의 레시피" 이름과 같은 공개 레시피 + 우리 레시피(오늘 저녁·주말) 중 이 재료를 쓰는 것
+  // (제철 원문 레시피는 이름으로만 이어 줌 : 마늘·소금처럼 어디에나 들어가는 재료로 잡으면 수백 개가 붙음)
+  const recipesOf = (r: Seasonal) => {
+    const official = new Set((r.official_recipes ?? []).map(key));
+    return pool.filter((p) => official.has(key(p.name)) || (p.kind !== "seasonal" && p.ingredient_ids.includes(r.ingredient_id)));
+  };
   const pendingOf = (r: Seasonal) => {
-    const real = new Set(recipesOf(r.ingredient_id).map((x) => key(x.name)));
+    const real = new Set(recipesOf(r).map((x) => key(x.name)));
     return (r.official_recipes ?? []).filter((n) => !real.has(key(n)) && ![...allergens].some((a) => a.length >= 2 && n.includes(a)));
   };
-  const countOf = (r: Seasonal) => recipesOf(r.ingredient_id).length + pendingOf(r).length;
+  const countOf = (r: Seasonal) => recipesOf(r).length + pendingOf(r).length;
   const shown = rows.filter((r) => countOf(r) > 0);
 
   const picked = shown.find((r) => r.ingredient_id === ing);
-  if (picked) return <IngredientRecipes row={picked} month={month} recipes={recipesOf(picked.ingredient_id)} pending={pendingOf(picked)} />;
+  if (picked) return <IngredientRecipes row={picked} month={month} recipes={recipesOf(picked)} pending={pendingOf(picked)} />;
 
   return (
     <>
