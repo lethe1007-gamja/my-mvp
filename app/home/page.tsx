@@ -10,6 +10,7 @@ import { Avatar, BottomNav, Card, LinkBtn, Screen } from "@/components/ui";
 import CandidateList, { type Asked, type Decided } from "./CandidateList";
 import FrozenCards, { type FrozenItem } from "./FrozenCards";
 import GuestBanner from "./GuestBanner";
+import FlashToast from "./FlashToast";
 import Bell from "@/components/Bell";
 
 type Tab = "today" | "weekend";
@@ -38,6 +39,7 @@ export default function Page({ searchParams }: PageProps<"/home">) {
         </Suspense>
       </div>
       <BottomNav />
+      <FlashToast />
     </Screen>
   );
 }

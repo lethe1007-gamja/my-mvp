@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { Btn, Card, Chip, Stepper } from "@/components/ui";
 import { josa } from "@/utils/profile";
+import { setFlash } from "@/utils/flash";
 
 type Item = { id: string; name: string; stored: number; eaten: number };
 type Val = "like" | "dislike" | "cant" | undefined;
@@ -31,6 +32,7 @@ export default function ReviewForm({ roundId, meSeat, partnerSeat, partnerName =
     const { error } = await createClient().rpc("submit_review", { p_round: roundId, p_ratings: ratings, p_eaten: eaten });
     setBusy(false);
     if (error) return setError("저장하지 못했어요. 다시 시도해 주세요");
+    setFlash("평가를 남겼어요");
     router.replace("/home");
     router.refresh();
   }
@@ -38,6 +40,7 @@ export default function ReviewForm({ roundId, meSeat, partnerSeat, partnerName =
   async function skip() {
     setBusy(true);
     await createClient().rpc("skip_review", { p_round: roundId });
+    setFlash("이번 평가는 건너뛰었어요 · 다시 묻지 않아요");
     router.replace("/home");
     router.refresh();
   }

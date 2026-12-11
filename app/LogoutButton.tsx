@@ -9,7 +9,7 @@ export default function LogoutButton() {
     <button
       onClick={async () => {
         await createClient().auth.signOut();
-        router.replace("/login");
+        router.replace("/login?out=1");
         router.refresh();
       }}
       className="text-xs text-neutral-500 underline"

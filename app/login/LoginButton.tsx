@@ -10,6 +10,7 @@ export default function LoginButton({ joinCode }: { joinCode?: string }) {
   const sp = useSearchParams();
   const failed = sp.get("error");
   const left = sp.get("left");
+  const out = sp.get("out");
   const start = async () => {
     document.cookie = joinCode ? `${JOIN_COOKIE}=${joinCode}; path=/; max-age=1800; samesite=lax` : `${JOIN_COOKIE}=; path=/; max-age=0`;
     await createClient().auth.signInWithOAuth({
@@ -20,6 +21,7 @@ export default function LoginButton({ joinCode }: { joinCode?: string }) {
   return (
     <>
       {left && <p className="rounded-lg bg-neutral-100 p-2 text-center text-xs text-neutral-600">탈퇴했어요. 그동안 써 주셔서 고마워요</p>}
+      {out && <p className="rounded-lg bg-neutral-100 p-2 text-center text-xs text-neutral-600">로그아웃했어요</p>}
       {failed && <p className="rounded-lg bg-red-50 p-2 text-center text-xs text-red-600">로그인하지 못했어요. 다시 시도해 주세요</p>}
       <Btn onClick={start}>Google로 시작하기</Btn>
     </>

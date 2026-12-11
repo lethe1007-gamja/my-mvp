@@ -70,7 +70,7 @@ export default function LikesPicker({
   return (
     <>
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
-        {joined && <p className="rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">상대가 적어 둔 내 칸이에요. 맞는지 확인하고 고쳐 주세요</p>}
+        {joined && <p className="rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">{josa(pn, "이", "가")} 적어 둔 내 칸이에요. 맞는지 확인하고 고쳐 주세요</p>}
         <p className="text-sm font-semibold">자주 먹고 좋아하는 메뉴를 5개 안팎으로 골라 주세요</p>
         <div className="grid grid-cols-2 rounded-lg bg-neutral-100 p-1 text-xs">
           {(["me", "you"] as const).map((w) => (

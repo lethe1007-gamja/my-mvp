@@ -175,7 +175,16 @@ export default function CandidateList({
     setShowList(false);
     // 이번 주 첫 결정이면 지난 회차 장보기 체크는 새 목록에서 안 보임 (B6·B8)
     const cleared = tab === "weekend" && decided.length === 0 && (await hadLastRoundChecks(supabase));
-    flash(cleared ? `${T.done} · 지난 장보기 체크를 비웠어요` : T.done);
+    // 와이어프레임 문구 : 이미 정한 메뉴가 있으면 "더했어요", 주말에 여러 개를 한꺼번에 정하면 "N개로 정했어요 · 각각 적은 양"
+    const text =
+      tab === "today" && decided.length > 0
+        ? "결정 메뉴에 더했어요"
+        : tab === "weekend" && decided.length > 0
+          ? `${list.find((r) => r.id === ids[0])?.name ?? "메뉴"}도 만들어요 · 각각 적은 양`
+          : tab === "weekend" && ids.length > 1
+            ? `${ids.length}개로 정했어요 · 각각 적은 양`
+            : T.done;
+    flash(cleared ? `${text} · 지난 장보기 체크를 비웠어요` : text);
     router.refresh();
   }
 
@@ -417,7 +426,7 @@ export default function CandidateList({
             <p className="text-[11px] text-neutral-400">두 사람이 함께 한 번 먹는 양이 1번이에요 · 냉장·냉동 모두 세요</p>
           </div>
           {decided.map((d) => (
-            <PrepRow key={d.itemId} d={d} onSaved={(t) => { flash(t); router.refresh(); }} />
+            <PrepRow key={d.itemId} d={d} lastOne={decided.every((x) => x.itemId === d.itemId || x.done)} onSaved={(t) => { flash(t); router.refresh(); }} />
           ))}
         </>
       )}
@@ -481,7 +490,7 @@ export default function CandidateList({
 }
 
 // S18 : 결정 메뉴마다 "몇 번 먹을 만큼 담아 뒀어요?" −/+ [완료], 완료했으면 담아 둔 번 수와 [고치기]
-function PrepRow({ d, onSaved }: { d: Decided; onSaved: (msg: string) => void }) {
+function PrepRow({ d, lastOne, onSaved }: { d: Decided; lastOne: boolean; onSaved: (msg: string) => void }) {
   const [editing, setEditing] = useState(false);
   const [count, setCount] = useState(d.stored ?? d.servings ?? 3);
   const [busy, setBusy] = useState(false);
@@ -492,7 +501,7 @@ function PrepRow({ d, onSaved }: { d: Decided; onSaved: (msg: string) => void })
     setBusy(false);
     if (error) return onSaved("저장하지 못했어요. 다시 시도해 주세요");
     setEditing(false);
-    onSaved(d.done ? "담아 둔 번 수를 고쳤어요" : `${d.name} 완료 · ${count}번 먹을 만큼 담아 뒀어요`);
+    onSaved(d.done ? "담아 둔 번 수를 고쳤어요" : lastOne ? "다 만들었어요! 오늘 저녁 탭에서 꺼내 먹을 때 눌러요" : `${d.name} 완료 · ${count}번 먹을 만큼 담아 뒀어요`);
   }
 
   if (d.done && !editing)

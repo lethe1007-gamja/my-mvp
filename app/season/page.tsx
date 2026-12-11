@@ -2,6 +2,7 @@
 // 월 탭(처음엔 이번 달, 한국 시간) → 채소·고기 / 수산물 / 과일 재료 → 재료를 누르면 그 재료로 만드는 레시피
 // 재료는 "볼 수 있는 레시피가 있는 것만" 보여 줌 (막다른 화면 방지). 내 알레르기 재료·레시피는 뺌
 // 레시피 거르기는 랜덤 메뉴와 같음 (utils/recommend.ts randomPool). 로그인도 비회원도 아니면 거르지 않음
+// 2026-12-11 : 와이어프레임처럼 공공데이터 "이달의 레시피" 이름이 있는 재료도 모두 보여 줌. 실제 레시피가 공개된 것만 눌리고, 나머지는 이름만 흐리게 "준비 중" (막다른 화면 방지)
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -17,6 +18,7 @@ type Seasonal = {
   display_name: string;
   category: "채소·고기" | "수산물" | "과일";
   source: string;
+  official_recipes: string[] | null;
   sort: number | null;
   ingredients: { ingredient_allergens: { allergen: string }[] } | null;
 };
@@ -51,7 +53,7 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
   const [{ data }, pool] = await Promise.all([
     supabase
       .from("seasonal")
-      .select("id, ingredient_id, display_name, category, source, sort, ingredients(ingredient_allergens(allergen))")
+      .select("id, ingredient_id, display_name, category, source, official_recipes, sort, ingredients(ingredient_allergens(allergen))")
       .eq("featured", true)
       .eq("month", month),
     randomPool(supabase, viewer?.seats ?? [], viewer?.guest ?? true),
@@ -61,10 +63,17 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
     .filter((r) => !(r.ingredients?.ingredient_allergens ?? []).some((a) => allergens.has(a.allergen)))
     .sort((a, b) => (a.sort ?? 999) - (b.sort ?? 999) || a.id - b.id);
   const recipesOf = (ingredientId: number) => pool.filter((p) => p.ingredient_ids.includes(ingredientId));
-  const shown = rows.filter((r) => recipesOf(r.ingredient_id).length > 0);
+  // 아직 레시피 화면이 없는 공공데이터 레시피 이름 (고른 알레르기 이름이 들어간 것은 뺌, 이미 공개된 같은 이름은 뺌)
+  const key = (s: string) => s.replace(/\s|\([^)]*\)/g, "");
+  const pendingOf = (r: Seasonal) => {
+    const real = new Set(recipesOf(r.ingredient_id).map((x) => key(x.name)));
+    return (r.official_recipes ?? []).filter((n) => !real.has(key(n)) && ![...allergens].some((a) => a.length >= 2 && n.includes(a)));
+  };
+  const countOf = (r: Seasonal) => recipesOf(r.ingredient_id).length + pendingOf(r).length;
+  const shown = rows.filter((r) => countOf(r) > 0);
 
   const picked = shown.find((r) => r.ingredient_id === ing);
-  if (picked) return <IngredientRecipes row={picked} month={month} recipes={recipesOf(picked.ingredient_id)} />;
+  if (picked) return <IngredientRecipes row={picked} month={month} recipes={recipesOf(picked.ingredient_id)} pending={pendingOf(picked)} />;
 
   return (
     <>
@@ -102,7 +111,7 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
                     <Link key={r.id} href={`/season?m=${month}&ing=${r.ingredient_id}`} className="text-left">
                       <Thumb name="재료 사진" size="aspect-square w-full" />
                       <p className="mt-1 text-xs text-neutral-700">{r.display_name}</p>
-                      <p className="text-[10px] text-neutral-400">레시피 {recipesOf(r.ingredient_id).length}</p>
+                      <p className="text-[10px] text-neutral-400">레시피 {countOf(r)}</p>
                     </Link>
                   ))}
                 </div>
@@ -111,19 +120,17 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
           })
         )}
         <p className="text-[11px] text-neutral-400">알레르기 재료는 확인용 안내예요. 최종 확인은 직접 해 주세요</p>
+        <p className="text-[11px] text-neutral-400">출처 : 농촌진흥청 국립식량과학원 농식품 올바로 「이달의 식재료」 · 해양수산부 「이달의 수산물」</p>
       </div>
     </>
   );
 }
 
-function IngredientRecipes({ row, month, recipes }: { row: Seasonal; month: number; recipes: RandomCard[] }) {
+function IngredientRecipes({ row, month, recipes, pending }: { row: Seasonal; month: number; recipes: RandomCard[]; pending: string[] }) {
   return (
     <>
       <BackHeader title={`${row.display_name} 레시피`} fallback={`/season?m=${month}`} />
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4">
-        <p className="text-[11px] text-neutral-400">
-          {month}월 제철 · 재료 출처 : {row.source}
-        </p>
         {recipes.map((r) => (
           <Link key={r.id} href={`/recipes/${r.id}`} className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-white p-3">
             <Thumb src={r.image_url} name={r.name} />
@@ -134,6 +141,15 @@ function IngredientRecipes({ row, month, recipes }: { row: Seasonal; month: numb
             </div>
             <span className="text-neutral-400">›</span>
           </Link>
+        ))}
+        {pending.map((n) => (
+          <div key={n} className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-white p-3 opacity-60">
+            <Thumb name={n} />
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] text-neutral-400">공공데이터 레시피 (원문) · 준비 중</p>
+              <p className="truncate text-sm font-semibold">{n}</p>
+            </div>
+          </div>
         ))}
         <p className="pt-2 text-[11px] text-neutral-400">제철 원문 레시피는 고치지 않고 원문 그대로 보여 드려요 · 출처는 레시피 화면 맨 아래에 있어요</p>
       </div>

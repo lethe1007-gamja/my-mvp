@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/server";
 import { getViewer } from "@/utils/supabase/household";
-import { avatarLabel, josa, partnerName } from "@/utils/profile";
+import { avatarLabel, partnerName } from "@/utils/profile";
 import { Avatar, BottomNav, Card, Header, LinkBtn, Screen, Thumb } from "@/components/ui";
 import LogoutButton from "../LogoutButton";
 import LeaveButton from "./LeaveButton";
@@ -37,10 +37,10 @@ async function Body() {
   if (guest)
     return (
       <Card>
-        <p className="text-sm font-semibold">비회원으로 둘러보는 중이에요</p>
+        <p className="text-sm font-semibold">비회원으로 쓰는 중이에요</p>
         <p className="mt-1 text-xs text-neutral-500">입맛은 이 기기에만 저장돼요. 로그인하면 그대로 가져가요</p>
         <div className="mt-3">
-          <LinkBtn href="/login">로그인하기</LinkBtn>
+          <LinkBtn href="/login">로그인·회원가입</LinkBtn>
         </div>
       </Card>
     );
@@ -63,7 +63,7 @@ async function Body() {
 
       <Scraps />
 
-      <Row href="/onboarding/likes?from=profile" title="입맛 고치기" sub={`나 : ${count(me)}`} />
+      <Row href="/onboarding/likes?from=profile" title="내 입맛" sub={`나 : ${count(me)}`} />
       <p className="-mt-1 px-1 text-[11px] text-neutral-400">
         {youName} : {count(you)} · {youName} 칸도 고칠 수 있지만, 본인이 직접 고친 칸은 보기만 돼요
       </p>
@@ -73,14 +73,18 @@ async function Body() {
         {joined ? (
           <div className="mt-2 flex items-center gap-2">
             <Avatar label={avatarLabel(you?.avatar)} size="h-9 w-9" />
-            <p className="text-xs text-neutral-500">{josa(youName, "과", "와")} 함께 쓰는 중 (2/2)</p>
+            <p className="text-xs text-neutral-500">상대와 연결됨 (2/2)</p>
           </div>
         ) : (
           <div className="mt-2 space-y-2">
             <p className="text-xs text-neutral-500">아직 혼자예요 (1/2)</p>
             <LinkBtn href="/invite">초대 링크·코드 보기</LinkBtn>
+            <LinkBtn href="/join" ghost>
+              받은 초대 코드 입력
+            </LinkBtn>
           </div>
         )}
+        <p className="mt-2 text-[11px] text-neutral-400">연결 끊기는 다음 단계</p>
       </Card>
 
       <div className="space-y-1 pt-6 text-center">
@@ -89,7 +93,7 @@ async function Body() {
           <LogoutButton />
           <LeaveButton partner={joined ? youName : null} />
         </div>
-        <p className="text-[11px] text-neutral-400">탈퇴하면 내 입맛이 지워져요 · 우리 집 기록은 “떠난 사람”으로 상대에게 남아요</p>
+        <p className="text-[11px] text-neutral-400">탈퇴하면 내 입맛·스크랩이 지워져요 · 우리 집 기록은 “떠난 사람”으로 상대에게 남아요</p>
       </div>
     </>
   );
