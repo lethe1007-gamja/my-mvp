@@ -1,9 +1,6 @@
-export default function Home() {
-  return (
-    <main className="flex flex-1 items-center justify-center p-6">
-      <h1 className="text-center text-3xl font-semibold tracking-tight">
-        나만의 MVP, 여기서 시작해요
-      </h1>
-    </main>
-  );
+// 첫 화면 : 주소창에 사이트 주소만 쳤을 때 홈으로 보냄 (홈이 로그인 안 한 사람도 처리함)
+import { redirect } from "next/navigation";
+
+export default function Page() {
+  redirect("/home");
 }
