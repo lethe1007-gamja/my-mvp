@@ -1,5 +1,6 @@
 "use client";
-// [Google로 시작하기] : 구글 화면으로 갔다가 /auth/callback 으로 돌아옴
+// [Google로 시작하기] [카카오로 시작하기] : 각 로그인 화면으로 갔다가 /auth/callback 으로 돌아옴
+// 카카오는 이메일 없이 닉네임·프로필 사진만 받음 (decisions A5)
 // S7 : 초대 링크에서 누르면 코드를 쿠키에 적어 둠 → callback이 /join/[코드]로 돌려보냄
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
@@ -11,11 +12,15 @@ export default function LoginButton({ joinCode }: { joinCode?: string }) {
   const failed = sp.get("error");
   const left = sp.get("left");
   const out = sp.get("out");
-  const start = async () => {
+  const start = async (provider: "google" | "kakao") => {
     document.cookie = joinCode ? `${JOIN_COOKIE}=${joinCode}; path=/; max-age=1800; samesite=lax` : `${JOIN_COOKIE}=; path=/; max-age=0`;
     await createClient().auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: window.location.origin + "/auth/callback" },
+      provider,
+      options: {
+        redirectTo: window.location.origin + "/auth/callback",
+        // Supabase가 scopes에 account_email을 자동으로 덧붙여서(KOE205), scope 쿼리로 통째로 덮어씀
+        ...(provider === "kakao" ? { queryParams: { scope: "profile_nickname profile_image" } } : {}),
+      },
     });
   };
   return (
@@ -23,7 +28,10 @@ export default function LoginButton({ joinCode }: { joinCode?: string }) {
       {left && <p className="rounded-lg bg-neutral-100 p-2 text-center text-xs text-neutral-600">탈퇴했어요. 그동안 써 주셔서 고마워요</p>}
       {out && <p className="rounded-lg bg-neutral-100 p-2 text-center text-xs text-neutral-600">로그아웃했어요</p>}
       {failed && <p className="rounded-lg bg-red-50 p-2 text-center text-xs text-red-600">로그인하지 못했어요. 다시 시도해 주세요</p>}
-      <Btn onClick={start}>Google로 시작하기</Btn>
+      <Btn onClick={() => start("google")}>Google로 시작하기</Btn>
+      <Btn ghost onClick={() => start("kakao")}>
+        카카오로 시작하기
+      </Btn>
     </>
   );
 }

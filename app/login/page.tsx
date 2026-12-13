@@ -19,7 +19,6 @@ export default function LoginPage() {
           <p className="text-sm text-neutral-500">두 사람 입맛에 맞춘 저녁 메뉴</p>
         </div>
         <div className="space-y-2">
-          {/* 카카오(S2)는 나중 슬라이스 */}
           <Suspense>
             <LoginButton />
           </Suspense>
