@@ -7,12 +7,13 @@ import { createClient } from "@/utils/supabase/server";
 import { Box, Header, LinkBtn, Screen } from "@/components/ui";
 import LoginButton from "@/app/login/LoginButton";
 import JoinActions from "./JoinActions";
+import LoadingList from "@/components/Loading";
 
 export default function Page({ params }: PageProps<"/join/[code]">) {
   return (
     <Screen>
       <Header title="우리 집 초대" />
-      <Suspense fallback={<p className="p-6 text-sm text-neutral-500">불러오는 중…</p>}>{params.then(({ code }) => <Join code={decodeURIComponent(code).toUpperCase()} />)}</Suspense>
+      <Suspense fallback={<LoadingList className="p-6" />}>{params.then(({ code }) => <Join code={decodeURIComponent(code).toUpperCase()} />)}</Suspense>
     </Screen>
   );
 }

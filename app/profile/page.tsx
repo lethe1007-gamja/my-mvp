@@ -8,13 +8,14 @@ import { avatarLabel, partnerName } from "@/utils/profile";
 import { Avatar, BottomNav, Card, Header, LinkBtn, Screen, Thumb } from "@/components/ui";
 import LogoutButton from "../LogoutButton";
 import LeaveButton from "./LeaveButton";
+import LoadingList from "@/components/Loading";
 
 export default function Page() {
   return (
     <Screen>
       <Header title="프로필" />
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
-        <Suspense fallback={<p className="text-sm text-neutral-500">불러오는 중…</p>}>
+        <Suspense fallback={<LoadingList />}>
           <Body />
         </Suspense>
       </div>

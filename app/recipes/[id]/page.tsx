@@ -1,6 +1,7 @@
 // S9 : 레시피 화면 (와이어프레임 recipe). 공개된 레시피만 보임 (DB 읽기 규칙이 비공개를 막음)
 import { Suspense } from "react";
 import { createClient } from "@/utils/supabase/server";
+import { kstToday, kstWeekStart } from "@/utils/kst";
 import { getViewerOrNull } from "@/utils/supabase/household";
 import { recipeTags } from "@/utils/recipeTags";
 import { BackHeader, Screen, Tags } from "@/components/ui";
@@ -47,13 +48,11 @@ async function Recipe({ id }: { id: string }) {
   }
   if (viewer && !viewer.guest && (r.kind === "today" || r.kind === "weekend")) {
     if (r.kind === "today") {
-      const { data: today } = await supabase.rpc("kst_today");
-      const { data: picks } = await supabase.from("tonight_picks").select("recipe_id").eq("day", today as string).is("removed_at", null);
+      const { data: picks } = await supabase.from("tonight_picks").select("recipe_id").eq("day", kstToday()).is("removed_at", null);
       decided = (picks ?? []).some((p) => p.recipe_id === r.id);
       room = 3 - (picks ?? []).length;
     } else {
-      const { data: weekStart } = await supabase.rpc("kst_week_start");
-      const { data: round } = await supabase.from("prep_rounds").select("prep_items(recipe_id)").eq("week_start", weekStart as string).maybeSingle();
+      const { data: round } = await supabase.from("prep_rounds").select("prep_items(recipe_id)").eq("week_start", kstWeekStart()).maybeSingle();
       const items = (round?.prep_items ?? []) as unknown as { recipe_id: number }[];
       decided = items.some((p) => p.recipe_id === r.id);
       room = 3 - items.length;

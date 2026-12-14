@@ -6,12 +6,13 @@ import { getViewer } from "@/utils/supabase/household";
 import { randomPool, type RandomCard } from "@/utils/recommend";
 import { BottomNav, Header, LinkBtn, Screen } from "@/components/ui";
 import RandomDeck from "./RandomDeck";
+import LoadingList from "@/components/Loading";
 
 export default function Page() {
   return (
     <Screen>
       <Header title="랜덤 메뉴" />
-      <Suspense fallback={<p className="flex-1 p-4 text-sm text-neutral-500">불러오는 중…</p>}>
+      <Suspense fallback={<LoadingList className="flex-1 p-4" />}>
         <Deck />
       </Suspense>
       <BottomNav />

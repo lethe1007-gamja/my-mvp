@@ -7,6 +7,7 @@ import { createClient } from "@/utils/supabase/server";
 import { getMyHousehold } from "@/utils/supabase/household";
 import { callName } from "@/utils/profile";
 import { BottomNav, Header, LinkBtn, Screen } from "@/components/ui";
+import LoadingList from "@/components/Loading";
 
 type Filter = "all" | "today" | "weekend";
 type Ev = {
@@ -27,7 +28,7 @@ export default function Page({ searchParams }: PageProps<"/records">) {
     <Screen>
       <Header title="기록" />
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <Suspense fallback={<p className="p-4 text-sm text-neutral-500">불러오는 중…</p>}>
+        <Suspense fallback={<LoadingList className="p-4" />}>
           {searchParams.then((sp) => (
             <Body filter={sp.f === "today" || sp.f === "weekend" ? sp.f : "all"} />
           ))}

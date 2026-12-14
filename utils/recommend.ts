@@ -5,7 +5,8 @@
 // 쿨타임 (C1) : 주말 = 최근 4주(28일) 안에 정한 메뉴, 오늘 저녁 = 최근 3일 안에 정한 메뉴를 뺌. 이번에 정한 메뉴도 여기서 빠짐
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { RecipeInfo } from "./recipeTags";
-import { scoreAndMent, type Scored } from "./score";
+import { kstToday } from "./kst";
+import { loadScoreData, scoreAndMent, type Scored } from "./score";
 
 type Kind = "weekend" | "today" | "seasonal";
 
@@ -174,16 +175,17 @@ export async function candidates(
   guest = false,
   me: string | null = null,
 ): Promise<Candidate[]> {
-  const { passed, rated } = await filtered(supabase, seats, [kind], {
-    guest,
-    cooldown: kind,
-  });
-  const scored: Scored[] = await scoreAndMent(supabase, {
+  // 후보 거르기와 점수 자료 읽기를 동시에 시작
+  const [{ passed, rated }, data] = await Promise.all([
+    filtered(supabase, seats, [kind], { guest, cooldown: kind }),
+    loadScoreData(supabase, kind, guest),
+  ]);
+  const scored: Scored[] = await scoreAndMent({
+    data,
     rows: passed,
     rated,
     seats,
     kind,
-    guest,
     me,
   });
   return scored.map((x, i) => ({
@@ -238,8 +240,7 @@ async function recentPicks(
       .gte("created_at", since);
   }
   // 오늘 포함 3일 (그날 = 새벽 4시 기준)
-  const { data: today } = await supabase.rpc("kst_today");
-  const from = new Date(`${today}T00:00:00Z`);
+  const from = new Date(`${kstToday()}T00:00:00Z`);
   from.setUTCDate(from.getUTCDate() - 2);
   return supabase
     .from("tonight_picks")

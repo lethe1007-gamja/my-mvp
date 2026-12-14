@@ -1,9 +1,9 @@
 // S26 : 평가할 지난 주말 회차 (지난주 회차 중 다 만든 메뉴가 있고 아직 평가·건너뛰기를 안 한 것)
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { kstWeekStart } from "./kst";
 
 export async function pendingReviewRound(supabase: SupabaseClient) {
-  const { data: weekStart } = await supabase.rpc("kst_week_start");
-  if (!weekStart) return null;
+  const weekStart = kstWeekStart();
   const last = new Date(`${weekStart}T00:00:00Z`);
   last.setUTCDate(last.getUTCDate() - 7);
   const { data: round } = await supabase

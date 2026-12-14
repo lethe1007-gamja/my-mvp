@@ -20,8 +20,8 @@ export async function proxy(request: NextRequest) {
       },
     },
   );
-  // 로그인 토큰이 만료됐으면 여기서 새로 받음
-  await supabase.auth.getUser();
+  // 로그인 토큰이 만료됐으면 여기서 새로 받음 (getClaims : getUser보다 빠름)
+  await supabase.auth.getClaims();
   return response;
 }
 

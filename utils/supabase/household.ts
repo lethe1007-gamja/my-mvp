@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { GUEST_COOKIE, parseGuest } from "@/utils/guest";
 import { createClient } from "./server";
+import { currentUser } from "./user";
 
 const SEAT_COLS = "id, slot, user_id, name, avatar, liked_kinds, liked_self, avoid_ids, allergen_names, avoid_self, allergen_self, avoid_recipe_ids";
 
@@ -12,7 +13,7 @@ export async function getMyHousehold() {
   // 요청 때마다 읽는다고 먼저 알려 줌 (로그인 확인이 현재 시각을 써서, 미리 만들기에서 빼야 함)
   await connection();
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await currentUser(supabase);
   if (!user) redirect("/login");
   const { data: seats } = await supabase.from("seats").select(SEAT_COLS).not("slot", "is", null).order("slot");
   return { user, seats: seats ?? [] };
@@ -22,7 +23,7 @@ export async function getMyHousehold() {
 export const getViewerOrNull = cache(async () => {
   await connection();
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await currentUser(supabase);
   if (user) return getViewer();
   return parseGuest((await cookies()).get(GUEST_COOKIE)?.value) ? getViewer() : null;
 });
@@ -33,7 +34,7 @@ export const getViewerOrNull = cache(async () => {
 export const getViewer = cache(async () => {
   await connection();
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await currentUser(supabase);
   if (user) {
     const { data: seats } = await supabase.from("seats").select(SEAT_COLS).not("slot", "is", null).order("slot");
     return { user, guest: false as const, seats: seats ?? [], mySlot: (seats ?? []).find((s) => s.user_id === user.id)?.slot ?? null };

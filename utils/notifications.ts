@@ -7,6 +7,7 @@
 // 따로 저장하지 않고 그때그때 읽음. 점 = 내 notif_seen_at 뒤에 생긴 것이 있음
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { callName, josa } from "./profile";
+import { currentUser } from "./supabase/user";
 
 export type Notif = {
   key: string;
@@ -31,9 +32,7 @@ function twoWeeksAgo() {
 export async function loadNotifs(
   supabase: SupabaseClient,
 ): Promise<{ items: Notif[]; unseen: boolean; seenAt: string | null } | null> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await currentUser(supabase);
   if (!user) return null;
   const since = twoWeeksAgo();
   // 떠난 사람(S31) 자리도 이름을 보여 주려고 우리 집 자리를 모두 읽음

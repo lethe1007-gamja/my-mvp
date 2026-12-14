@@ -5,12 +5,13 @@ import { createClient } from "@/utils/supabase/server";
 import { getViewer } from "@/utils/supabase/household";
 import { partnerName } from "@/utils/profile";
 import AvoidPicker from "./AvoidPicker";
+import LoadingList from "@/components/Loading";
 
 export default function Page({ searchParams }: PageProps<"/onboarding/avoid">) {
   return (
     <Screen>
       <Header title="2 / 2  못 먹는 것" backHref="/onboarding/likes" />
-      <Suspense fallback={<p className="p-4 text-sm">불러오는 중…</p>}>
+      <Suspense fallback={<LoadingList className="p-4" />}>
         {searchParams.then((sp) => <Picker joined={sp.joined === "1"} fromProfile={sp.from === "profile"} />)}
       </Suspense>
     </Screen>

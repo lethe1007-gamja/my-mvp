@@ -7,6 +7,7 @@
 //   안 고름 −1 (최근 2주 물어보기에서 상대가 안 고름 [가정 : 기간]), 어제와 겹침 −2 (어제 정한 오늘 저녁과 조리 방식·주재료가 같음)
 // 냉동실 먼저 : 꺼내 먹기 카드가 목록과 따로 있어서 점수 대신 카드 순서(오래 담아 둔 것 먼저)로 지킴
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { kstToday, mondayOf } from "./kst";
 import type { RecipeRow, SeatTaste } from "./recommend";
 import { eveningWeather, type Weather } from "./weather";
 import { SPECIAL_DAYS, type SpecialDay } from "./specialDays";
@@ -119,27 +120,10 @@ const addDays = (day: string, n: number) => {
   return d.toISOString().slice(0, 10);
 };
 
-export async function scoreAndMent(
-  supabase: SupabaseClient,
-  {
-    rows,
-    rated,
-    seats,
-    kind,
-    guest,
-    me,
-  }: {
-    rows: RecipeRow[];
-    rated: Rated;
-    seats: SeatTaste[];
-    kind: "weekend" | "today";
-    guest: boolean;
-    me: string | null;
-  },
-): Promise<Scored[]> {
-  const today = await kstToday(supabase);
+// 점수에 쓸 바깥 자료 (날씨·인기·제철·물어보기·어제·이번 주). 후보 거르기와 동시에 읽으려고 따로 뺌 (2026-12-14)
+export async function loadScoreData(supabase: SupabaseClient, kind: "weekend" | "today", guest: boolean) {
+  const today = kstToday();
   const weekStart = mondayOf(today);
-  const key = kind === "today" ? today : weekStart; // 섞는 기준 : 오늘 저녁은 하루, 주말은 한 주
   const month = Number(today.slice(5, 7));
   const none = Promise.resolve({ data: null });
   const since14 = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString();
@@ -182,6 +166,29 @@ export async function scoreAndMent(
           .eq("week_start", weekStart)
           .maybeSingle(),
   ]);
+  return { today, weekStart, month, weather, popular, seasonal, asks, yesterday, weekPrep };
+}
+export type ScoreData = Awaited<ReturnType<typeof loadScoreData>>;
+
+export async function scoreAndMent(
+  {
+    rows,
+    rated,
+    seats,
+    kind,
+    me,
+    data,
+  }: {
+    rows: RecipeRow[];
+    rated: Rated;
+    seats: SeatTaste[];
+    kind: "weekend" | "today";
+    me: string | null;
+    data: ScoreData;
+  },
+): Promise<Scored[]> {
+  const { today, weekStart, month, weather, popular, seasonal, asks, yesterday, weekPrep } = data;
+  const key = kind === "today" ? today : weekStart; // 섞는 기준 : 오늘 저녁은 하루, 주말은 한 주
 
   // 절기 : 오늘 저녁은 오늘, 주말은 이번 주(월~일) 안
   const special =
@@ -342,14 +349,5 @@ export async function scoreAndMent(
   });
 }
 
-async function kstToday(supabase: SupabaseClient): Promise<string> {
-  const { data } = await supabase.rpc("kst_today");
-  if (typeof data === "string") return data;
-  return new Date(Date.now() + 5 * 60 * 60 * 1000).toISOString().slice(0, 10); // 한국 시간 −4시간 (B1)
-}
 
 // 그 주 월요일 (한 주는 월요일에 시작)
-function mondayOf(day: string) {
-  const dow = new Date(`${day}T00:00:00Z`).getUTCDay();
-  return addDays(day, -((dow + 6) % 7));
-}

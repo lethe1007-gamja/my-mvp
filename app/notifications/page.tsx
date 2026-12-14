@@ -8,6 +8,7 @@ import { createClient } from "@/utils/supabase/server";
 import { loadNotifs, type Notif } from "@/utils/notifications";
 import { BottomNav, Header, Screen } from "@/components/ui";
 import MarkSeen from "./MarkSeen";
+import LoadingList from "@/components/Loading";
 
 export default function Page() {
   return (
@@ -16,7 +17,7 @@ export default function Page() {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <Suspense
           fallback={
-            <p className="p-4 text-sm text-neutral-500">불러오는 중…</p>
+            <LoadingList className="p-4" />
           }
         >
           <Body />

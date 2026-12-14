@@ -5,13 +5,14 @@ import { createClient } from "@/utils/supabase/server";
 import { getViewer } from "@/utils/supabase/household";
 import { partnerName } from "@/utils/profile";
 import LikesPicker from "./LikesPicker";
+import LoadingList from "@/components/Loading";
 
 // S7 : 초대로 막 들어온 사람(?joined=1)에게는 "상대가 적어 둔 내 칸" 안내
 export default function Page({ searchParams }: PageProps<"/onboarding/likes">) {
   return (
     <Screen>
       <Header title="1 / 2  좋아하는 메뉴" />
-      <Suspense fallback={<p className="p-4 text-sm">불러오는 중…</p>}>
+      <Suspense fallback={<LoadingList className="p-4" />}>
         {searchParams.then((sp) => <Picker joined={sp.joined === "1"} fromProfile={sp.from === "profile"} />)}
       </Suspense>
     </Screen>

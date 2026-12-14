@@ -5,13 +5,16 @@ import { pendingReviewRound } from "@/utils/review";
 import { createClient } from "@/utils/supabase/server";
 import { getViewer } from "@/utils/supabase/household";
 import { candidates } from "@/utils/recommend";
+import { kstToday, kstWeekStart } from "@/utils/kst";
 import { avatarLabel, josa, partnerName } from "@/utils/profile";
 import { Avatar, BottomNav, Card, LinkBtn, Screen } from "@/components/ui";
 import CandidateList, { type Asked, type Decided } from "./CandidateList";
 import FrozenCards, { type FrozenItem } from "./FrozenCards";
 import GuestBanner from "./GuestBanner";
 import FlashToast from "./FlashToast";
+import TabBar from "./TabBar";
 import Bell from "@/components/Bell";
+import LoadingList from "@/components/Loading";
 
 type Tab = "today" | "weekend";
 type Supa = Awaited<ReturnType<typeof createClient>>;
@@ -32,9 +35,9 @@ export default function Page({ searchParams }: PageProps<"/home">) {
         </div>
       </div>
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
-        <Suspense fallback={<p className="text-sm text-neutral-500">불러오는 중…</p>}>
+        <Suspense fallback={<LoadingList />}>
           {searchParams.then((sp) => (
-            <Body tab={sp.tab === "weekend" ? "weekend" : "today"} debug={sp.debug === "1"} />
+            <Main tab={sp.tab === "weekend" ? "weekend" : "today"} debug={sp.debug === "1"} />
           ))}
         </Suspense>
       </div>
@@ -57,6 +60,18 @@ async function Avatars() {
   );
 }
 
+// 탭 버튼은 바로 그리고, 아래 내용만 DB에서 오는 대로 채움. 탭을 바꾸면 key가 바뀌어서 바로 자리 표시가 보임
+function Main({ tab, debug }: { tab: Tab; debug: boolean }) {
+  return (
+    <>
+      <TabBar tab={tab} />
+      <Suspense key={tab} fallback={<LoadingList />}>
+        <Body tab={tab} debug={debug} />
+      </Suspense>
+    </>
+  );
+}
+
 async function Body({ tab, debug }: { tab: Tab; debug: boolean }) {
   const { guest, seats, mySlot } = await getViewer();
   const alone = !guest && !seats.some((s) => s.slot !== mySlot && s.user_id);
@@ -71,20 +86,14 @@ async function Body({ tab, debug }: { tab: Tab; debug: boolean }) {
           <span>›</span>
         </Link>
       )}
-      {!guest && <ReviewCard />}
-      <div className="flex rounded-xl bg-neutral-100 p-1">
-        {(
-          [
-            ["today", "오늘 저녁", "/home"],
-            ["weekend", "주말 밀프렙", "/home?tab=weekend"],
-          ] as const
-        ).map(([key, label, href]) => (
-          <Link key={key} href={href} className={"flex-1 rounded-lg py-2 text-center text-sm " + (tab === key ? "bg-white font-semibold shadow-sm" : "text-neutral-500")}>
-            {label}
-          </Link>
-        ))}
-      </div>
-      {tab === "weekend" ? <WeekendTab {...tabProps} /> : <TodayTab {...tabProps} />}
+      {!guest && (
+        <Suspense>
+          <ReviewCard />
+        </Suspense>
+      )}
+      <Suspense fallback={<LoadingList />}>
+        {tab === "weekend" ? <WeekendTab {...tabProps} /> : <TodayTab {...tabProps} />}
+      </Suspense>
     </>
   );
 }
@@ -118,17 +127,25 @@ async function TodayTab({ guest, seats, partner, me, debug }: TabProps) {
       </>
     );
 
-  const { data: today } = await supabase.rpc("kst_today");
-  const [frozen, list, { data: open }, { data: picks }] = await Promise.all([
-    frozenItems(supabase),
+  const today = kstToday();
+  const frozenP = frozenItems(supabase);
+  // 서로 기다리지 않게 한꺼번에 읽음 (물어보기 카드·주말 안내도 같이)
+  const [frozen, list, asked, { data: picks }, weekHint] = await Promise.all([
+    frozenP,
     candidates(supabase, seats, "today", false, me),
-    openAsk(supabase, "today"),
+    openAsk(supabase, "today").then(({ data }) => askCard(supabase, data)),
     supabase
       .from("tonight_picks")
       .select("id, recipe_id, created_at, recipes(name, minutes, servings, cookware, cookware_count, freezable, image_url)")
-      .eq("day", today as string)
+      .eq("day", today)
       .is("removed_at", null)
       .order("created_at"),
+    // 얼려 둔 게 없을 때만 필요한 이번 주말 상태 (얼린 것 조회와 동시에 시작)
+    frozenP.then(async (f) => {
+      if (f.length > 0) return null;
+      const [round, { data: weekAsk }] = await Promise.all([weekRound(supabase), openAsk(supabase, "weekend")]);
+      return { names: round.filter((d) => !d.done).map((d) => d.name), asking: Boolean(weekAsk && !weekAsk.answered_at) };
+    }),
   ]);
   type Pick = { id: string; recipe_id: number; recipes: (Omit<Decided, "itemId" | "id" | "name" | "stored" | "eaten" | "done"> & { name: string }) | null };
   const decided: Decided[] = ((picks ?? []) as unknown as Pick[]).map((p) => ({
@@ -146,12 +163,7 @@ async function TodayTab({ guest, seats, partner, me, debug }: TabProps) {
     done: false,
   }));
 
-  // 얼려 둔 게 없으면 이번 주말 상태 안내 (정함 / 물어보는 중 / 아직 없음)
-  let hint = null;
-  if (frozen.length === 0) {
-    const [round, { data: weekAsk }] = await Promise.all([weekRound(supabase), openAsk(supabase, "weekend")]);
-    hint = <WeekendHint names={round.filter((d) => !d.done).map((d) => d.name)} asking={Boolean(weekAsk && !weekAsk.answered_at)} partner={partner} />;
-  }
+  const hint = weekHint ? <WeekendHint names={weekHint.names} asking={weekHint.asking} partner={partner} /> : null;
   return (
     <>
       {frozen.length > 0 ? <FrozenCards items={frozen} /> : hint}
@@ -159,10 +171,10 @@ async function TodayTab({ guest, seats, partner, me, debug }: TabProps) {
         debug={debug}
         tab="today"
         list={list}
-        asked={await askCard(supabase, open)}
+        asked={asked}
         partner={partner}
         decided={decided}
-        dateLabel={dayLabel(today as string)}
+        dateLabel={dayLabel(today)}
         hasFrozen={frozen.some((f) => f.stored - f.eaten > 0)}
       />
     </>
@@ -211,10 +223,10 @@ function WeekendHint({ names, asking, partner }: { names: string[]; asking: bool
 // S18·S19 : 얼려 둔 주말 메뉴 (남은 게 있는 모든 회차, B2). 먹은 번 수 = 기록장 "꺼내 먹음" 합계
 // 다 먹은 메뉴는 이번 주(월요일 새벽 4시~) 안에 마지막으로 먹었으면 "다 먹었어요 ✓"로 남김
 async function frozenItems(supabase: Supa): Promise<FrozenItem[]> {
-  const [{ data: items }, { data: ate }, { data: weekStart }] = await Promise.all([
+  const weekStart = kstWeekStart();
+  const [{ data: items }, { data: ate }] = await Promise.all([
     supabase.from("prep_items").select("id, recipe_id, stored_count, done_at, recipes(name)").not("done_at", "is", null).order("done_at"),
     supabase.from("events").select("prep_item_id, amount, at").eq("type", "ate").not("prep_item_id", "is", null),
-    supabase.rpc("kst_week_start"),
   ]);
   const weekFrom = weekStart ? new Date(`${weekStart}T04:00:00+09:00`).getTime() : 0;
   const eaten = new Map<string, { n: number; last: number }>();
@@ -237,17 +249,21 @@ async function frozenItems(supabase: Supa): Promise<FrozenItem[]> {
 async function WeekendTab({ guest, seats, partner, me, debug }: TabProps) {
   const supabase = await createClient();
   if (guest) return <CandidateList guest tab="weekend" list={await candidates(supabase, seats, "weekend", true, me)} asked={null} decided={[]} debug={debug} />;
-  const [list, { data: open }, decided] = await Promise.all([candidates(supabase, seats, "weekend", false, me), openAsk(supabase, "weekend"), weekRound(supabase)]);
-  return <CandidateList tab="weekend" list={list} asked={await askCard(supabase, open)} decided={decided} partner={partner} debug={debug} />;
+  const [list, asked, decided] = await Promise.all([
+    candidates(supabase, seats, "weekend", false, me),
+    openAsk(supabase, "weekend").then(({ data }) => askCard(supabase, data)),
+    weekRound(supabase),
+  ]);
+  return <CandidateList tab="weekend" list={list} asked={asked} decided={decided} partner={partner} debug={debug} />;
 }
 
 // 이번 주 결정 메뉴 (B2 : 회차는 정한 주에 속함) + 메뉴별 꺼내 먹은 번 수
 async function weekRound(supabase: Supa): Promise<Decided[]> {
-  const { data: weekStart } = await supabase.rpc("kst_week_start");
+  const weekStart = kstWeekStart();
   const { data: round } = await supabase
     .from("prep_rounds")
     .select("prep_items(id, recipe_id, stored_count, done_at, created_at, recipes(name, minutes, servings, cookware, cookware_count, freezable, image_url))")
-    .eq("week_start", weekStart as string)
+    .eq("week_start", weekStart)
     .maybeSingle();
   type Item = {
     id: string;

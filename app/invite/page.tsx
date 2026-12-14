@@ -4,13 +4,14 @@ import { createClient } from "@/utils/supabase/server";
 import { getMyHousehold } from "@/utils/supabase/household";
 import { BackHeader, Screen } from "@/components/ui";
 import InviteCard from "./InviteCard";
+import LoadingList from "@/components/Loading";
 
 export default function Page() {
   return (
     <Screen>
       <BackHeader title="상대 초대" />
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6">
-        <Suspense fallback={<p className="text-sm text-neutral-500">불러오는 중…</p>}>
+        <Suspense fallback={<LoadingList />}>
           <Invite />
         </Suspense>
       </div>

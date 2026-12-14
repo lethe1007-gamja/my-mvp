@@ -3,12 +3,13 @@ import { Suspense } from "react";
 import { getMyHousehold } from "@/utils/supabase/household";
 import { Header, Screen } from "@/components/ui";
 import ProfileForm from "./ProfileForm";
+import LoadingList from "@/components/Loading";
 
 export default function Page() {
   return (
     <Screen>
       <Header title="이미지·부르는 이름" backHref="/profile" />
-      <Suspense fallback={<p className="p-4 text-sm text-neutral-500">불러오는 중…</p>}>
+      <Suspense fallback={<LoadingList className="p-4" />}>
         <Form />
       </Suspense>
     </Screen>
