@@ -6,6 +6,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { RecipeInfo } from "./recipeTags";
 import { kstToday } from "./kst";
+import type { HomeData } from "./homeData";
 import { loadScoreData, scoreAndMent, type Scored } from "./score";
 
 type Kind = "weekend" | "today" | "seasonal";
@@ -65,39 +66,53 @@ async function filtered(
     guest,
     cooldown,
     dropDisliked,
-  }: { guest: boolean; cooldown?: "weekend" | "today"; dropDisliked?: boolean },
+    pre,
+  }: { guest: boolean; cooldown?: "weekend" | "today"; dropDisliked?: boolean; pre?: HomeData | null },
 ) {
   const none = Promise.resolve({ data: null });
   const avoidIds = [...new Set(seats.flatMap((s) => s.avoid_ids ?? []))];
-  const [
-    { data: recipes },
-    { data: avoidItems },
-    { data: recent },
-    { data: ratings },
-  ] = await Promise.all([
-    supabase
-      .from("recipes")
-      .select(
-        "id, kind, name, minutes, servings, image_url, cookware, cookware_count, freezable, menu_kind, tastes, temp, soup, cook_method, main_ingredients, recipe_ingredients(ingredients(id, name, groups, ingredient_allergens(allergen)))",
-      )
-      .in("kind", kinds)
-      .order("id"),
-    avoidIds.length
-      ? supabase
-          .from("avoid_items")
-          .select("match_kind, match_value")
-          .in("id", avoidIds)
-      : Promise.resolve({
-          data: [] as { match_kind: string; match_value: string }[],
-        }),
-    // 비회원(S3)은 우리 집 기록이 없음
-    guest || !cooldown ? none : recentPicks(supabase, cooldown),
-    guest
-      ? none
-      : supabase
-          .from("ratings")
-          .select("seat_id, value, prep_items(recipe_id)"),
-  ]);
+  type Src = {
+    recipes: unknown;
+    avoidItems: { match_kind: string; match_value: string }[] | null;
+    recent: { recipe_id: number }[] | null;
+    ratings: unknown;
+  };
+  const legacy = async () => {
+    const [
+      { data: recipes },
+      { data: avoidItems },
+      { data: recent },
+      { data: ratings },
+    ] = await Promise.all([
+      supabase
+        .from("recipes")
+        .select(
+          "id, kind, name, minutes, servings, image_url, cookware, cookware_count, freezable, menu_kind, tastes, temp, soup, cook_method, main_ingredients, recipe_ingredients(ingredients(id, name, groups, ingredient_allergens(allergen)))",
+        )
+        .in("kind", kinds)
+        .order("id"),
+      avoidIds.length
+        ? supabase
+            .from("avoid_items")
+            .select("match_kind, match_value")
+            .in("id", avoidIds)
+        : Promise.resolve({
+            data: [] as { match_kind: string; match_value: string }[],
+          }),
+      // 비회원(S3)은 우리 집 기록이 없음
+      guest || !cooldown ? none : recentPicks(supabase, cooldown),
+      guest
+        ? none
+        : supabase
+            .from("ratings")
+            .select("seat_id, value, prep_items(recipe_id)"),
+    ]);
+    return { recipes, avoidItems, recent, ratings } as Src;
+  };
+  // pre : DB 함수 home_data가 한 번에 준 자료 (있으면 그대로 씀, 없으면 위처럼 여러 번 조회)
+  const { recipes, avoidItems, recent, ratings }: Src = pre
+    ? { recipes: pre.recipes, avoidItems: pre.avoid_items, recent: guest || !cooldown ? null : pre.recent, ratings: guest ? null : pre.ratings }
+    : await legacy();
   // 메뉴별 평가 : 좋아요 누른 자리, 별로예요 누른 자리
   const rated = new Map<number, { like: Set<string>; dislike: Set<string> }>();
   for (const r of (ratings ?? []) as unknown as {
@@ -174,11 +189,12 @@ export async function candidates(
   kind: "weekend" | "today",
   guest = false,
   me: string | null = null,
+  pre: HomeData | null = null,
 ): Promise<Candidate[]> {
   // 후보 거르기와 점수 자료 읽기를 동시에 시작
   const [{ passed, rated }, data] = await Promise.all([
-    filtered(supabase, seats, [kind], { guest, cooldown: kind }),
-    loadScoreData(supabase, kind, guest),
+    filtered(supabase, seats, [kind], { guest, cooldown: kind, pre }),
+    loadScoreData(supabase, kind, guest, pre),
   ]);
   const scored: Scored[] = await scoreAndMent({
     data,

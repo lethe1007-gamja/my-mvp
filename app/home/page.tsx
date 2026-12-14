@@ -6,6 +6,7 @@ import { createClient } from "@/utils/supabase/server";
 import { getViewer } from "@/utils/supabase/household";
 import { candidates } from "@/utils/recommend";
 import { kstToday, kstWeekStart } from "@/utils/kst";
+import { loadHomeData, type HomeAsk, type HomeData } from "@/utils/homeData";
 import { avatarLabel, josa, partnerName } from "@/utils/profile";
 import { Avatar, BottomNav, Card, LinkBtn, Screen } from "@/components/ui";
 import CandidateList, { type Asked, type Decided } from "./CandidateList";
@@ -37,7 +38,7 @@ export default function Page({ searchParams }: PageProps<"/home">) {
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
         <Suspense fallback={<LoadingList />}>
           {searchParams.then((sp) => (
-            <Main tab={sp.tab === "weekend" ? "weekend" : "today"} debug={sp.debug === "1"} />
+            <Main tab={sp.tab === "weekend" ? "weekend" : "today"} debug={sp.debug === "1"} legacy={sp.legacy === "1"} />
           ))}
         </Suspense>
       </div>
@@ -61,22 +62,25 @@ async function Avatars() {
 }
 
 // 탭 버튼은 바로 그리고, 아래 내용만 DB에서 오는 대로 채움. 탭을 바꾸면 key가 바뀌어서 바로 자리 표시가 보임
-function Main({ tab, debug }: { tab: Tab; debug: boolean }) {
+function Main({ tab, debug, legacy }: { tab: Tab; debug: boolean; legacy: boolean }) {
   return (
     <>
       <TabBar tab={tab} />
       <Suspense key={tab} fallback={<LoadingList />}>
-        <Body tab={tab} debug={debug} />
+        <Body tab={tab} debug={debug} legacy={legacy} />
       </Suspense>
     </>
   );
 }
 
-async function Body({ tab, debug }: { tab: Tab; debug: boolean }) {
+// legacy : /home?legacy=1 이면 DB 함수 없이 예전 방식(여러 번 조회)으로 읽음 (두 방식 결과 비교용)
+async function Body({ tab, debug, legacy }: { tab: Tab; debug: boolean; legacy: boolean }) {
+  // 로그인 확인과 동시에 홈 자료를 받기 시작 (비회원이면 안 씀)
+  const homeP = legacy ? Promise.resolve(null) : loadHomeData(tab);
   const { guest, seats, mySlot } = await getViewer();
   const alone = !guest && !seats.some((s) => s.slot !== mySlot && s.user_id);
   // me : 멘트 "내가 좋아했던"용 내 자리. debug : 개발 중 점수 보기 (/home?debug=1, S11)
-  const tabProps = { guest, seats, partner: partnerName(seats, mySlot), me: seats.find((s) => s.slot === mySlot)?.id ?? null, debug };
+  const tabProps = { guest, seats, partner: partnerName(seats, mySlot), me: seats.find((s) => s.slot === mySlot)?.id ?? null, debug, homeP };
   return (
     <>
       {guest && <GuestBanner />}
@@ -115,8 +119,8 @@ async function ReviewCard() {
 }
 
 // ---------- 오늘 저녁 (S19·S20·S21) ----------
-type TabProps = { guest: boolean; seats: Seats; partner: string; me: string | null; debug: boolean };
-async function TodayTab({ guest, seats, partner, me, debug }: TabProps) {
+type TabProps = { guest: boolean; seats: Seats; partner: string; me: string | null; debug: boolean; homeP: Promise<HomeData | null> };
+async function TodayTab({ guest, seats, partner, me, debug, homeP }: TabProps) {
   const supabase = await createClient();
   // 비회원(S3) : 후보 목록만
   if (guest)
@@ -128,40 +132,51 @@ async function TodayTab({ guest, seats, partner, me, debug }: TabProps) {
     );
 
   const today = kstToday();
-  const frozenP = frozenItems(supabase);
-  // 서로 기다리지 않게 한꺼번에 읽음 (물어보기 카드·주말 안내도 같이)
-  const [frozen, list, asked, { data: picks }, weekHint] = await Promise.all([
-    frozenP,
-    candidates(supabase, seats, "today", false, me),
-    openAsk(supabase, "today").then(({ data }) => askCard(supabase, data)),
-    supabase
-      .from("tonight_picks")
-      .select("id, recipe_id, created_at, recipes(name, minutes, servings, cookware, cookware_count, freezable, image_url)")
-      .eq("day", today)
-      .is("removed_at", null)
-      .order("created_at"),
-    // 얼려 둔 게 없을 때만 필요한 이번 주말 상태 (얼린 것 조회와 동시에 시작)
-    frozenP.then(async (f) => {
-      if (f.length > 0) return null;
-      const [round, { data: weekAsk }] = await Promise.all([weekRound(supabase), openAsk(supabase, "weekend")]);
-      return { names: round.filter((d) => !d.done).map((d) => d.name), asking: Boolean(weekAsk && !weekAsk.answered_at) };
-    }),
-  ]);
-  type Pick = { id: string; recipe_id: number; recipes: (Omit<Decided, "itemId" | "id" | "name" | "stored" | "eaten" | "done"> & { name: string }) | null };
-  const decided: Decided[] = ((picks ?? []) as unknown as Pick[]).map((p) => ({
-    itemId: p.id,
-    id: p.recipe_id,
-    name: p.recipes?.name ?? "메뉴",
-    minutes: p.recipes?.minutes ?? null,
-    servings: p.recipes?.servings ?? null,
-    cookware: p.recipes?.cookware ?? null,
-    cookware_count: p.recipes?.cookware_count ?? null,
-    freezable: p.recipes?.freezable ?? false,
-    image_url: p.recipes?.image_url ?? null,
-    stored: null,
-    eaten: 0,
-    done: false,
-  }));
+  const home = await homeP;
+  let frozen: FrozenItem[];
+  let list: Awaited<ReturnType<typeof candidates>>;
+  let asked: Asked | null;
+  let decided: Decided[];
+  let weekHint: { names: string[]; asking: boolean } | null;
+  if (home) {
+    // 한 번에 받은 자료로 만듦 (DB 함수 home_data)
+    frozen = buildFrozen(home.frozen, home.ate, kstWeekStart());
+    list = await candidates(supabase, seats, "today", false, me, home);
+    asked = askFromHome(home.open_ask);
+    decided = picksToDecided(home.picks);
+    weekHint =
+      frozen.length > 0
+        ? null
+        : {
+            names: buildRound(home.week_round?.prep_items ?? [], home.ate).filter((d) => !d.done).map((d) => d.name),
+            asking: Boolean(home.weekend_ask && !home.weekend_ask.answered_at),
+          };
+  } else {
+    // 예전 방식 : 여러 번 조회 (home_data가 없거나 실패했을 때)
+    const frozenP = frozenItems(supabase);
+    const [f, l, a, { data: picks }, wh] = await Promise.all([
+      frozenP,
+      candidates(supabase, seats, "today", false, me),
+      openAsk(supabase, "today").then(({ data }) => askCard(supabase, data)),
+      supabase
+        .from("tonight_picks")
+        .select("id, recipe_id, created_at, recipes(name, minutes, servings, cookware, cookware_count, freezable, image_url)")
+        .eq("day", today)
+        .is("removed_at", null)
+        .order("created_at"),
+      // 얼려 둔 게 없을 때만 필요한 이번 주말 상태 (얼린 것 조회와 동시에 시작)
+      frozenP.then(async (fz) => {
+        if (fz.length > 0) return null;
+        const [round, { data: weekAsk }] = await Promise.all([weekRound(supabase), openAsk(supabase, "weekend")]);
+        return { names: round.filter((d) => !d.done).map((d) => d.name), asking: Boolean(weekAsk && !weekAsk.answered_at) };
+      }),
+    ]);
+    frozen = f;
+    list = l;
+    asked = a;
+    decided = picksToDecided((picks ?? []) as unknown as HomeData["picks"]);
+    weekHint = wh;
+  }
 
   const hint = weekHint ? <WeekendHint names={weekHint.names} asking={weekHint.asking} partner={partner} /> : null;
   return (
@@ -223,20 +238,23 @@ function WeekendHint({ names, asking, partner }: { names: string[]; asking: bool
 // S18·S19 : 얼려 둔 주말 메뉴 (남은 게 있는 모든 회차, B2). 먹은 번 수 = 기록장 "꺼내 먹음" 합계
 // 다 먹은 메뉴는 이번 주(월요일 새벽 4시~) 안에 마지막으로 먹었으면 "다 먹었어요 ✓"로 남김
 async function frozenItems(supabase: Supa): Promise<FrozenItem[]> {
-  const weekStart = kstWeekStart();
   const [{ data: items }, { data: ate }] = await Promise.all([
     supabase.from("prep_items").select("id, recipe_id, stored_count, done_at, recipes(name)").not("done_at", "is", null).order("done_at"),
     supabase.from("events").select("prep_item_id, amount, at").eq("type", "ate").not("prep_item_id", "is", null),
   ]);
+  return buildFrozen((items ?? []) as unknown as HomeData["frozen"], (ate ?? []) as unknown as HomeData["ate"], kstWeekStart());
+}
+
+// 얼려 둔 메뉴 만들기 (두 방식이 같이 씀)
+function buildFrozen(items: HomeData["frozen"], ate: HomeData["ate"], weekStart: string): FrozenItem[] {
   const weekFrom = weekStart ? new Date(`${weekStart}T04:00:00+09:00`).getTime() : 0;
   const eaten = new Map<string, { n: number; last: number }>();
-  for (const e of ate ?? []) {
-    const k = e.prep_item_id as string;
+  for (const e of ate) {
+    const k = e.prep_item_id;
     const cur = eaten.get(k) ?? { n: 0, last: 0 };
-    eaten.set(k, { n: cur.n + (e.amount ?? 0), last: Math.max(cur.last, new Date(e.at as string).getTime()) });
+    eaten.set(k, { n: cur.n + (e.amount ?? 0), last: Math.max(cur.last, new Date(e.at).getTime()) });
   }
-  type Row = { id: string; recipe_id: number; stored_count: number | null; recipes: { name: string } | null };
-  return ((items ?? []) as unknown as Row[])
+  return items
     .map((i) => {
       const e = eaten.get(i.id) ?? { n: 0, last: 0 };
       return { id: i.id, recipeId: i.recipe_id, name: i.recipes?.name ?? "메뉴", stored: i.stored_count ?? 0, eaten: e.n, last: e.last };
@@ -246,14 +264,17 @@ async function frozenItems(supabase: Supa): Promise<FrozenItem[]> {
 }
 
 // ---------- 주말 밀프렙 (S10·S13·S15·S18) ----------
-async function WeekendTab({ guest, seats, partner, me, debug }: TabProps) {
+async function WeekendTab({ guest, seats, partner, me, debug, homeP }: TabProps) {
   const supabase = await createClient();
   if (guest) return <CandidateList guest tab="weekend" list={await candidates(supabase, seats, "weekend", true, me)} asked={null} decided={[]} debug={debug} />;
-  const [list, asked, decided] = await Promise.all([
-    candidates(supabase, seats, "weekend", false, me),
-    openAsk(supabase, "weekend").then(({ data }) => askCard(supabase, data)),
-    weekRound(supabase),
-  ]);
+  const home = await homeP;
+  const [list, asked, decided] = home
+    ? [await candidates(supabase, seats, "weekend", false, me, home), askFromHome(home.open_ask), buildRound(home.week_round?.prep_items ?? [], home.ate)]
+    : await Promise.all([
+        candidates(supabase, seats, "weekend", false, me),
+        openAsk(supabase, "weekend").then(({ data }) => askCard(supabase, data)),
+        weekRound(supabase),
+      ]);
   return <CandidateList tab="weekend" list={list} asked={asked} decided={decided} partner={partner} debug={debug} />;
 }
 
@@ -265,20 +286,23 @@ async function weekRound(supabase: Supa): Promise<Decided[]> {
     .select("prep_items(id, recipe_id, stored_count, done_at, created_at, recipes(name, minutes, servings, cookware, cookware_count, freezable, image_url))")
     .eq("week_start", weekStart)
     .maybeSingle();
-  type Item = {
-    id: string;
-    recipe_id: number;
-    stored_count: number | null;
-    done_at: string | null;
-    created_at: string;
-    recipes: { name: string; minutes: number | null; servings: number | null; cookware: string | null; cookware_count: number | null; freezable: boolean; image_url: string | null } | null;
-  };
-  const items = ((round?.prep_items ?? []) as unknown as Item[]).sort((a, b) => a.created_at.localeCompare(b.created_at));
-  const eaten = new Map<string, number>();
+  const items = (round?.prep_items ?? []) as unknown as RoundItem[];
+  let ate: HomeData["ate"] = [];
   if (items.length) {
-    const { data: ate } = await supabase.from("events").select("prep_item_id, amount").eq("type", "ate").in("prep_item_id", items.map((i) => i.id));
-    for (const e of ate ?? []) eaten.set(e.prep_item_id as string, (eaten.get(e.prep_item_id as string) ?? 0) + (e.amount ?? 0));
+    const { data } = await supabase.from("events").select("prep_item_id, amount, at").eq("type", "ate").in("prep_item_id", items.map((i) => i.id));
+    ate = (data ?? []) as unknown as HomeData["ate"];
   }
+  return buildRound(items, ate);
+}
+
+type RoundItem = NonNullable<HomeData["week_round"]>["prep_items"][number];
+
+// 이번 주 결정 메뉴 + 메뉴별 꺼내 먹은 번 수 만들기 (두 방식이 같이 씀)
+function buildRound(rawItems: RoundItem[], ate: HomeData["ate"]): Decided[] {
+  const items = [...rawItems].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const ids = new Set(items.map((i) => i.id));
+  const eaten = new Map<string, number>();
+  for (const e of ate) if (ids.has(e.prep_item_id)) eaten.set(e.prep_item_id, (eaten.get(e.prep_item_id) ?? 0) + (e.amount ?? 0));
   return items.map((i) => ({
     itemId: i.id,
     id: i.recipe_id,
@@ -293,6 +317,35 @@ async function weekRound(supabase: Supa): Promise<Decided[]> {
     eaten: eaten.get(i.id) ?? 0,
     done: Boolean(i.done_at),
   }));
+}
+
+// 오늘 정한 메뉴 만들기
+function picksToDecided(picks: HomeData["picks"]): Decided[] {
+  return picks.map((p) => ({
+    itemId: p.id,
+    id: p.recipe_id,
+    name: p.recipes?.name ?? "메뉴",
+    minutes: p.recipes?.minutes ?? null,
+    servings: p.recipes?.servings ?? null,
+    cookware: p.recipes?.cookware ?? null,
+    cookware_count: p.recipes?.cookware_count ?? null,
+    freezable: p.recipes?.freezable ?? false,
+    image_url: p.recipes?.image_url ?? null,
+    stored: null,
+    eaten: 0,
+    done: false,
+  }));
+}
+
+// 물어보기 카드 (home_data가 이름까지 같이 줌)
+function askFromHome(open: HomeAsk | null): Asked | null {
+  if (!open) return null;
+  return {
+    token: open.token,
+    items: open.recipe_ids.map((id) => ({ id, name: open.names.find((r) => r.id === id)?.name ?? "메뉴" })),
+    likedIds: open.answer_liked ?? [],
+    answer: open.answered_at ? { allBad: open.answer_all_bad } : null,
+  };
 }
 
 // ---------- 물어보기 ----------

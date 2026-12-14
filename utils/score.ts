@@ -8,6 +8,7 @@
 // 냉동실 먼저 : 꺼내 먹기 카드가 목록과 따로 있어서 점수 대신 카드 순서(오래 담아 둔 것 먼저)로 지킴
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { kstToday, mondayOf } from "./kst";
+import type { HomeData } from "./homeData";
 import type { RecipeRow, SeatTaste } from "./recommend";
 import { eveningWeather, type Weather } from "./weather";
 import { SPECIAL_DAYS, type SpecialDay } from "./specialDays";
@@ -121,13 +122,37 @@ const addDays = (day: string, n: number) => {
 };
 
 // 점수에 쓸 바깥 자료 (날씨·인기·제철·물어보기·어제·이번 주). 후보 거르기와 동시에 읽으려고 따로 뺌 (2026-12-14)
-export async function loadScoreData(supabase: SupabaseClient, kind: "weekend" | "today", guest: boolean) {
+type ScoreDataShape = {
+  today: string;
+  weekStart: string;
+  month: number;
+  weather: Awaited<ReturnType<typeof eveningWeather>>;
+  popular: unknown;
+  seasonal: unknown;
+  asks: unknown;
+  yesterday: unknown;
+  weekPrep: unknown;
+};
+
+export async function loadScoreData(supabase: SupabaseClient, kind: "weekend" | "today", guest: boolean, pre: HomeData | null = null): Promise<ScoreDataShape> {
   const today = kstToday();
   const weekStart = mondayOf(today);
   const month = Number(today.slice(5, 7));
   const none = Promise.resolve({ data: null });
   const since14 = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString();
 
+  // pre : DB 함수 home_data가 한 번에 준 자료. 날씨만 따로(바깥 서비스) 받음
+  if (pre) {
+    const weather = kind === "today" ? await eveningWeather(today) : null;
+    return {
+      today, weekStart, month, weather,
+      popular: pre.popular as unknown,
+      seasonal: pre.seasonal as unknown,
+      asks: guest ? null : (pre.asks_answered as unknown),
+      yesterday: guest || kind !== "today" ? null : (pre.yesterday as unknown),
+      weekPrep: guest || kind !== "today" ? null : (pre.week_round as unknown),
+    };
+  }
   const [
     weather,
     { data: popular },
@@ -168,7 +193,7 @@ export async function loadScoreData(supabase: SupabaseClient, kind: "weekend" | 
   ]);
   return { today, weekStart, month, weather, popular, seasonal, asks, yesterday, weekPrep };
 }
-export type ScoreData = Awaited<ReturnType<typeof loadScoreData>>;
+export type ScoreData = ScoreDataShape;
 
 export async function scoreAndMent(
   {
