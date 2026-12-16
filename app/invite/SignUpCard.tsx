@@ -6,6 +6,7 @@ import { useState } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { NEXT_COOKIE } from "@/utils/guest";
 import { Btn, Card } from "@/components/ui";
+import { GoogleLogo, KakaoLogo, WithLogo } from "@/components/BrandLogos";
 
 export default function SignUpCard({ failed }: { failed: boolean }) {
   const [busy, setBusy] = useState(false);
@@ -37,11 +38,11 @@ export default function SignUpCard({ failed }: { failed: boolean }) {
       </p>
       {error && <p className="mt-3 rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
       <div className="mt-4 space-y-2">
-        <Btn onClick={() => link("google")} disabled={busy}>
-          Google로 가입하기
+        <Btn ghost onClick={() => link("google")} disabled={busy}>
+          <WithLogo logo={<GoogleLogo />}>Google로 가입하기</WithLogo>
         </Btn>
         <Btn ghost onClick={() => link("kakao")} disabled={busy}>
-          카카오로 가입하기
+          <WithLogo logo={<KakaoLogo />}>카카오로 가입하기</WithLogo>
         </Btn>
       </div>
     </Card>

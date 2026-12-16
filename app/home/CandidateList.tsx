@@ -264,7 +264,8 @@ export default function CandidateList({
         <p className="mt-0.5 text-xs text-gray-500">{weekendDecided ? `${room}개 더 정할 수 있어요 · 여러 개면 각각 적은 양` : T.sub}</p>
       </div>
       {list.length === 0 && <p className="rounded-lg bg-gray-200 p-3 text-xs text-gray-600">{T.empty}</p>}
-      {list.map((r) => {
+      {tab === "weekend" && <WeekendGrid list={list} picked={picked} toggle={toggle} debug={debug} />}
+      {tab === "today" && list.map((r) => {
         const on = picked.includes(r.id);
         return (
           <Card key={r.id} selected={on}>
@@ -272,7 +273,7 @@ export default function CandidateList({
               <Link href={`/recipes/${r.id}`} className="flex min-w-0 flex-1 items-center gap-3">
                 <Thumb src={r.image_url} name={r.name} />
                 <div className="min-w-0 flex-1">
-                  {r.recommended && !weekendDecided && <span className="mb-1 mr-1 inline-block rounded-full bg-primary px-2 py-0.5 text-[12px] text-white">{T.top}</span>}
+                  {r.recommended && !weekendDecided && <span className="mb-1 mr-1 inline-block rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-ink">{T.top}</span>}
                   {r.ment && !weekendDecided && <p className="text-xs text-gray-600">{r.ment}</p>}
                   <p className="text-sm font-semibold">{r.name}</p>
                   <Tags items={recipeTags(r)} />
@@ -543,5 +544,40 @@ function XBtn({ name, disabled, onClick }: { name: string; disabled: boolean; on
     >
       <X size={16} aria-hidden />
     </button>
+  );
+}
+
+// 주말 밀프렙 후보 : 2열 갤러리 (12-16 작성자 결정, 시안 3). 정사각 사진 + 이름 + 시간·냉동
+// 오늘 저녁(가로 카드)과 모양을 달리해서 "주말에 넉넉히 만드는 요리"를 훑어보는 느낌. 추천 멘트는 넣지 않음
+function WeekendGrid({ list, picked, toggle, debug }: { list: Candidate[]; picked: number[]; toggle: (id: number) => void; debug: boolean }) {
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      {list.map((r) => {
+        const on = picked.includes(r.id);
+        return (
+          <div key={r.id} className={"overflow-hidden rounded-card bg-white" + (on ? " ring-2 ring-primary" : "")}>
+            <div className="relative">
+              <Link href={`/recipes/${r.id}`} className="flex aspect-square w-full items-center justify-center overflow-hidden bg-gray-200 text-sm font-semibold text-gray-500">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {r.image_url ? <img src={r.image_url} alt="" className="h-full w-full object-cover" /> : <span className="px-2 text-center">{r.name}</span>}
+              </Link>
+              {r.recommended && <span className="absolute left-2 top-2 rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-ink">추천</span>}
+              <button
+                onClick={() => toggle(r.id)}
+                aria-label={on ? "후보에서 빼기" : "후보로 고르기"}
+                className={"absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full border " + (on ? "border-gray-900 bg-primary text-white" : "border-white bg-white/80 text-transparent")}
+              >
+                <Check size={16} aria-hidden />
+              </button>
+            </div>
+            <Link href={`/recipes/${r.id}`} className="block p-3">
+              <p className="truncate text-sm font-semibold">{r.name}</p>
+              <p className="mt-0.5 text-xs text-gray-500">{[r.minutes && `${r.minutes}분`, r.freezable && "냉동 ○"].filter(Boolean).join(" · ")}</p>
+              {debug && <p className="mt-1 font-mono text-[11px] text-orange-600">{r.score}점</p>}
+            </Link>
+          </div>
+        );
+      })}
+    </div>
   );
 }

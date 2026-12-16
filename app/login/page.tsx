@@ -2,7 +2,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Screen } from "@/components/ui";
-import { LogoStack } from "@/components/Logo";
+import { LogoStack, MARK_ORANGE } from "@/components/Logo";
 import LoginButton from "./LoginButton";
 import GuestButton from "./GuestButton";
 
@@ -11,9 +11,9 @@ export default function LoginPage() {
     <Screen>
       <div className="flex flex-1 flex-col justify-between p-6">
         <div className="mt-16 space-y-3 text-center">
-          {/* 로고 세로형 : 심볼 72px 위 + 글자 로고 32px 아래 (mood.md 7-4) */}
+          {/* 로고 세로형 : 심볼 72px 위 + 글자 로고 32px 아래 (mood.md 7-4). 심볼만 번트 오렌지 (12-16) */}
           <h1 className="pb-6">
-            <LogoStack size={32} />
+            <LogoStack size={32} mark={MARK_ORANGE} />
           </h1>
           <p className="text-lg font-semibold">
             오늘 저녁은 간단하게,

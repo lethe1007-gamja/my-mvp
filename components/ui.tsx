@@ -14,25 +14,37 @@ export function Screen({ children }: { children: ReactNode }) {
   return <main className="mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden bg-gray-100">{children}</main>;
 }
 
-// 큰 버튼(CTA) : 기본 = 검정 + 흰 글자 17px / ghost = 보조(gray-200 면) / disabled = gray-300 (design.md 컴포넌트)
-// 모서리 12px, 누르면 살짝 작아짐(.press)
-const BTN = "press block w-full rounded-cta text-center text-[16px] ";
-const BTN_MAIN = "h-[52px] bg-primary font-bold leading-[52px] text-white";
-const BTN_SUB = "h-12 bg-gray-200 font-semibold leading-[48px] text-gray-900";
-const BTN_OFF = "h-[52px] bg-gray-300 font-bold leading-[52px] text-gray-500";
+// 큰 버튼(CTA) : 모양 3가지 × 크기 2가지 (2026-12-16 작성자 결정, design.md 컴포넌트)
+// 모양 : 프라이머리 = 번트 오렌지 + 흰 글자 Bold / 세컨더리(secondary) = 블랙 + 흰 글자 Bold / 터셔리(ghost) = 흰 면 + 검정 글자 SemiBold
+// 터셔리 테두리 : 회색 바탕 위에서는 없음, 흰 카드·시트 안에서만 회색 1px (globals.css의 .btn-tertiary, 12-16)
+// 크기 : 기본 52px / size="md" 48px. 모양과 상관없이 같은 크기면 높이가 같음 (나란히 놓아도 맞음)
+// disabled = gray-300 면 + gray-500 글자. 글자 15px, 모서리 12px, 누르면 살짝 작아짐(.press)
+type BtnLook = { ghost?: boolean; secondary?: boolean; size?: "lg" | "md" };
+const BTN = "press flex w-full items-center justify-center rounded-cta text-center text-[15px] "; // 글자는 가운데 맞춤 (테두리 있어도 같은 높이) // 버튼 글자 15px (12-16 작성자 결정, 16 → 15)
+const SIZE = { lg: "h-[52px] ", md: "h-12 " };
+const LOOK = {
+  primary: "bg-brand font-bold text-white",
+  secondary: "bg-primary font-bold text-white",
+  tertiary: "btn-tertiary border border-transparent bg-white font-semibold text-gray-900",
+  off: "bg-gray-300 font-bold text-gray-500",
+};
+function btnClass({ ghost, secondary, size = "lg" }: BtnLook, disabled?: boolean) {
+  const look = disabled ? LOOK.off : ghost ? LOOK.tertiary : secondary ? LOOK.secondary : LOOK.primary;
+  return BTN + SIZE[size] + look;
+}
 
-export function Btn({ children, onClick, ghost, disabled, type = "button" }: { children: ReactNode; onClick?: () => void; ghost?: boolean; disabled?: boolean; type?: "button" | "submit" }) {
+export function Btn({ children, onClick, disabled, type = "button", ...look }: BtnLook & { children: ReactNode; onClick?: () => void; disabled?: boolean; type?: "button" | "submit" }) {
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className={BTN + (disabled ? BTN_OFF : ghost ? BTN_SUB : BTN_MAIN)}>
+    <button type={type} onClick={onClick} disabled={disabled} className={btnClass(look, disabled)}>
       {children}
     </button>
   );
 }
 
 // 버튼 모양 링크 (다른 화면으로 갈 때)
-export function LinkBtn({ href, children, ghost }: { href: string; children: ReactNode; ghost?: boolean }) {
+export function LinkBtn({ href, children, ...look }: BtnLook & { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className={BTN + (ghost ? BTN_SUB : BTN_MAIN)}>
+    <Link href={href} className={btnClass(look)}>
       {children}
     </Link>
   );
