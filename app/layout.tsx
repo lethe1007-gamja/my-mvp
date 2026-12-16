@@ -1,16 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   // 탭 제목 : 첫 화면은 "밥해먹자", 다른 화면은 "화면 이름 · 밥해먹자"
@@ -19,13 +8,16 @@ export const metadata: Metadata = {
   applicationName: "밥해먹자",
 };
 
+// 글꼴 : Pretendard 한 가지 (docs/design.md 5장 4번). 쓰는 글자만 나눠 받는 CDN 판
+const PRETENDARD = "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css";
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="ko"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="ko" className="h-full antialiased">
+      <body className="min-h-full flex flex-col">
+        <link rel="stylesheet" href={PRETENDARD} precedence="default" />
+        {children}
+      </body>
     </html>
   );
 }

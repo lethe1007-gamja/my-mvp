@@ -1,29 +1,28 @@
 "use client";
 
 // 공통 화면 부품 : 와이어프레임(/wireframe)과 실제 화면이 같이 씀
-// 나중에 디자인을 입힐 때는 이 파일만 고치면 모든 화면이 같이 바뀜 (docs/slices.md "UI 정리")
+// 디자인 규칙은 docs/design.md, 색·모서리·그림자 값은 app/globals.css 한 곳에 있음
+// 디자인을 고칠 때 : design.md를 먼저 고치고 → 값은 globals.css, 부품 모양은 이 파일만 고침 (화면 파일은 건드리지 않음)
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, type InputHTMLAttributes, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
-// 화면 틀 : 휴대폰 폭 가운데, 위아래 꽉 채움 (실제 화면용)
+// 화면 틀 : 휴대폰 폭 가운데, 위아래 꽉 채움, 바탕 gray-100 (실제 화면용)
 export function Screen({ children }: { children: ReactNode }) {
-  return <main className="mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden bg-white">{children}</main>;
+  return <main className="mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden bg-gray-100">{children}</main>;
 }
 
-// 큰 버튼 : 기본(검정) / ghost(흰 바탕 테두리) / disabled(회색)
+// 큰 버튼(CTA) : 기본 = 검정 + 흰 글자 17px / ghost = 보조(gray-200 면) / disabled = gray-300 (design.md 컴포넌트)
+// 모서리 12px, 누르면 살짝 작아짐(.press)
+const BTN = "press block w-full rounded-cta text-center text-[17px] ";
+const BTN_MAIN = "h-[52px] bg-primary font-bold leading-[52px] text-white";
+const BTN_SUB = "h-12 bg-gray-200 font-semibold leading-[48px] text-gray-900";
+const BTN_OFF = "h-[52px] bg-gray-300 font-bold leading-[52px] text-gray-500";
+
 export function Btn({ children, onClick, ghost, disabled, type = "button" }: { children: ReactNode; onClick?: () => void; ghost?: boolean; disabled?: boolean; type?: "button" | "submit" }) {
   return (
-    <button
-      type={type}
-      onClick={onClick}
-      disabled={disabled}
-      className={
-        "w-full rounded-xl py-3 text-sm font-medium " +
-        (disabled ? "bg-neutral-200 text-neutral-400" : ghost ? "border border-neutral-300 bg-white text-neutral-700" : "bg-neutral-800 text-white")
-      }
-    >
+    <button type={type} onClick={onClick} disabled={disabled} className={BTN + (disabled ? BTN_OFF : ghost ? BTN_SUB : BTN_MAIN)}>
       {children}
     </button>
   );
@@ -32,45 +31,40 @@ export function Btn({ children, onClick, ghost, disabled, type = "button" }: { c
 // 버튼 모양 링크 (다른 화면으로 갈 때)
 export function LinkBtn({ href, children, ghost }: { href: string; children: ReactNode; ghost?: boolean }) {
   return (
-    <Link
-      href={href}
-      className={"block w-full rounded-xl py-3 text-center text-sm font-medium " + (ghost ? "border border-neutral-300 bg-white text-neutral-700" : "bg-neutral-800 text-white")}
-    >
+    <Link href={href} className={BTN + (ghost ? BTN_SUB : BTN_MAIN)}>
       {children}
     </Link>
   );
 }
 
-// 칩 : 켜면 검정, 끄면 흰 바탕
+// 칩(태그) : 알약. 켜면 검정 + 흰 글자, 끄면 gray-50 면. 흰 카드 위에서도 보이게 테두리 없이 면으로
 export function Chip({ label, on, onClick, disabled }: { label: string; on: boolean; onClick: () => void; disabled?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={"rounded-full border px-3 py-1.5 text-sm disabled:opacity-60 " + (on ? "border-neutral-800 bg-neutral-800 text-white" : "border-neutral-300 bg-white text-neutral-700")}
+      className={"press rounded-full px-3 py-1.5 text-sm font-semibold disabled:opacity-60 " + (on ? "bg-primary text-white" : "bg-gray-50 text-gray-900")}
     >
       {label}
     </button>
   );
 }
 
-// 카드 : selected면 굵은 테두리, onClick이 있으면 누를 수 있음
+// 카드 : 흰 면, 테두리·그림자 없음, 모서리 20px, 안쪽 20px
+// selected면 검정 2px 테두리, onClick이 있으면 누를 수 있음
 export function Card({ children, onClick, selected }: { children: ReactNode; onClick?: () => void; selected?: boolean }) {
   return (
-    <div
-      onClick={onClick}
-      className={"rounded-xl border bg-white p-3 " + (selected ? "border-neutral-800 ring-1 ring-neutral-800" : "border-neutral-200") + (onClick ? " cursor-pointer" : "")}
-    >
+    <div onClick={onClick} className={"rounded-card bg-white p-5" + (selected ? " ring-2 ring-primary" : "") + (onClick ? " press cursor-pointer" : "")}>
       {children}
     </div>
   );
 }
 
-// 메뉴 사진 자리 : 사진이 없으면 이름 그림 (D6)
+// 메뉴 사진 자리 : 사진이 없으면 gray-200 면 + 이름 (D6, design.md 5장 29번)
 export function Thumb({ src, name, size = "h-16 w-16" }: { src?: string | null; name: string; size?: string }) {
   return (
-    <div className={size + " flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-neutral-200 text-[10px] text-neutral-500"}>
+    <div className={size + " flex shrink-0 items-center justify-center overflow-hidden rounded-mid bg-gray-200 text-[10px] font-semibold text-gray-500"}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt="" className="h-full w-full object-cover" />
@@ -83,19 +77,19 @@ export function Thumb({ src, name, size = "h-16 w-16" }: { src?: string | null; 
 
 // 회색 자리표시 (사진·아직 안 만든 영역)
 export function Box({ label, h = "h-24" }: { label: string; h?: string }) {
-  return <div className={h + " flex items-center justify-center rounded-lg bg-neutral-200 text-xs text-neutral-500"}>{label}</div>;
+  return <div className={h + " flex items-center justify-center rounded-mid bg-gray-200 text-xs text-gray-500"}>{label}</div>;
 }
 
 // 프로필 동그라미 : 일러스트가 생기기 전까지 고른 모습 이름(예 : 짧은 머리)을 글자로. 안 골랐으면 "기본"
-// empty = 아직 안 들어온 빈자리(점선)
+// empty = 아직 안 들어온 빈자리 (점선 대신 gray-50 면, design.md 8장)
 export function Avatar({ label, size = "h-14 w-14", empty, ring }: { label?: string | null; size?: string; empty?: boolean; ring?: boolean }) {
   return (
     <div
       className={
         size +
         " flex shrink-0 items-center justify-center rounded-full p-1 text-center text-[9px] leading-tight " +
-        (empty ? "border-2 border-dashed border-neutral-300 bg-neutral-100 text-neutral-400" : "bg-neutral-300 text-neutral-600") +
-        (ring ? " ring-2 ring-neutral-800" : "")
+        (empty ? "bg-gray-50 text-gray-500" : "bg-gray-200 text-gray-600") +
+        (ring ? " ring-2 ring-primary" : "")
       }
     >
       {empty ? "" : (label ?? "기본")}
@@ -103,21 +97,21 @@ export function Avatar({ label, size = "h-14 w-14", empty, ring }: { label?: str
   );
 }
 
-// − 숫자 + 버튼
+// − 숫자 + 버튼 (모양은 아직 [결정 필요], 지금은 중간 버튼 규칙대로 gray-50 면 + 모서리 10px)
 export function Stepper({ value, min, max, onChange }: { value: number; min: number; max: number; onChange: (v: number) => void }) {
   return (
     <div className="flex items-center gap-2">
-      <button type="button" className="h-7 w-7 rounded border border-neutral-300 disabled:opacity-30" disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
-      <span className="w-5 text-center">{value}</span>
-      <button type="button" className="h-7 w-7 rounded border border-neutral-300 disabled:opacity-30" disabled={value >= max} onClick={() => onChange(value + 1)}>+</button>
+      <button type="button" className="press h-8 w-8 rounded-mid bg-gray-50 disabled:opacity-30" disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
+      <span className="w-5 text-center font-semibold">{value}</span>
+      <button type="button" className="press h-8 w-8 rounded-mid bg-gray-50 disabled:opacity-30" disabled={value >= max} onClick={() => onChange(value + 1)}>+</button>
     </div>
   );
 }
 
-// 위쪽 제목줄 : 왼쪽 뒤로가기(onBack 또는 backHref 주소), 가운데 제목, 오른쪽 자리
+// 위쪽 제목줄 : 왼쪽 뒤로가기(onBack 또는 backHref 주소), 가운데 제목, 오른쪽 자리 (모양은 아직 [결정 필요])
 export function Header({ title, onBack, backHref, right }: { title: string; onBack?: () => void; backHref?: string; right?: ReactNode }) {
   return (
-    <div className="flex h-12 shrink-0 items-center gap-2 border-b border-neutral-200 bg-white px-3">
+    <div className="flex h-12 shrink-0 items-center gap-2 bg-gray-100 px-3">
       {backHref ? (
         <Link href={backHref} className="w-8 text-lg" aria-label="뒤로">‹</Link>
       ) : onBack ? (
@@ -125,7 +119,7 @@ export function Header({ title, onBack, backHref, right }: { title: string; onBa
       ) : (
         <span className="w-8" />
       )}
-      <div className="flex-1 text-center text-sm font-semibold">{title}</div>
+      <div className="flex-1 text-center text-[15px] font-bold">{title}</div>
       <div className="w-8 text-right">{right}</div>
     </div>
   );
@@ -137,31 +131,33 @@ export function BackHeader({ title, fallback = "/home" }: { title: string; fallb
   return <Header title={title} onBack={() => (window.history.length > 1 ? router.back() : router.push(fallback))} />;
 }
 
-// 작은 정보 태그 줄 (시간 · 냄비 · 분량 · 냉동). 빈 값은 건너뜀
+// 작은 정보 태그 줄 (시간 · 냄비 · 분량 · 냉동). 빈 값은 건너뜀. gray-50 알약
 export function Tags({ items }: { items: (string | false | null | undefined)[] }) {
   return (
-    <div className="mt-1 flex flex-wrap gap-1 text-[11px] text-neutral-500">
+    <div className="mt-1 flex flex-wrap gap-1 text-[12px] font-semibold text-gray-600">
       {items.filter((t): t is string => !!t).map((t) => (
-        <span key={t} className="rounded bg-neutral-100 px-1.5 py-0.5">{t}</span>
+        <span key={t} className="rounded-full bg-gray-50 px-2 py-0.5">{t}</span>
       ))}
     </div>
   );
 }
 
-// 토스트 : 아래쪽 검은 알약 + [되돌리기]
+// 토스트 : 아래쪽 검정 면(모서리 12px, 알약 아님) + 옅은 그림자 + [되돌리기]
 // inFrame : 와이어프레임 휴대폰 틀 안에 띄울 때 (실제 화면은 화면 기준으로 고정)
 export function Toast({ message, onUndo, inFrame }: { message: string | null; onUndo?: (() => void) | null; inFrame?: boolean }) {
   if (!message) return null;
   return (
-    <div className={(inFrame ? "absolute" : "fixed") + " bottom-24 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full bg-neutral-800 px-4 py-2 text-xs text-white"}>
+    <div className={(inFrame ? "absolute" : "fixed") + " bottom-28 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-cta bg-primary px-4 py-3 text-[15px] text-white shadow-float"}>
       <span>{message}</span>
       {onUndo && <button type="button" onClick={onUndo} className="font-semibold underline">되돌리기</button>}
     </div>
   );
 }
 
-// 아래 메뉴 : 앞 3개는 메뉴를 추천하는 영역, 뒤 2개는 관리하는 영역 (PRD 홈 구조)
-// 주소가 없는 칸은 아직 안 만든 화면이라 흐리게, 눌리지 않음 (랜덤 S28, 제철 S29, 기록 S27)
+// 아래 메뉴 : 떠 있는 흰 알약 + 옅은 그림자. 고른 칸만 gray-100 알약 면 + 검정 굵은 글자 (design.md 5장 22번)
+// 앞 3개는 메뉴를 추천하는 영역, 뒤 2개는 관리하는 영역 (PRD 홈 구조)
+// 주소가 없는 칸은 아직 안 만든 화면이라 흐리게, 눌리지 않음
+// 아이콘은 Lucide로 바꿀 자리 (지금은 동그란 자리표시)
 const NAV: [string | null, string][] = [
   ["/home", "홈"],
   ["/random", "랜덤 메뉴"],
@@ -172,28 +168,79 @@ const NAV: [string | null, string][] = [
 export function BottomNav() {
   const path = usePathname();
   return (
-    <nav className="grid shrink-0 grid-cols-5 border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)]">
-      {NAV.map(([href, label], i) => {
-        const on = href !== null && path.startsWith(href);
-        const cls = "py-3 text-center text-[11px] " + (i === 3 ? "border-l border-neutral-200 " : "");
-        const icon = <div className={"mx-auto mb-1 h-5 w-5 rounded " + (on ? "bg-neutral-800" : "bg-neutral-300")} />;
-        return href ? (
-          <Link key={label} href={href} className={cls + (on ? "font-semibold text-neutral-900" : "text-neutral-400")}>
-            {icon}
-            {label}
-          </Link>
-        ) : (
-          <span key={label} aria-disabled="true" className={cls + "cursor-not-allowed text-neutral-400 opacity-40"}>
-            {icon}
-            {label}
-          </span>
-        );
-      })}
+    <nav className="shrink-0 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="grid grid-cols-5 gap-1 rounded-full bg-white p-1.5 shadow-float">
+        {NAV.map(([href, label]) => {
+          const on = href !== null && path.startsWith(href);
+          const cls = "flex flex-col items-center justify-center gap-1 rounded-full py-2 text-[11px] " + (on ? "bg-gray-100 font-semibold text-gray-900" : "text-gray-500");
+          const icon = <div className={"h-5 w-5 rounded-full border-2 " + (on ? "border-gray-900" : "border-gray-300")} />;
+          return href ? (
+            <Link key={label} href={href} className={"press " + cls}>
+              {icon}
+              {label}
+            </Link>
+          ) : (
+            <span key={label} aria-disabled="true" className={cls + " cursor-not-allowed opacity-40"}>
+              {icon}
+              {label}
+            </span>
+          );
+        })}
+      </div>
     </nav>
   );
 }
 
-// Esc 키로 닫기 (시트·팝업 공통)
+// 입력칸 : 높이 52px, 모서리 12px, 테두리 없는 면. 쓰는 중엔 검정 1.5px 테두리, 오류면 빨강 테두리 + 안내 글자
+// onCard : 흰 카드·시트 위에서는 gray-50 면, 아니면(바탕 위) 흰 면 (design.md 5장 16번)
+export function Input({ error, onCard, className = "", ...rest }: InputHTMLAttributes<HTMLInputElement> & { error?: string | null; onCard?: boolean }) {
+  return (
+    <div className="w-full">
+      <input
+        {...rest}
+        aria-invalid={!!error}
+        className={
+          "h-[52px] w-full rounded-cta px-4 text-[15px] text-gray-900 outline-none placeholder:text-gray-500 disabled:bg-gray-300 disabled:text-gray-500 " +
+          (onCard ? "bg-gray-50 " : "bg-white ") +
+          (error ? "ring-[1.5px] ring-error " : "focus:ring-[1.5px] focus:ring-gray-900 ") +
+          className
+        }
+      />
+      {error && <p className="mt-1 text-[13px] text-error">{error}</p>}
+    </div>
+  );
+}
+
+// 빈 화면 안내 : 흰 카드 가운데. 선 아이콘 → 제목 18px → 설명 15px → 할 일 버튼 1개 (design.md 5장 17번)
+// tone="error"면 전체 화면 오류 (아이콘만 빨강, 버튼은 "다시 시도" 같은 것) [제안]
+export function Empty({ icon, title, desc, action, tone }: { icon?: ReactNode; title: string; desc?: string; action?: ReactNode; tone?: "error" }) {
+  return (
+    <div className="flex flex-col items-center rounded-card bg-white px-5 py-8 text-center">
+      {icon && <div className={"mb-3 flex h-12 w-12 items-center justify-center " + (tone === "error" ? "text-error" : "text-gray-900")}>{icon}</div>}
+      <p className="text-[18px] font-bold leading-[1.3]">{title}</p>
+      {desc && <p className="mt-1 text-[15px] text-gray-600">{desc}</p>}
+      {action && <div className="mt-5 w-full">{action}</div>}
+    </div>
+  );
+}
+
+// 로딩 자리 : gray-50 박스가 천천히 밝아졌다 어두워짐 (design.md 5장 19번)
+export function Skeleton({ className = "h-20" }: { className?: string }) {
+  return <div className={"skeleton rounded-card " + className} aria-hidden="true" />;
+}
+
+// 진행 막대 : 화면 위 짧은 막대, 지난 단계 검정 · 남은 단계 gray-200 (design.md 5장 28번)
+export function Progress({ step, total }: { step: number; total: number }) {
+  return (
+    <div className="flex gap-1" role="progressbar" aria-valuenow={step} aria-valuemin={1} aria-valuemax={total}>
+      {Array.from({ length: total }, (_, i) => (
+        <div key={i} className={"h-[3px] flex-1 rounded-full " + (i < step ? "bg-gray-900" : "bg-gray-200")} />
+      ))}
+    </div>
+  );
+}
+
+// Esc 키로 닫기 (시트 공통)
 function useEscClose(open: boolean, onClose: () => void) {
   useEffect(() => {
     if (!open) return;
@@ -203,8 +250,7 @@ function useEscClose(open: boolean, onClose: () => void) {
   }, [open, onClose]);
 }
 
-// 바텀시트 : 뒤를 어둡게 하고 아래에서 올라오는 창. 바깥을 누르면 닫힘
-// 길거나 고르는 것(공유·물어보기·목록)에 씀. 되돌릴 수 없는 확인·꼭 골라야 하는 것은 Popup
+// 바텀시트 : 뒤를 어둡게 하고 아래에서 올라오는 흰 창, 위쪽 모서리 20px, 옅은 그림자. 바깥을 누르면 닫힘
 export function Sheet({ open, onClose, children, inFrame }: { open: boolean; onClose: () => void; children: ReactNode; inFrame?: boolean }) {
   useEscClose(open, onClose);
   if (!open) return null;
@@ -213,7 +259,7 @@ export function Sheet({ open, onClose, children, inFrame }: { open: boolean; onC
       <div
         role="dialog"
         aria-modal="true"
-        className="mx-auto mt-auto max-h-[80%] w-full max-w-md space-y-2 overflow-y-auto rounded-t-2xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+        className="mx-auto mt-auto max-h-[80%] w-full max-w-md space-y-2 overflow-y-auto rounded-t-card bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-float"
         onClick={(e) => e.stopPropagation()}
       >
         {children}
@@ -222,15 +268,12 @@ export function Sheet({ open, onClose, children, inFrame }: { open: boolean; onC
   );
 }
 
-// 팝업 : 화면 가운데에 뜨는 짧은 창. 탈퇴 확인·로그인 필요·교체처럼 한 번 멈추고 답해야 할 때 씀 (작성자 결정, 2026-12-11)
+// 확인 창 : 탈퇴 확인·로그인 필요·교체처럼 한 번 멈추고 답해야 할 때 씀 (작성자 결정, 2026-12-11)
+// 2026-12-16 가운데 창 → 아래에서 올라오는 시트로 바꿈 (design.md 5장 18번). 이름은 화면 코드를 안 고치려고 그대로 둠
 export function Popup({ open, onClose, children, inFrame }: { open: boolean; onClose: () => void; children: ReactNode; inFrame?: boolean }) {
-  useEscClose(open, onClose);
-  if (!open) return null;
   return (
-    <div className={(inFrame ? "absolute" : "fixed") + " inset-0 z-30 flex items-center justify-center bg-black/40 p-6"} onClick={onClose}>
-      <div role="dialog" aria-modal="true" className="max-h-[80%] w-full max-w-sm space-y-2 overflow-y-auto rounded-2xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
-        {children}
-      </div>
-    </div>
+    <Sheet open={open} onClose={onClose} inFrame={inFrame}>
+      {children}
+    </Sheet>
   );
 }
