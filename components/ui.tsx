@@ -7,6 +7,7 @@
 import { useEffect, type InputHTMLAttributes, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { Carrot, House, NotebookText, Shuffle, User, type LucideIcon } from "lucide-react";
 
 // 화면 틀 : 휴대폰 폭 가운데, 위아래 꽉 채움, 바탕 gray-100 (실제 화면용)
 export function Screen({ children }: { children: ReactNode }) {
@@ -157,23 +158,23 @@ export function Toast({ message, onUndo, inFrame }: { message: string | null; on
 // 아래 메뉴 : 떠 있는 흰 알약 + 옅은 그림자. 고른 칸만 gray-100 알약 면 + 검정 굵은 글자 (design.md 5장 22번)
 // 앞 3개는 메뉴를 추천하는 영역, 뒤 2개는 관리하는 영역 (PRD 홈 구조)
 // 주소가 없는 칸은 아직 안 만든 화면이라 흐리게, 눌리지 않음
-// 아이콘은 Lucide로 바꿀 자리 (지금은 동그란 자리표시)
-const NAV: [string | null, string][] = [
-  ["/home", "홈"],
-  ["/random", "랜덤 메뉴"],
-  ["/season", "제철 식재료"],
-  ["/records", "기록"],
-  ["/profile", "프로필"],
+// 아이콘 : Lucide 선 아이콘, 22px, 선 굵기 2px (design.md 5장 26번). 고른 칸만 선 2.5px로 조금 굵게
+const NAV: [string | null, string, LucideIcon][] = [
+  ["/home", "홈", House],
+  ["/random", "랜덤 메뉴", Shuffle],
+  ["/season", "제철 식재료", Carrot],
+  ["/records", "기록", NotebookText],
+  ["/profile", "프로필", User],
 ];
 export function BottomNav() {
   const path = usePathname();
   return (
     <nav className="shrink-0 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <div className="grid grid-cols-5 gap-1 rounded-full bg-white p-1.5 shadow-float">
-        {NAV.map(([href, label]) => {
+        {NAV.map(([href, label, Icon]) => {
           const on = href !== null && path.startsWith(href);
           const cls = "flex flex-col items-center justify-center gap-1 rounded-full py-2 text-[11px] " + (on ? "bg-gray-100 font-semibold text-gray-900" : "text-gray-500");
-          const icon = <div className={"h-5 w-5 rounded-full border-2 " + (on ? "border-gray-900" : "border-gray-300")} />;
+          const icon = <Icon size={22} strokeWidth={on ? 2.5 : 2} aria-hidden="true" />;
           return href ? (
             <Link key={label} href={href} className={"press " + cls}>
               {icon}

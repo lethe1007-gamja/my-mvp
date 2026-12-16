@@ -179,7 +179,7 @@
 | 3 | 다크 지원 | 라이트로 먼저 가고 나중에 검토 |
 | 4 | 말투·문구 | 와이어프레임 문구 우선 (decisions) |
 | 5 | 포인트 색 | 냉동 배지처럼 색이 필요했던 자리. 지금은 흑백(칩 + 선 아이콘)으로 감 |
-| 6 | 코드 적용 | ✅ 2026-12-16 적용 : 토큰은 `app/globals.css`, Pretendard는 `app/layout.tsx`, 부품은 `components/ui.tsx`. `Popup`은 아래 시트로 바뀜(이름은 그대로). 남은 것 : Lucide 아이콘 설치·교체, 화면 파일 안의 개별 색 정리 |
+| 6 | 코드 적용 | ✅ 2026-12-16 적용 : 토큰은 `app/globals.css`, Pretendard는 `app/layout.tsx`, 부품은 `components/ui.tsx`. `Popup`은 아래 시트로 바뀜(이름은 그대로). Lucide(`lucide-react`) 설치, 하단 탭바 아이콘 교체(홈 House · 랜덤 Shuffle · 제철 Carrot · 기록 NotebookText · 프로필 User). 남은 것 : 화면 안 다른 아이콘(‹ 뒤로, ✓ 등) 교체, 화면 파일 안의 개별 색 정리 |
 
 ## 8. 하지 말 것 (고르지 않은 선택지)
 
