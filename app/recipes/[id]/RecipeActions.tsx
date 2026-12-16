@@ -41,7 +41,7 @@ export default function RecipeActions({
   }
 
   async function decide() {
-    if (guest) return setLoginReason("메뉴를 정하려면 로그인이 필요해요");
+    if (guest) return setLoginReason("메뉴를 정하려면 비회원으로 계속해 주세요");
     if (room <= 0) return flash(tab === "weekend" ? "주말 메뉴는 3개까지 정할 수 있어요" : "오늘 저녁 메뉴는 3개까지 정할 수 있어요");
     setBusy(true);
     const { error } = await createClient().rpc(tab === "weekend" ? "decide_weekend" : "decide_tonight", { p_recipe_ids: [id] });
@@ -58,7 +58,7 @@ export default function RecipeActions({
         <div className="flex-1">
           <Btn
             disabled={busy}
-            onClick={() => (guest ? setLoginReason("공유하려면 로그인이 필요해요") : setShare({ kind: "recipe", recipeId: id, names: [name], weekly: true }))}
+            onClick={() => (guest ? setLoginReason("공유하려면 비회원으로 계속해 주세요") : setShare({ kind: "recipe", recipeId: id, names: [name], weekly: true }))}
           >
             공유하기
           </Btn>
@@ -78,7 +78,7 @@ export default function RecipeActions({
             )}
           </div>
           <div className="flex-1">
-            <Btn disabled={busy} onClick={() => (guest ? setLoginReason("상대에게 물어보려면 로그인이 필요해요") : setSheet(true))}>
+            <Btn disabled={busy} onClick={() => (guest ? setLoginReason("상대에게 물어보려면 비회원으로 계속해 주세요") : setSheet(true))}>
               물어보기
             </Btn>
           </div>

@@ -1,5 +1,5 @@
 // S7 : 초대 링크로 들어온 화면 (와이어프레임 login(joiner) · joinConfirm)
-// 로그인 전 → [Google로 시작하기] 후 이 화면으로 돌아옴 / 로그인 상태 → "OO님의 우리 집에 들어갈까요?"
+// 로그인 전 → [비회원으로 들어가기](2026-12-16) 또는 [Google로 시작하기] 후 이 화면으로 돌아옴 / 로그인 상태 → "OO님의 우리 집에 들어갈까요?"
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
@@ -7,6 +7,7 @@ import { createClient } from "@/utils/supabase/server";
 import { Box, Header, LinkBtn, Screen } from "@/components/ui";
 import LoginButton from "@/app/login/LoginButton";
 import JoinActions from "./JoinActions";
+import JoinAsGuest from "./JoinAsGuest";
 import LoadingList from "@/components/Loading";
 
 export default function Page({ params }: PageProps<"/join/[code]">) {
@@ -67,7 +68,9 @@ async function Join({ code }: { code: string }) {
         <JoinActions code={code} move={!!mine} />
       ) : (
         <>
-          <p className="rounded-lg bg-gray-200 p-2 text-xs text-gray-600">초대 링크로 들어왔어요. 로그인하면 바로 우리 집에 들어가요</p>
+          <p className="rounded-lg bg-gray-200 p-2 text-xs text-gray-600">초대 링크로 들어왔어요. 가입 없이 이 기기에서 바로 쓸 수 있어요</p>
+          <JoinAsGuest />
+          <p className="pt-2 text-xs text-gray-600">이미 계정이 있으면</p>
           <Suspense>
             <LoginButton joinCode={code} />
           </Suspense>

@@ -2,6 +2,8 @@
 export const GUEST_COOKIE = "guest_taste";
 // S7 : 초대 링크에서 로그인할 때 코드를 잠깐 적어 둠 (30분)
 export const JOIN_COOKIE = "join_code";
+// 비회원이 초대하려고 구글·카카오를 연결(가입)할 때 돌아갈 화면을 잠깐 적어 둠 (5분, 2026-12-16)
+export const NEXT_COOKIE = "after_login";
 
 export type GuestSeat = { liked: number[]; avoid: number[]; allergens: string[] };
 export type GuestTaste = { me: GuestSeat; you: GuestSeat; skipPartner: boolean };

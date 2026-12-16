@@ -3,7 +3,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/utils/supabase/server";
-import { GUEST_COOKIE, JOIN_COOKIE, parseGuest } from "@/utils/guest";
+import { GUEST_COOKIE, JOIN_COOKIE, NEXT_COOKIE, parseGuest } from "@/utils/guest";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -12,11 +12,18 @@ export async function GET(request: NextRequest) {
   const proto = request.headers.get("x-forwarded-proto") ?? new URL(request.url).protocol.replace(":", "");
   const origin = host ? `${proto}://${host}` : new URL(request.url).origin;
   const code = searchParams.get("code");
-  if (!code) return NextResponse.redirect(origin + "/login?error=1");
+  // next : 돌아갈 화면. 비회원이 초대하려고 구글·카카오를 연결(가입)했을 때 /invite 로 돌아감 (2026-12-16)
+  // 주소 대신 쿠키로 받음 (돌아올 주소에 ?를 붙이면 Supabase 허용 주소 목록과 안 맞을 수 있어서). 우리 사이트 안 주소만 받음
+  const nextJar = await cookies();
+  const nextRaw = nextJar.get(NEXT_COOKIE)?.value;
+  if (nextRaw) nextJar.delete(NEXT_COOKIE);
+  const next = nextRaw && nextRaw.startsWith("/") && !nextRaw.startsWith("//") ? nextRaw : null;
+  // 연결에 실패하면 code 없이 돌아옴 (이미 다른 계정에 쓰인 구글·카카오 등) → 돌아갈 화면에 실패 표시
+  if (!code) return NextResponse.redirect(origin + (next ? next + "?linkError=1" : "/login?error=1"));
 
   const supabase = await createClient();
   const { data: auth, error } = await supabase.auth.exchangeCodeForSession(code);
-  if (error) return NextResponse.redirect(origin + "/login?error=1");
+  if (error) return NextResponse.redirect(origin + (next ? next + "?linkError=1" : "/login?error=1"));
 
   const jar = await cookies();
 
@@ -30,6 +37,7 @@ export async function GET(request: NextRequest) {
   // 처음 로그인이면 true (우리 집 + 자리 2개 생성)
   const { data: created, error: hhError } = await supabase.rpc("ensure_household");
   if (hhError) return NextResponse.redirect(origin + "/login?error=1");
+  if (next && !created) return NextResponse.redirect(origin + next);
 
   const guest = parseGuest(jar.get(GUEST_COOKIE)?.value);
   if (!guest) return NextResponse.redirect(origin + (created ? "/onboarding/likes" : "/home"));

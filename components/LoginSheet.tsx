@@ -1,21 +1,32 @@
 "use client";
-// S3 : 비회원이 저장하는 버튼을 누르면 뜨는 "로그인이 필요해요" 팝업
-// 로그인하면 고른 입맛을 가져가고 홈으로 감 (하려던 일 이어 하기는 나중, 2026-12-10 결정)
-import { createClient } from "@/utils/supabase/client";
+// S3 : 예전 방식(쿠키만) 비회원이 저장하는 버튼을 누르면 뜨는 창
+// 2026-12-16 테스트용으로 바꿈 : 로그인 대신 [비회원으로 계속하기] → 이 기기 전용 익명 계정을 만들고 고른 입맛을 옮긴 뒤 화면을 새로 그림
+// 그 뒤로는 회원과 같은 기능을 다 씀. 가입은 상대를 초대할 때만 (app/invite)
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { startGuest } from "@/utils/startGuest";
 import { Btn, Popup } from "@/components/ui";
 
 export default function LoginSheet({ reason, onClose }: { reason: string | null; onClose: () => void }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const start = async () => {
-    await createClient().auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: window.location.origin + "/auth/callback" },
-    });
+    setBusy(true);
+    setError("");
+    const r = await startGuest();
+    setBusy(false);
+    if (!r.ok) return setError(r.message);
+    onClose();
+    if (r.next === "/onboarding/likes") router.push(r.next);
+    router.refresh();
   };
   return (
     <Popup open={reason !== null} onClose={onClose}>
       <p className="text-sm font-semibold">{reason}</p>
-      <p className="pb-1 text-xs text-gray-600">로그인하면 지금 고른 입맛을 그대로 가져가요</p>
-      <Btn onClick={start}>Google로 시작하기</Btn>
+      <p className="pb-1 text-xs text-gray-600">가입 없이 이 기기에 저장하며 쓸 수 있어요. 고른 입맛도 그대로 가져가요</p>
+      {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
+      <Btn onClick={start} disabled={busy}>{busy ? "준비하는 중…" : "비회원으로 계속하기"}</Btn>
       <Btn ghost onClick={onClose}>나중에</Btn>
     </Popup>
   );

@@ -9,10 +9,10 @@ export default function GuestBanner() {
   return (
     <>
       <button onClick={() => setOpen(true)} className="flex w-full items-center justify-between rounded-lg bg-gray-200 px-3 py-2 text-xs text-gray-600">
-        <span>비회원으로 둘러보는 중이에요 · 로그인하기</span>
+        <span>둘러보는 중이에요 · 저장하며 쓰기</span>
         <ChevronRight size={16} aria-hidden />
       </button>
-      <LoginSheet reason={open ? "로그인하면 고른 메뉴와 기록이 저장돼요" : null} onClose={() => setOpen(false)} />
+      <LoginSheet reason={open ? "고른 메뉴와 기록을 이 기기에 저장하며 써요" : null} onClose={() => setOpen(false)} />
     </>
   );
 }

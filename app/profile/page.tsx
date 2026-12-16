@@ -90,9 +90,14 @@ async function Body() {
       </Card>
 
       <div className="space-y-1 pt-6 text-center">
-        <p className="text-[11px] text-gray-500">{user?.email}</p>
+        {user?.isAnon ? (
+          <p className="text-[11px] text-gray-500">비회원으로 쓰는 중 · 기록은 이 기기(브라우저)에서만 열려요. 상대를 초대할 때 가입하면 그대로 이어져요</p>
+        ) : (
+          <p className="text-[11px] text-gray-500">{user?.email}</p>
+        )}
         <div className="flex justify-center gap-4">
-          <LogoutButton />
+          {/* 비회원(익명 계정)은 로그아웃하면 기록을 다시 열 수 없어서 숨김 (2026-12-16) */}
+          {!user?.isAnon && <LogoutButton />}
           <LeaveButton partner={joined ? youName : null} />
         </div>
         <p className="text-[11px] text-gray-500">탈퇴하면 내 입맛·스크랩이 지워져요 · 우리 집 기록은 “떠난 사람”으로 상대에게 남아요</p>

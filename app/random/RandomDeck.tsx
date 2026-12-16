@@ -132,7 +132,7 @@ export default function RandomDeck({ first, guest, scrapedIds }: { first: Random
                   }
                 />
                 {r.kind !== "seasonal" && (
-                  <Btn ghost onClick={() => (guest ? setLoginReason("상대에게 물어보려면 로그인이 필요해요") : setAsk(r))}>
+                  <Btn ghost onClick={() => (guest ? setLoginReason("상대에게 물어보려면 비회원으로 계속해 주세요") : setAsk(r))}>
                     물어보기
                   </Btn>
                 )}

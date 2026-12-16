@@ -163,7 +163,7 @@ export default function CandidateList({
 
   // 정하기 (바로 정하기 / 답 카드의 이걸로 정하기)
   async function decide(ids: number[]) {
-    if (guest) return setLoginReason("메뉴를 정하려면 로그인이 필요해요");
+    if (guest) return setLoginReason("메뉴를 정하려면 비회원으로 계속해 주세요");
     setBusy(true);
     const supabase = createClient();
     const { error } = await supabase.rpc(tab === "weekend" ? "decide_weekend" : "decide_tonight", { p_recipe_ids: ids });
@@ -295,7 +295,7 @@ export default function CandidateList({
           <Btn ghost disabled={busy} onClick={() => decide(picked)}>
             바로 정하기
           </Btn>
-          <Btn disabled={busy} onClick={() => (guest ? setLoginReason("상대에게 물어보려면 로그인이 필요해요") : setSheet(true))}>
+          <Btn disabled={busy} onClick={() => (guest ? setLoginReason("상대에게 물어보려면 비회원으로 계속해 주세요") : setSheet(true))}>
             {picked.length}개 물어보기
           </Btn>
         </div>

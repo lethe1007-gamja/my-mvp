@@ -1,22 +1,35 @@
 "use client";
-// S3 : [비회원으로 시작하기] → 입맛을 쿠키에 담을 준비. 이미 고른 입맛이 있으면 바로 홈
+// S3 : [비회원으로 시작하기] → 이 기기 전용 익명 계정 + 우리 집을 만들고 온보딩 (2026-12-16 테스트용, utils/startGuest.ts)
+// 이미 비회원으로 쓰던 기기면 바로 홈
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { emptyGuest, readGuest, writeGuest } from "@/utils/guest";
+import { startGuest } from "@/utils/startGuest";
 
 export default function GuestButton() {
   const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   return (
-    <button
-      type="button"
-      onClick={() => {
-        const g = readGuest();
-        if (g && g.me.liked.length > 0) return router.push("/home");
-        writeGuest(g ?? emptyGuest());
-        router.push("/onboarding/likes");
-      }}
-      className="w-full py-2 text-center text-sm text-gray-600 underline"
-    >
-      비회원으로 시작하기
-    </button>
+    <>
+      {error && <p className="rounded-lg bg-error-soft p-2 text-center text-xs text-error">{error}</p>}
+      <button
+        type="button"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          setError("");
+          const r = await startGuest();
+          if (!r.ok) {
+            setBusy(false);
+            return setError(r.message);
+          }
+          router.push(r.next);
+          router.refresh();
+        }}
+        className="w-full py-2 text-center text-sm text-gray-600 underline disabled:opacity-50"
+      >
+        {busy ? "시작하는 중…" : "비회원으로 시작하기"}
+      </button>
+    </>
   );
 }

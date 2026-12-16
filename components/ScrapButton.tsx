@@ -27,7 +27,7 @@ export default function ScrapButton({
   const [loginReason, setLoginReason] = useState<string | null>(null);
 
   async function toggle() {
-    if (guest) return setLoginReason("스크랩한 레시피를 모아 보려면 로그인이 필요해요");
+    if (guest) return setLoginReason("스크랩하려면 비회원으로 계속해 주세요");
     setBusy(true);
     const { data, error } = await createClient().rpc("toggle_scrap", { p_recipe_id: recipeId });
     setBusy(false);

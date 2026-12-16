@@ -5,7 +5,7 @@
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { Btn } from "@/components/ui";
-import { JOIN_COOKIE } from "@/utils/guest";
+import { JOIN_COOKIE, NEXT_COOKIE } from "@/utils/guest";
 
 export default function LoginButton({ joinCode }: { joinCode?: string }) {
   const sp = useSearchParams();
@@ -13,6 +13,7 @@ export default function LoginButton({ joinCode }: { joinCode?: string }) {
   const left = sp.get("left");
   const out = sp.get("out");
   const start = async (provider: "google" | "kakao") => {
+    document.cookie = `${NEXT_COOKIE}=; path=/; max-age=0`; // 가입하다 만 기록이 남아 있으면 지움
     document.cookie = joinCode ? `${JOIN_COOKIE}=${joinCode}; path=/; max-age=1800; samesite=lax` : `${JOIN_COOKIE}=; path=/; max-age=0`;
     await createClient().auth.signInWithOAuth({
       provider,
