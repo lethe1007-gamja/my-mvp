@@ -270,8 +270,8 @@ export default function CandidateList({
         return (
           <Card key={r.id} selected={on}>
             <div className="flex items-center gap-3">
-              <Link href={`/recipes/${r.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                <Thumb src={r.image_url} name={r.name} />
+              <Link href={`/recipes/${r.id}`} className="flex min-w-0 flex-1 items-center gap-4">
+                <Thumb src={r.image_url} name={r.name} size="h-20 w-20" />
                 <div className="min-w-0 flex-1">
                   {r.recommended && !weekendDecided && <span className="mb-1 mr-1 inline-block rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-ink">{T.top}</span>}
                   {r.ment && !weekendDecided && <p className="text-xs text-gray-600">{r.ment}</p>}
@@ -291,12 +291,20 @@ export default function CandidateList({
           </Card>
         );
       })}
+      {/* 목록 끝 : 마음에 드는 게 없을 때 제철식재료로 (12-16 작성자 요청) */}
+      {list.length > 0 && (
+        <Link href="/season" className="press flex flex-col items-center gap-1 py-6 text-center">
+          <span className="text-[12px] text-gray-500">마음에 드는 메뉴가 없나요?</span>
+          <span className="flex items-center text-[14px] font-semibold">지금 제철인 재료로 골라 보세요<Arrow /></span>
+        </Link>
+      )}
       {picked.length > 0 && (
-        <div className="sticky bottom-2 grid grid-cols-2 gap-2 pt-1">
-          <Btn ghost disabled={busy} onClick={() => decide(picked)}>
+        <div className="sticky bottom-2 mx-auto grid w-full max-w-[320px] grid-cols-2 gap-2 pt-1">
+          {/* 캡슐형 M 48px, 두 버튼 묶음 폭 320px 가운데 (12-16 작성자 결정) */}
+          <Btn secondary pill size="md" disabled={busy} onClick={() => decide(picked)}>
             바로 정하기
           </Btn>
-          <Btn disabled={busy} onClick={() => (guest ? setLoginReason("상대에게 물어보려면 비회원으로 계속해 주세요") : setSheet(true))}>
+          <Btn pill size="md" disabled={busy} onClick={() => (guest ? setLoginReason("상대에게 물어보려면 비회원으로 계속해 주세요") : setSheet(true))}>
             {picked.length}개 물어보기
           </Btn>
         </div>
@@ -486,7 +494,7 @@ export default function CandidateList({
           지금대로 두기
         </Btn>
       </Popup>
-      <Toast message={toast?.text ?? null} onUndo={toast?.undo ?? null} />
+      <Toast message={toast?.text ?? null} onUndo={toast?.undo ?? null} aboveBar={picked.length > 0} />
     </div>
   );
 }

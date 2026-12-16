@@ -18,19 +18,20 @@ export function Screen({ children }: { children: ReactNode }) {
 // 모양 : 프라이머리 = 번트 오렌지 + 흰 글자 Bold / 세컨더리(secondary) = 블랙 + 흰 글자 Bold / 터셔리(ghost) = 흰 면 + 검정 글자 SemiBold
 // 터셔리 테두리 : 회색 바탕 위에서는 없음, 흰 카드·시트 안에서만 회색 1px (globals.css의 .btn-tertiary, 12-16)
 // 크기 : 기본 52px / size="md" 48px. 모양과 상관없이 같은 크기면 높이가 같음 (나란히 놓아도 맞음)
+// 캡슐형(pill) : 모서리를 완전히 둥글게. line : 터셔리에 바탕과 상관없이 회색 라인 (12-16, 홈 [바로 정하기 | 물어보기])
 // disabled = gray-300 면 + gray-500 글자. 글자 15px, 모서리 12px, 누르면 살짝 작아짐(.press)
-type BtnLook = { ghost?: boolean; secondary?: boolean; size?: "lg" | "md" };
-const BTN = "press flex w-full items-center justify-center rounded-cta text-center text-[15px] "; // 글자는 가운데 맞춤 (테두리 있어도 같은 높이) // 버튼 글자 15px (12-16 작성자 결정, 16 → 15)
-const SIZE = { lg: "h-[52px] ", md: "h-12 " };
+type BtnLook = { ghost?: boolean; secondary?: boolean; size?: "lg" | "md"; pill?: boolean; line?: boolean };
+const BTN = "press flex w-full items-center justify-center text-center "; // 글자는 가운데 맞춤 (테두리 있어도 같은 높이) // 버튼 글자 15px (12-16 작성자 결정, 16 → 15)
+const SIZE = { lg: "h-[52px] text-[15px] ", md: "h-12 text-[13px] " }; // 글자 : L 15px / M 13px (12-16 시험 중)
 const LOOK = {
   primary: "bg-brand font-bold text-white",
   secondary: "bg-primary font-bold text-white",
   tertiary: "btn-tertiary border border-transparent bg-white font-semibold text-gray-900",
   off: "bg-gray-300 font-bold text-gray-500",
 };
-function btnClass({ ghost, secondary, size = "lg" }: BtnLook, disabled?: boolean) {
-  const look = disabled ? LOOK.off : ghost ? LOOK.tertiary : secondary ? LOOK.secondary : LOOK.primary;
-  return BTN + SIZE[size] + look;
+function btnClass({ ghost, secondary, size = "lg", pill, line }: BtnLook, disabled?: boolean) {
+  const look = disabled ? LOOK.off : ghost ? LOOK.tertiary + (line ? " !border-gray-300" : "") : secondary ? LOOK.secondary : LOOK.primary;
+  return BTN + (pill ? "rounded-full " : "rounded-cta ") + SIZE[size] + look;
 }
 
 export function Btn({ children, onClick, disabled, type = "button", ...look }: BtnLook & { children: ReactNode; onClick?: () => void; disabled?: boolean; type?: "button" | "submit" }) {
@@ -166,10 +167,11 @@ export function Tags({ items }: { items: (string | false | null | undefined)[] }
 
 // 토스트 : 아래쪽 검정 면(모서리 12px, 알약 아님) + 옅은 그림자 + [되돌리기]
 // inFrame : 와이어프레임 휴대폰 틀 안에 띄울 때 (실제 화면은 화면 기준으로 고정)
-export function Toast({ message, onUndo, inFrame }: { message: string | null; onUndo?: (() => void) | null; inFrame?: boolean }) {
+// aboveBar : 홈에서 [바로 정하기 | 물어보기]가 떠 있을 때 그 위로 올림 (12-16). 글자 13px (12-16 작성자 결정, 15 → 13)
+export function Toast({ message, onUndo, inFrame, aboveBar }: { message: string | null; onUndo?: (() => void) | null; inFrame?: boolean; aboveBar?: boolean }) {
   if (!message) return null;
   return (
-    <div className={(inFrame ? "absolute" : "fixed") + " bottom-28 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-cta bg-primary px-4 py-3 text-[15px] text-white shadow-float"}>
+    <div className={(inFrame ? "absolute" : "fixed") + (aboveBar ? " bottom-[164px]" : " bottom-28") + " left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-cta bg-primary/80 px-4 py-3 text-[13px] text-white shadow-float"}>
       <span>{message}</span>
       {onUndo && <button type="button" onClick={onUndo} className="font-semibold underline">되돌리기</button>}
     </div>
