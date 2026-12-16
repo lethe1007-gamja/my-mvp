@@ -16,7 +16,7 @@ export function Screen({ children }: { children: ReactNode }) {
 
 // 큰 버튼(CTA) : 기본 = 검정 + 흰 글자 17px / ghost = 보조(gray-200 면) / disabled = gray-300 (design.md 컴포넌트)
 // 모서리 12px, 누르면 살짝 작아짐(.press)
-const BTN = "press block w-full rounded-cta text-center text-[17px] ";
+const BTN = "press block w-full rounded-cta text-center text-[16px] ";
 const BTN_MAIN = "h-[52px] bg-primary font-bold leading-[52px] text-white";
 const BTN_SUB = "h-12 bg-gray-200 font-semibold leading-[48px] text-gray-900";
 const BTN_OFF = "h-[52px] bg-gray-300 font-bold leading-[52px] text-gray-500";

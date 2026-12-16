@@ -3,6 +3,7 @@
 import { cache } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/utils/supabase/server";
+import { currentUser } from "@/utils/supabase/user";
 import type { RecipeRow } from "./recommend";
 
 export type HomeAsk = {
@@ -42,12 +43,14 @@ export type HomeData = {
   weekend_ask: { answered_at: string | null } | null;
 };
 
-// 한 번 요청 안에서 여러 번 불러도 한 번만 읽음. 비회원은 권한이 없어 null (예전 방식으로 읽음)
+// 한 번 요청 안에서 여러 번 불러도 한 번만 읽음. 비회원은 DB 함수 권한이 없어서 부르지 않고 바로 null (예전 방식으로 읽음)
 export const loadHomeData = cache(async (tab: "today" | "weekend"): Promise<HomeData | null> => {
   try {
     // 요청 때마다 읽는다고 먼저 알려 줌 (이게 없으면 현재 시각을 쓰는 코드가 미리 만들기에서 오류가 남)
     await connection();
     const supabase = await createClient();
+    // 비회원(로그인 토큰 없음)은 함수를 부르면 권한 오류만 나므로 건너뜀. 토큰 확인은 서버에서 바로 함
+    if (!(await currentUser(supabase))) return null;
     const { data, error } = await supabase.rpc("home_data", { p_tab: tab });
     if (error || !data) {
       // 예전 방식으로 대신 읽음. 서버 기록에 남겨서 함수 오류를 알아챌 수 있게 함
