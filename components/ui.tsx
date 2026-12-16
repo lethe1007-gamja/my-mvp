@@ -170,20 +170,25 @@ export function Toast({ message, onUndo, inFrame }: { message: string | null; on
 // 아이콘 : Lucide 선 아이콘, 22px, 선 굵기 2px (design.md 5장 26번). 고른 칸만 선 2.5px로 조금 굵게
 const NAV: [string | null, string, LucideIcon][] = [
   ["/home", "홈", House],
-  ["/random", "랜덤 메뉴", Shuffle],
-  ["/season", "제철 식재료", Carrot],
+  ["/random", "랜덤메뉴", Shuffle],
+  ["/season", "제철식재료", Carrot],
   ["/records", "기록", NotebookText],
   ["/profile", "프로필", User],
 ];
+// 하단 탭바 : 내용 위에 떠 있는 둥근 막대 (2026-12-16 작성자 결정)
+// 자리를 차지하지 않는 높이 0 칸에 붙여서, 내용이 탭바 뒤로 지나가며 흐리게 비침. 바탕 박스 없음
+// 반투명 흰색 + 블러만 (반짝이는 테두리·그라데이션 없음). 크기는 처음의 약 81% (폭 326px)
+// 내용이 탭바에 가리지 않게 스크롤 영역 아래 여백은 globals.css의 [data-bottom-nav] 규칙에서 줌
 export function BottomNav() {
   const path = usePathname();
   return (
-    <nav className="shrink-0 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <div className="grid grid-cols-5 gap-1 rounded-full bg-white p-1.5 shadow-float">
+    <nav data-bottom-nav className="relative z-20 h-0 shrink-0">
+      <div className="absolute inset-x-0 bottom-0 flex justify-center pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="grid w-[81%] grid-cols-5 rounded-full bg-white/70 p-1.5 shadow-float backdrop-blur-xl">
         {NAV.map(([href, label, Icon]) => {
           const on = href !== null && path.startsWith(href);
-          const cls = "flex flex-col items-center justify-center gap-1 rounded-full py-2 text-xs " + (on ? "bg-gray-100 font-semibold text-gray-900" : "text-gray-500");
-          const icon = <Icon size={22} strokeWidth={on ? 2.5 : 2} aria-hidden="true" />;
+          const cls = "flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 text-[11px] leading-[1.3] " + (on ? "bg-gray-900/[0.06] font-semibold text-gray-900" : "text-gray-500");
+          const icon = <Icon size={20} strokeWidth={on ? 2.5 : 2} aria-hidden="true" />;
           return href ? (
             <Link key={label} href={href} className={"press " + cls}>
               {icon}
@@ -196,6 +201,7 @@ export function BottomNav() {
             </span>
           );
         })}
+      </div>
       </div>
     </nav>
   );
