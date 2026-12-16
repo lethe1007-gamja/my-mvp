@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { recipeTags } from "@/utils/recipeTags";
 import { Btn, Card, Tags, Thumb } from "@/components/ui";
+import { ThumbsUp } from "lucide-react";
 
 export type AskRecipe = { id: number; name: string; minutes: number | null; servings: number | null; image_url: string | null };
 
@@ -48,7 +49,7 @@ export default function AskVote({ token, lead, until, recipes }: { token: string
                   <p className="text-sm font-semibold">{r.name}</p>
                   <Tags items={recipeTags({ ...r, cookware: null, cookware_count: null, freezable: false })} />
                 </div>
-                <span className={"shrink-0 rounded-full px-2.5 py-1 text-xs " + (on ? "bg-neutral-800 text-white" : "border border-neutral-300 text-neutral-500")}>{on ? "👍 좋아요" : "좋아요"}</span>
+                <span className={"shrink-0 rounded-full px-2.5 py-1 text-xs " + (on ? "bg-neutral-800 text-white" : "border border-neutral-300 text-neutral-500")}>{on ? <span className="flex items-center gap-1"><ThumbsUp size={14} aria-hidden />좋아요</span> : "좋아요"}</span>
               </div>
             </Card>
           );

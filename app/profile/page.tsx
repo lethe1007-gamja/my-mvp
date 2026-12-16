@@ -5,10 +5,11 @@ import Link from "next/link";
 import { createClient } from "@/utils/supabase/server";
 import { getViewer } from "@/utils/supabase/household";
 import { avatarLabel, partnerName } from "@/utils/profile";
-import { Avatar, BottomNav, Card, Header, LinkBtn, Screen, Thumb } from "@/components/ui";
+import { Arrow, Avatar, BottomNav, Card, Header, LinkBtn, Screen, Thumb } from "@/components/ui";
 import LogoutButton from "../LogoutButton";
 import LeaveButton from "./LeaveButton";
 import LoadingList from "@/components/Loading";
+import { ChevronRight, Star } from "lucide-react";
 
 export default function Page() {
   return (
@@ -27,7 +28,7 @@ export default function Page() {
 function Row({ href, title, sub }: { href: string; title: string; sub: string }) {
   return (
     <Link href={href} className="block rounded-xl border border-neutral-200 bg-white p-3">
-      <p className="text-sm font-semibold">{title} ›</p>
+      <p className="text-sm font-semibold">{title}<Arrow /></p>
       <p className="text-xs text-neutral-500">{sub}</p>
     </Link>
   );
@@ -58,7 +59,7 @@ async function Body() {
         <Avatar label={avatarLabel(me?.avatar)} />
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{me?.name || "부르는 이름 없음"}</p>
-          <p className="text-xs text-neutral-500">이미지·부르는 이름 고르기 ›</p>
+          <p className="text-xs text-neutral-500">이미지·부르는 이름 고르기<Arrow /></p>
         </div>
       </Link>
 
@@ -109,14 +110,14 @@ async function Scraps() {
     <Card>
       <p className="text-sm font-semibold">스크랩한 레시피 ({list.length})</p>
       {list.length === 0 ? (
-        <p className="mt-1 text-xs text-neutral-500">레시피 화면이나 랜덤 메뉴에서 ☆를 누르면 여기에 쌓여요</p>
+        <p className="mt-1 text-xs text-neutral-500">레시피 화면이나 랜덤 메뉴에서 <Star size="1em" aria-label="별" className="inline-block align-[-0.15em]" />를 누르면 여기에 쌓여요</p>
       ) : (
         <div className="mt-2 space-y-1.5">
           {list.map((s) => (
             <Link key={s.recipe_id} href={`/recipes/${s.recipe_id}`} className="flex items-center gap-2 rounded-lg bg-neutral-100 p-2 text-xs">
               <Thumb src={s.recipes?.image_url} name="" size="h-8 w-8" />
               <span className="flex-1">{s.recipes?.name}</span>
-              <span className="text-neutral-400">›</span>
+              <ChevronRight size={16} className="text-gray-500" aria-hidden />
             </Link>
           ))}
         </div>

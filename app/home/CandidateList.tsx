@@ -11,7 +11,8 @@ import { josa } from "@/utils/profile";
 import { recipeTags, type RecipeInfo } from "@/utils/recipeTags";
 import LoginSheet from "@/components/LoginSheet";
 import ShareSheet, { type ShareTarget } from "@/components/ShareSheet";
-import { Btn, Card, Popup, Sheet, Stepper, Tags, Thumb, Toast } from "@/components/ui";
+import { Arrow, Btn, Card, Popup, Sheet, Stepper, Tags, Thumb, Tick, Toast } from "@/components/ui";
+import { Check, ThumbsUp, X } from "lucide-react";
 
 const MAX = 3;
 type Tab = "weekend" | "today";
@@ -221,7 +222,7 @@ export default function CandidateList({
                   className={"flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs " + (ok ? "bg-neutral-800 text-white" : "bg-neutral-100 text-neutral-400")}
                 >
                   <span>{it.name}</span>
-                  <span>{ok ? `👍 ${partner} · 레시피 보기 ›` : "—"}</span>
+                  <span className="flex items-center gap-1">{ok ? <><ThumbsUp size={14} aria-hidden /> {partner} · 레시피 보기<Arrow /></> : "—"}</span>
                 </Link>
               );
             })}
@@ -283,7 +284,7 @@ export default function CandidateList({
                 aria-label={on ? "후보에서 빼기" : "후보로 고르기"}
                 className={"flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs " + (on ? "border-neutral-800 bg-neutral-800 text-white" : "border-neutral-300 text-transparent")}
               >
-                ✓
+                <Check size={16} aria-hidden />
               </button>
             </div>
           </Card>
@@ -329,7 +330,7 @@ export default function CandidateList({
                     <span className="block text-sm font-semibold">{d.name}</span>
                     <span className="block text-[11px] text-neutral-500">{recipeTags(d).slice(0, 2).filter(Boolean).join(" · ")}</span>
                   </span>
-                  <span className="text-xs text-neutral-500">레시피 ›</span>
+                  <span className="text-xs text-neutral-500">레시피<Arrow /></span>
                 </Link>
                 <XBtn name={d.name} disabled={busy} onClick={() => remove(d)} />
               </div>
@@ -381,11 +382,11 @@ export default function CandidateList({
                   <p className="text-[11px] text-neutral-400">
                     {i + 1} / {decided.length} · 정했어요
                   </p>
-                  <p className="font-semibold">{d.name} ›</p>
+                  <p className="font-semibold">{d.name}<Arrow /></p>
                   <Tags items={recipeTags(d)} />
                 </Link>
                 <div className="mt-2 flex items-center justify-between">
-                  <p className="text-xs text-neutral-500">{d.done ? `다 만들었어요 ✓ · 담아 둔 ${d.stored ?? 0}번 · 꺼내 먹은 ${d.eaten}번` : "아직 안 만들었어요"}</p>
+                  <p className="text-xs text-neutral-500">{d.done ? <>다 만들었어요 <Tick /> · 담아 둔 {d.stored ?? 0}번 · 꺼내 먹은 {d.eaten}번</> : "아직 안 만들었어요"}</p>
                   {!d.done && (
                     <button disabled={busy} onClick={() => setSwap(d)} className="shrink-0 text-[11px] text-neutral-500 underline">
                       다른 메뉴로 바꾸기
@@ -508,7 +509,7 @@ function PrepRow({ d, lastOne, onSaved }: { d: Decided; lastOne: boolean; onSave
     return (
       <div className="flex items-center justify-between rounded-lg border border-neutral-200 p-2 text-xs">
         <span>
-          <b>{d.name}</b> · 다 만들었어요 ✓ {d.stored ?? 0}번
+          <b>{d.name}</b> · 다 만들었어요 <Tick /> {d.stored ?? 0}번
         </span>
         <button className="text-[11px] text-neutral-500 underline" onClick={() => setEditing(true)}>
           고치기
@@ -540,7 +541,7 @@ function XBtn({ name, disabled, onClick }: { name: string; disabled: boolean; on
       aria-label={`${name} 빼기`}
       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-200 disabled:opacity-50"
     >
-      ×
+      <X size={16} aria-hidden />
     </button>
   );
 }

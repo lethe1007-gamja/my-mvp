@@ -7,7 +7,7 @@ import { createClient } from "@/utils/supabase/server";
 import { mergeIngredients, RECIPE_FOR_SHOPPING, type MenuRecipe } from "@/utils/shopping";
 import { recipeTags } from "@/utils/recipeTags";
 import { callName, josa } from "@/utils/profile";
-import { Card, Header, LinkBtn, Screen, Tags, Thumb } from "@/components/ui";
+import { Arrow, Card, Header, LinkBtn, Screen, Tags, Thumb } from "@/components/ui";
 
 export default function Page({ params }: PageProps<"/share/[token]">) {
   return (
@@ -71,7 +71,7 @@ async function Share({ token }: { token: string }) {
                   <p className="text-sm font-semibold">{r.name}</p>
                   <Tags items={recipeTags(r)} />
                 </div>
-                <span className="text-xs text-neutral-500">레시피 ›</span>
+                <span className="shrink-0 text-xs text-neutral-500">레시피<Arrow /></span>
               </div>
             </Card>
           </Link>

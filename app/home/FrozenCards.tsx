@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
-import { Card, Stepper, Toast } from "@/components/ui";
+import { Card, Stepper, Tick, Toast } from "@/components/ui";
 
 export type FrozenItem = { id: string; recipeId: number; name: string; stored: number; eaten: number };
 
@@ -52,7 +52,7 @@ export default function FrozenCards({ items }: { items: FrozenItem[] }) {
                     <span key={k} className={"h-1.5 w-5 rounded-full " + (k < i.eaten ? "bg-neutral-800" : "bg-neutral-300")} />
                   ))}
                 </div>
-                <p className="mt-1 text-[11px] text-neutral-500">{left > 0 ? `담아 둔 ${i.stored}번 중 ${i.eaten}번 먹음 · 남은 ${left}번` : `${i.stored}번 다 먹었어요 ✓`}</p>
+                <p className="mt-1 text-[11px] text-neutral-500">{left > 0 ? `담아 둔 ${i.stored}번 중 ${i.eaten}번 먹음 · 남은 ${left}번` : <>{i.stored}번 다 먹었어요 <Tick /></>}</p>
               </div>
               {left > 0 ? (
                 <button disabled={busy} onClick={() => eat(i, 1)} className="shrink-0 rounded-lg bg-neutral-800 px-3 py-2 text-xs text-white disabled:opacity-50">

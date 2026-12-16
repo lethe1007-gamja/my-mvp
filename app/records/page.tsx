@@ -8,6 +8,8 @@ import { getMyHousehold } from "@/utils/supabase/household";
 import { callName } from "@/utils/profile";
 import { BottomNav, Header, LinkBtn, Screen } from "@/components/ui";
 import LoadingList from "@/components/Loading";
+import { Ban, Check, Link2, ThumbsDown, ThumbsUp } from "lucide-react";
+import type { ReactNode } from "react";
 
 type Filter = "all" | "today" | "weekend";
 type Ev = {
@@ -54,7 +56,7 @@ function kst(iso: string) {
 }
 
 // 기록 한 줄 : 무슨 일 · 오른쪽 결과
-function describe(e: Ev): { label: string; right: string } {
+function describe(e: Ev): { label: string; right: ReactNode } {
   const n = e.amount ?? 0;
   switch (e.type) {
     case "tonight_decided":
@@ -62,7 +64,7 @@ function describe(e: Ev): { label: string; right: string } {
     case "weekend_decided":
       return { label: "주말 메뉴 결정", right: "결정" };
     case "shopping_done":
-      return { label: "장보기 끝", right: "✓" };
+      return { label: "장보기 끝", right: <Check size={18} aria-label="끝" /> };
     case "prep_done":
       return { label: "다 만듦", right: `${n}번 담음` };
     case "prep_count_changed":
@@ -71,13 +73,13 @@ function describe(e: Ev): { label: string; right: string } {
       if (e.tab === "weekend") return { label: "평가하며 다 먹음으로", right: `+${n}` };
       return n < 0 ? { label: "꺼내 먹음 되돌림", right: `${n}` } : { label: "꺼내 먹음", right: `+${n}` };
     case "rated_like":
-      return { label: "평가 · 좋아요", right: "👍" };
+      return { label: "평가 · 좋아요", right: <ThumbsUp size={18} aria-label="좋아요" /> };
     case "rated_dislike":
-      return { label: "평가 · 별로예요", right: "👎" };
+      return { label: "평가 · 별로예요", right: <ThumbsDown size={18} aria-label="별로예요" /> };
     case "rated_cant":
-      return { label: "평가 · 못 먹어요", right: "🚫" };
+      return { label: "평가 · 못 먹어요", right: <Ban size={18} aria-label="못 먹어요" /> };
     case "shared":
-      return { label: e.tab === "today" ? "오늘 저녁 공유" : e.tab === "weekend" ? "주말 메뉴 공유" : "레시피 공유", right: "🔗" };
+      return { label: e.tab === "today" ? "오늘 저녁 공유" : e.tab === "weekend" ? "주말 메뉴 공유" : "레시피 공유", right: <Link2 size={18} aria-label="공유" /> };
     case "review_skipped":
       return { label: "평가 건너뜀", right: "—" };
     default:

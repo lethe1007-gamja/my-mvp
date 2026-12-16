@@ -1,9 +1,11 @@
 "use client";
-// S22 : ☆ 스크랩 버튼 (레시피 화면·랜덤 메뉴). 누를 때마다 켜고 끔, 비회원이면 로그인 창
+// S22 : 별(Star) 스크랩 버튼 (레시피 화면·랜덤 메뉴). 누를 때마다 켜고 끔, 비회원이면 로그인 창
+// 모양 : 꺼짐 = gray-200 면 + 검정 선 별, 켜짐 = 검정 면 + 흰 선 별 ("고른 것 = 검정 면", 속 채운 아이콘은 안 씀)
 // 결과 문구는 onToast로 화면의 토스트에 띄움 (B8)
 import { useState } from "react";
 import { createClient } from "@/utils/supabase/client";
 import LoginSheet from "@/components/LoginSheet";
+import { Star } from "lucide-react";
 
 export default function ScrapButton({
   recipeId,
@@ -43,9 +45,9 @@ export default function ScrapButton({
         aria-pressed={on}
         disabled={busy}
         onClick={toggle}
-        className={size + " flex shrink-0 items-center justify-center rounded-xl border border-neutral-300 bg-white text-lg text-neutral-700"}
+        className={size + " press flex shrink-0 items-center justify-center rounded-cta " + (on ? "bg-primary text-white" : "bg-gray-200 text-gray-900")}
       >
-        {on ? "★" : "☆"}
+        <Star size={22} />
       </button>
       <LoginSheet reason={loginReason} onClose={() => setLoginReason(null)} />
     </>

@@ -11,6 +11,7 @@ import { getViewerOrNull } from "@/utils/supabase/household";
 import { randomPool, type RandomCard } from "@/utils/recommend";
 import { recipeTags } from "@/utils/recipeTags";
 import { BackHeader, BottomNav, Header, Screen, Tags, Thumb } from "@/components/ui";
+import { ChevronRight } from "lucide-react";
 
 type Seasonal = {
   id: number;
@@ -144,7 +145,7 @@ function IngredientRecipes({ row, month, recipes, pending }: { row: Seasonal; mo
               <p className="truncate text-sm font-semibold">{r.name}</p>
               <Tags items={recipeTags(r)} />
             </div>
-            <span className="text-neutral-400">›</span>
+            <ChevronRight size={20} className="shrink-0 text-gray-500" aria-hidden />
           </Link>
         ))}
         {pending.map((n) => (

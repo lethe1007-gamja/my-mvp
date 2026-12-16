@@ -8,7 +8,7 @@ import LoginSheet from "@/components/LoginSheet";
 import AskSheet from "@/components/AskSheet";
 import ScrapButton from "@/components/ScrapButton";
 import ShareSheet, { type ShareTarget } from "@/components/ShareSheet";
-import { Btn, Toast } from "@/components/ui";
+import { Btn, Tick, Toast } from "@/components/ui";
 
 export default function RecipeActions({
   id,
@@ -69,7 +69,7 @@ export default function RecipeActions({
           <div className="flex-1">
             {decided ? (
               <Btn ghost disabled>
-                결정 메뉴 ✓
+                결정 메뉴 <Tick />
               </Btn>
             ) : (
               <Btn ghost disabled={busy} onClick={decide}>

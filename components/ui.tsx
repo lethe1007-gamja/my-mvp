@@ -7,7 +7,7 @@
 import { useEffect, type InputHTMLAttributes, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Carrot, House, NotebookText, Shuffle, User, type LucideIcon } from "lucide-react";
+import { Carrot, Check, ChevronLeft, ChevronRight, House, Minus, NotebookText, Plus, Shuffle, User, type LucideIcon } from "lucide-react";
 
 // 화면 틀 : 휴대폰 폭 가운데, 위아래 꽉 채움, 바탕 gray-100 (실제 화면용)
 export function Screen({ children }: { children: ReactNode }) {
@@ -98,13 +98,22 @@ export function Avatar({ label, size = "h-14 w-14", empty, ring }: { label?: str
   );
 }
 
+// 글자 뒤에 붙이는 작은 아이콘 : 글자 크기(1em)에 맞춰 커지고 줄어듦 (design.md 6장 아이콘)
+// Arrow = "레시피 ›" 같은 이동 표시, Tick = "다 만들었어요 ✓" 같은 완료 표시
+export function Arrow() {
+  return <ChevronRight aria-hidden size="1.1em" className="ml-0.5 inline-block align-[-0.2em]" />;
+}
+export function Tick() {
+  return <Check aria-hidden size="1em" className="inline-block align-[-0.15em]" />;
+}
+
 // − 숫자 + 버튼 (모양은 아직 [결정 필요], 지금은 중간 버튼 규칙대로 gray-50 면 + 모서리 10px)
 export function Stepper({ value, min, max, onChange }: { value: number; min: number; max: number; onChange: (v: number) => void }) {
   return (
     <div className="flex items-center gap-2">
-      <button type="button" className="press h-8 w-8 rounded-mid bg-gray-50 disabled:opacity-30" disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
+      <button type="button" className="press h-8 w-8 rounded-mid bg-gray-50 disabled:opacity-30" disabled={value <= min} onClick={() => onChange(value - 1)} aria-label="하나 줄이기"><Minus size={16} className="mx-auto" /></button>
       <span className="w-5 text-center font-semibold">{value}</span>
-      <button type="button" className="press h-8 w-8 rounded-mid bg-gray-50 disabled:opacity-30" disabled={value >= max} onClick={() => onChange(value + 1)}>+</button>
+      <button type="button" className="press h-8 w-8 rounded-mid bg-gray-50 disabled:opacity-30" disabled={value >= max} onClick={() => onChange(value + 1)} aria-label="하나 늘리기"><Plus size={16} className="mx-auto" /></button>
     </div>
   );
 }
@@ -114,9 +123,9 @@ export function Header({ title, onBack, backHref, right }: { title: string; onBa
   return (
     <div className="flex h-12 shrink-0 items-center gap-2 bg-gray-100 px-3">
       {backHref ? (
-        <Link href={backHref} className="w-8 text-lg" aria-label="뒤로">‹</Link>
+        <Link href={backHref} className="flex w-8 items-center" aria-label="뒤로"><ChevronLeft size={24} /></Link>
       ) : onBack ? (
-        <button type="button" onClick={onBack} className="w-8 text-lg" aria-label="뒤로">‹</button>
+        <button type="button" onClick={onBack} className="flex w-8 items-center" aria-label="뒤로"><ChevronLeft size={24} /></button>
       ) : (
         <span className="w-8" />
       )}

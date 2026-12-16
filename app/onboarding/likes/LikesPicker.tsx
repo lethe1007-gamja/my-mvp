@@ -7,6 +7,7 @@ import { createClient } from "@/utils/supabase/client";
 import { Btn, Progress } from "@/components/ui";
 import { emptyGuest, readGuest, writeGuest } from "@/utils/guest";
 import { josa } from "@/utils/profile";
+import { Check } from "lucide-react";
 
 type Kind = { id: number; name: string; image_url: string | null };
 type Seat = { slot: number; liked: number[] };
@@ -104,7 +105,7 @@ export default function LikesPicker({
                   ) : (
                     <span className="px-1 text-center text-xs text-neutral-500">{k.name}</span>
                   )}
-                  {on && <div className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-neutral-800 text-[11px] text-white">✓</div>}
+                  {on && <div className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-neutral-800 text-white"><Check size={14} aria-hidden /></div>}
                 </div>
                 <p className={"mt-1 text-xs " + (on ? "font-semibold text-neutral-900" : "text-neutral-600")}>{k.name}</p>
               </button>

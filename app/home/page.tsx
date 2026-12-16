@@ -8,7 +8,7 @@ import { candidates } from "@/utils/recommend";
 import { kstToday, kstWeekStart } from "@/utils/kst";
 import { loadHomeData, type HomeAsk, type HomeData } from "@/utils/homeData";
 import { avatarLabel, josa, partnerName } from "@/utils/profile";
-import { Avatar, BottomNav, Card, LinkBtn, Screen } from "@/components/ui";
+import { Arrow, Avatar, BottomNav, Card, LinkBtn, Screen } from "@/components/ui";
 import CandidateList, { type Asked, type Decided } from "./CandidateList";
 import FrozenCards, { type FrozenItem } from "./FrozenCards";
 import GuestBanner from "./GuestBanner";
@@ -16,6 +16,7 @@ import FlashToast from "./FlashToast";
 import TabBar from "./TabBar";
 import Bell from "@/components/Bell";
 import LoadingList from "@/components/Loading";
+import { ChevronRight } from "lucide-react";
 
 type Tab = "today" | "weekend";
 type Supa = Awaited<ReturnType<typeof createClient>>;
@@ -87,7 +88,7 @@ async function Body({ tab, debug, legacy }: { tab: Tab; debug: boolean; legacy: 
       {alone && (
         <Link href="/invite" className="flex w-full items-center justify-between rounded-lg bg-neutral-100 px-3 py-2 text-xs text-neutral-600">
           <span>혼자 쓰는 중이에요 · 상대 초대하기</span>
-          <span>›</span>
+          <ChevronRight size={16} aria-hidden />
         </Link>
       )}
       {!guest && (
@@ -212,14 +213,14 @@ function WeekendHint({ names, asking, partner }: { names: string[]; asking: bool
           <p className="mt-0.5 text-sm font-semibold">{names.join(" · ")} 만들어요</p>
           <p className="mt-0.5 text-[11px] text-neutral-500">다 만들어 담아 두면 평일 저녁엔 여기서 꺼내 먹어요</p>
           <Link href="/home?tab=weekend" className="mt-2 inline-block text-xs text-neutral-600 underline">
-            장보기·완료하러 가기 ›
+            장보기·완료하러 가기<Arrow />
           </Link>
         </>
       ) : asking ? (
         <>
           <p className="text-sm font-semibold">{josa(partner, "이", "가")} 이번 주말 메뉴를 고르는 중이에요</p>
           <Link href="/home?tab=weekend" className="mt-2 inline-block text-xs text-neutral-600 underline">
-            주말 밀프렙 보기 ›
+            주말 밀프렙 보기<Arrow />
           </Link>
         </>
       ) : (
@@ -227,7 +228,7 @@ function WeekendHint({ names, asking, partner }: { names: string[]; asking: bool
           <p className="text-sm font-semibold">주말에 넉넉히 만들어 두면 평일이 편해요</p>
           <p className="mt-0.5 text-[11px] text-neutral-500">한 번 만들어 3~4번 꺼내 먹어요 · 두 사람 입맛에 맞춰 골라 드려요</p>
           <div className="mt-2">
-            <LinkBtn href="/home?tab=weekend">주말 메뉴 고르기 ›</LinkBtn>
+            <LinkBtn href="/home?tab=weekend">주말 메뉴 고르기<Arrow /></LinkBtn>
           </div>
         </>
       )}
