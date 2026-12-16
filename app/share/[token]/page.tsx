@@ -84,12 +84,12 @@ async function Share({ token }: { token: string }) {
                 <span>
                   {l.name} {l.amount && <span className="text-gray-600">{l.amount}</span>}
                 </span>
-                {recipes.length > 1 && <span className="shrink-0 text-[11px] text-gray-500">{l.menus.join(" · ")}</span>}
+                {recipes.length > 1 && <span className="shrink-0 text-xs text-gray-500">{l.menus.join(" · ")}</span>}
               </li>
             ))}
           </ul>
         </Card>
-        <p className="text-[11px] text-gray-500">알레르기는 확인용 안내이며 최종 확인은 직접 해 주세요 · 이 링크는 {untilLabel(s.expires_at)}까지 볼 수 있어요</p>
+        <p className="text-xs text-gray-500">알레르기는 확인용 안내이며 최종 확인은 직접 해 주세요 · 이 링크는 {untilLabel(s.expires_at)}까지 볼 수 있어요</p>
       </div>
     </>
   );

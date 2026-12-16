@@ -65,7 +65,7 @@ async function Body() {
           />
         </>
       )}
-      <p className="px-4 py-3 text-[11px] text-gray-500">
+      <p className="px-4 py-3 text-xs text-gray-500">
         우리 집에서 한 일 전체는 기록에서 볼 수 있어요
       </p>
     </>
@@ -84,7 +84,7 @@ function List({
   if (items.length === 0) return null;
   return (
     <section>
-      <p className="px-4 pb-1 pt-4 text-[11px] font-semibold text-gray-600">
+      <p className="px-4 pb-1 pt-4 text-xs font-semibold text-gray-600">
         {title}
       </p>
       <ul className="divide-y divide-gray-200">
@@ -98,7 +98,7 @@ function List({
                 }
               />
               <span className="min-w-0 flex-1 text-sm">{i.text}</span>
-              <span className="shrink-0 text-[11px] text-gray-500">
+              <span className="shrink-0 text-xs text-gray-500">
                 {ago(i.at)}
               </span>
             </Link>

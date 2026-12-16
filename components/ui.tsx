@@ -65,7 +65,7 @@ export function Card({ children, onClick, selected }: { children: ReactNode; onC
 // 메뉴 사진 자리 : 사진이 없으면 gray-200 면 + 이름 (D6, design.md 5장 29번)
 export function Thumb({ src, name, size = "h-16 w-16" }: { src?: string | null; name: string; size?: string }) {
   return (
-    <div className={size + " flex shrink-0 items-center justify-center overflow-hidden rounded-mid bg-gray-200 text-[10px] font-semibold text-gray-500"}>
+    <div className={size + " flex shrink-0 items-center justify-center overflow-hidden rounded-mid bg-gray-200 text-[12px] font-semibold text-gray-500"}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt="" className="h-full w-full object-cover" />
@@ -88,7 +88,7 @@ export function Avatar({ label, size = "h-14 w-14", empty, ring }: { label?: str
     <div
       className={
         size +
-        " flex shrink-0 items-center justify-center rounded-full p-1 text-center text-[9px] leading-tight " +
+        " flex shrink-0 items-center justify-center rounded-full p-1 text-center text-[11px] leading-tight " +
         (empty ? "bg-gray-50 text-gray-500" : "bg-gray-200 text-gray-600") +
         (ring ? " ring-2 ring-primary" : "")
       }
@@ -129,7 +129,7 @@ export function Header({ title, onBack, backHref, right }: { title: string; onBa
       ) : (
         <span className="w-8" />
       )}
-      <div className="flex-1 text-center text-[15px] font-bold">{title}</div>
+      <div className="flex-1 text-center text-[17px] font-bold">{title}</div>
       <div className="w-8 text-right">{right}</div>
     </div>
   );
@@ -144,7 +144,7 @@ export function BackHeader({ title, fallback = "/home" }: { title: string; fallb
 // 작은 정보 태그 줄 (시간 · 냄비 · 분량 · 냉동). 빈 값은 건너뜀. gray-50 알약
 export function Tags({ items }: { items: (string | false | null | undefined)[] }) {
   return (
-    <div className="mt-1 flex flex-wrap gap-1 text-[12px] font-semibold text-gray-600">
+    <div className="mt-1 flex flex-wrap gap-1 text-[14px] font-semibold text-gray-600">
       {items.filter((t): t is string => !!t).map((t) => (
         <span key={t} className="rounded-full bg-gray-50 px-2 py-0.5">{t}</span>
       ))}
@@ -182,7 +182,7 @@ export function BottomNav() {
       <div className="grid grid-cols-5 gap-1 rounded-full bg-white p-1.5 shadow-float">
         {NAV.map(([href, label, Icon]) => {
           const on = href !== null && path.startsWith(href);
-          const cls = "flex flex-col items-center justify-center gap-1 rounded-full py-2 text-[11px] " + (on ? "bg-gray-100 font-semibold text-gray-900" : "text-gray-500");
+          const cls = "flex flex-col items-center justify-center gap-1 rounded-full py-2 text-xs " + (on ? "bg-gray-100 font-semibold text-gray-900" : "text-gray-500");
           const icon = <Icon size={22} strokeWidth={on ? 2.5 : 2} aria-hidden="true" />;
           return href ? (
             <Link key={label} href={href} className={"press " + cls}>

@@ -76,7 +76,7 @@ async function Recipe({ id }: { id: string }) {
           <p className="text-lg font-semibold">{r.name}</p>
           <Tags items={recipeTags(r)} />
         </div>
-        <div className="rounded-lg bg-gray-200 p-2 text-[11px] text-gray-600">
+        <div className="rounded-lg bg-gray-200 p-2 text-xs text-gray-600">
           <p className="font-semibold text-gray-900">들어 있는 알레르기 : {allergens.length ? allergens.join(", ") : "없음"}</p>
           <p className="mt-0.5">알레르기 재료는 확인용 안내예요. 최종 확인은 직접 해 주세요</p>
         </div>
@@ -111,7 +111,7 @@ async function Recipe({ id }: { id: string }) {
             <p className="rounded-lg bg-gray-200 p-2 text-sm text-gray-900">{r.storage}</p>
           </section>
         )}
-        <p className="text-[11px] text-gray-500">
+        <p className="text-xs text-gray-500">
           출처 :{" "}
           {r.source_url ? (
             <a href={r.source_url} className="underline" target="_blank" rel="noreferrer">

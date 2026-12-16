@@ -82,15 +82,15 @@ export default function InviteCard({ full, code: code0, expiresAt: exp0 }: { ful
     <>
       <p className="text-sm text-gray-600">링크를 메신저로 보내 주세요. 링크가 안 되면 코드를 불러 줘도 돼요</p>
       <Card>
-        <p className="text-[11px] text-gray-500">초대 링크</p>
+        <p className="text-xs text-gray-500">초대 링크</p>
         <p className={"truncate text-sm " + off}>{link || "만드는 중…"}</p>
       </Card>
       <Card>
-        <p className="text-[11px] text-gray-500">초대 코드</p>
+        <p className="text-xs text-gray-500">초대 코드</p>
         <p className={"text-2xl font-semibold tracking-[0.3em] " + off}>{code ?? "······"}</p>
-        {exp && <p className={"mt-1 text-[11px] " + (expired ? "text-error" : "text-gray-600")}>{expired ? "기간이 지났어요 · 새 코드를 만들어 주세요" : untilText(exp)}</p>}
+        {exp && <p className={"mt-1 text-xs " + (expired ? "text-error" : "text-gray-600")}>{expired ? "기간이 지났어요 · 새 코드를 만들어 주세요" : untilText(exp)}</p>}
       </Card>
-      <p className="text-[11px] text-gray-500">만든 날부터 7일 동안 쓸 수 있어요 · 새로 만들면 이전 코드와 링크는 안 돼요</p>
+      <p className="text-xs text-gray-500">만든 날부터 7일 동안 쓸 수 있어요 · 새로 만들면 이전 코드와 링크는 안 돼요</p>
       {code && !expired && (
         <>
           <Btn disabled={busy} onClick={copy}>

@@ -105,13 +105,13 @@ export default function RandomDeck({ first, guest, scrapedIds }: { first: Random
             >
               <div className="mb-2 flex min-h-[22px] flex-wrap gap-1">
                 {tags.map((t) => (
-                  <span key={t} className="rounded-full border border-gray-500 px-2 py-0.5 text-[10px] text-gray-600">
+                  <span key={t} className="rounded-full border border-gray-500 px-2 py-0.5 text-[12px] text-gray-600">
                     {t}
                   </span>
                 ))}
               </div>
               <Thumb src={r.image_url} name="완성 사진" size="aspect-[4/3] w-full" />
-              <p className="mt-3 text-[11px] text-gray-500">{r.kind === "weekend" ? "주말 밀프렙" : r.kind === "seasonal" ? "제철 레시피 (공공데이터 원문)" : "오늘 저녁 · 한 그릇"}</p>
+              <p className="mt-3 text-xs text-gray-500">{r.kind === "weekend" ? "주말 밀프렙" : r.kind === "seasonal" ? "제철 레시피 (공공데이터 원문)" : "오늘 저녁 · 한 그릇"}</p>
               <p className="text-lg font-semibold">{r.name}</p>
               <Tags items={recipeTags(r)} />
               {/* 제철 원문 레시피는 정하기·물어보기로 이어지지 못해서 [자세히 보기]만 (PRD) */}
@@ -142,7 +142,7 @@ export default function RandomDeck({ first, guest, scrapedIds }: { first: Random
           );
         })}
       </div>
-      <p className="shrink-0 px-4 pb-4 text-center text-[11px] text-gray-500">좌우로 넘겨 보세요 · 못 먹는 것·알레르기·별로예요 메뉴는 안 나와요</p>
+      <p className="shrink-0 px-4 pb-4 text-center text-xs text-gray-500">좌우로 넘겨 보세요 · 못 먹는 것·알레르기·별로예요 메뉴는 안 나와요</p>
       <AskSheet recipe={ask && ask.kind !== "seasonal" ? { id: ask.id, name: ask.name, tab: ask.kind } : null} onClose={() => setAsk(null)} onDone={flash} />
       <LoginSheet reason={loginReason} onClose={() => setLoginReason(null)} />
       <Toast message={toast} />

@@ -36,7 +36,7 @@ export default function ShoppingList({ tab, lines, menus }: { tab: "weekend" | "
         <input type="checkbox" className="mt-1" checked={on} onChange={() => toggle(id)} />
         <span className="flex-1">
           <span className={on ? "text-gray-500 line-through" : ""}>{label}</span>
-          {sub && <span className="block text-[11px] text-gray-500">{sub}</span>}
+          {sub && <span className="block text-xs text-gray-500">{sub}</span>}
         </span>
       </label>
     );
@@ -48,7 +48,7 @@ export default function ShoppingList({ tab, lines, menus }: { tab: "weekend" | "
         <p className="text-sm font-semibold">
           {tab === "today" ? "오늘 저녁" : "주말 밀프렙"} 결정 메뉴 {menus.length}개
         </p>
-        <p className="mt-0.5 text-[11px] text-gray-600">
+        <p className="mt-0.5 text-xs text-gray-600">
           {menus.map((m) => m.name).join(" + ")} · {checked.size}/{lines.length} 담음
         </p>
       </div>
@@ -84,7 +84,7 @@ export default function ShoppingList({ tab, lines, menus }: { tab: "weekend" | "
         <div className="space-y-3">
           {menus.map((m) => (
             <div key={m.name}>
-              <p className="text-[11px] text-gray-500">{m.name}</p>
+              <p className="text-xs text-gray-500">{m.name}</p>
               {m.items.map((it) => row(m.name + ":" + it.id, it.id, it.text))}
             </div>
           ))}
@@ -92,7 +92,7 @@ export default function ShoppingList({ tab, lines, menus }: { tab: "weekend" | "
       )}
 
       {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
-      <p className="text-[11px] text-gray-500">같은 재료는 합쳐서 보여요 · 두 사람이 같은 체크 상태를 봐요</p>
+      <p className="text-xs text-gray-500">같은 재료는 합쳐서 보여요 · 두 사람이 같은 체크 상태를 봐요</p>
     </>
   );
 }

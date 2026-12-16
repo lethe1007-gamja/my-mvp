@@ -209,9 +209,9 @@ function WeekendHint({ names, asking, partner }: { names: string[]; asking: bool
     <Card>
       {names.length > 0 ? (
         <>
-          <p className="text-[11px] text-gray-500">이번 주말 밀프렙 · 결정 메뉴 {names.length}개</p>
+          <p className="text-xs text-gray-500">이번 주말 밀프렙 · 결정 메뉴 {names.length}개</p>
           <p className="mt-0.5 text-sm font-semibold">{names.join(" · ")} 만들어요</p>
-          <p className="mt-0.5 text-[11px] text-gray-600">다 만들어 담아 두면 평일 저녁엔 여기서 꺼내 먹어요</p>
+          <p className="mt-0.5 text-xs text-gray-600">다 만들어 담아 두면 평일 저녁엔 여기서 꺼내 먹어요</p>
           <Link href="/home?tab=weekend" className="mt-2 inline-block text-xs text-gray-600 underline">
             장보기·완료하러 가기<Arrow />
           </Link>
@@ -226,7 +226,7 @@ function WeekendHint({ names, asking, partner }: { names: string[]; asking: bool
       ) : (
         <>
           <p className="text-sm font-semibold">주말에 넉넉히 만들어 두면 평일이 편해요</p>
-          <p className="mt-0.5 text-[11px] text-gray-600">한 번 만들어 3~4번 꺼내 먹어요 · 두 사람 입맛에 맞춰 골라 드려요</p>
+          <p className="mt-0.5 text-xs text-gray-600">한 번 만들어 3~4번 꺼내 먹어요 · 두 사람 입맛에 맞춰 골라 드려요</p>
           <div className="mt-2">
             <LinkBtn href="/home?tab=weekend">주말 메뉴 고르기<Arrow /></LinkBtn>
           </div>

@@ -41,7 +41,7 @@ export default function ProfileForm({ avatar: a0, name: n0 }: { avatar: string |
             </div>
           </div>
         ))}
-        <p className="text-[11px] text-gray-500">일러스트는 준비 중이에요 · 지금은 모습 이름으로 보여요</p>
+        <p className="text-xs text-gray-500">일러스트는 준비 중이에요 · 지금은 모습 이름으로 보여요</p>
         <div>
           <p className="mb-2 text-xs text-gray-600">부르는 이름 (상대 화면에 이렇게 보여요)</p>
           <div className="flex flex-wrap gap-2">

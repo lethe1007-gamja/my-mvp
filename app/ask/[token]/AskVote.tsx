@@ -38,7 +38,7 @@ export default function AskVote({ token, lead, until, recipes }: { token: string
     <>
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
         <p className="text-sm font-semibold">{lead}</p>
-        <p className="text-[11px] text-gray-600">먹고 싶은 걸 골라 주세요 · 여러 개 골라도 돼요</p>
+        <p className="text-xs text-gray-600">먹고 싶은 걸 골라 주세요 · 여러 개 골라도 돼요</p>
         {recipes.map((r) => {
           const on = liked.includes(r.id);
           return (
@@ -54,7 +54,7 @@ export default function AskVote({ token, lead, until, recipes }: { token: string
             </Card>
           );
         })}
-        <p className="text-[11px] text-gray-500">로그인 없이 이 질문만 볼 수 있어요 · 답은 한 번, {until}</p>
+        <p className="text-xs text-gray-500">로그인 없이 이 질문만 볼 수 있어요 · 답은 한 번, {until}</p>
         {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
       </div>
       <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-gray-200 p-4">

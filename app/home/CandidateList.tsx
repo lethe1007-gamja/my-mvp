@@ -204,7 +204,7 @@ export default function CandidateList({
   // ---------- 조각 ----------
   const askedCard = asked && (
     <Card>
-      <p className="text-[11px] text-gray-500">{T.asked.replace("상대", partner)}</p>
+      <p className="text-xs text-gray-500">{T.asked.replace("상대", partner)}</p>
       {asked.answer ? (
         <>
           <p className="mt-1 text-sm font-semibold">
@@ -238,8 +238,8 @@ export default function CandidateList({
       ) : (
         <>
           <p className="mt-1 text-sm font-semibold">{tab === "weekend" ? `${josa(partner, "이", "가")} 고르는 중이에요` : `답 기다리는 중 · ${asked.items.length}개`}</p>
-          <p className="mt-0.5 text-[11px] text-gray-600">{asked.items.map((i) => i.name).join(" · ")}</p>
-          <button className="mt-2 text-[11px] text-gray-600 underline" onClick={() => copyAgain(asked.token)}>
+          <p className="mt-0.5 text-xs text-gray-600">{asked.items.map((i) => i.name).join(" · ")}</p>
+          <button className="mt-2 text-xs text-gray-600 underline" onClick={() => copyAgain(asked.token)}>
             링크 다시 복사
           </button>
           {tab === "weekend" && !showList && (
@@ -259,9 +259,9 @@ export default function CandidateList({
       <div>
         <div className="flex items-baseline justify-between">
           <p className="text-sm font-semibold">{weekendDecided ? "하나 더 고르기" : tab === "today" && hasFrozen ? "아니면 간단하게" : T.title}</p>
-          <p className="text-[11px] text-gray-500">{list.length}개</p>
+          <p className="text-xs text-gray-500">{list.length}개</p>
         </div>
-        <p className="mt-0.5 text-[11px] text-gray-500">{weekendDecided ? `${room}개 더 정할 수 있어요 · 여러 개면 각각 적은 양` : T.sub}</p>
+        <p className="mt-0.5 text-xs text-gray-500">{weekendDecided ? `${room}개 더 정할 수 있어요 · 여러 개면 각각 적은 양` : T.sub}</p>
       </div>
       {list.length === 0 && <p className="rounded-lg bg-gray-200 p-3 text-xs text-gray-600">{T.empty}</p>}
       {list.map((r) => {
@@ -272,11 +272,11 @@ export default function CandidateList({
               <Link href={`/recipes/${r.id}`} className="flex min-w-0 flex-1 items-center gap-3">
                 <Thumb src={r.image_url} name={r.name} />
                 <div className="min-w-0 flex-1">
-                  {r.recommended && !weekendDecided && <span className="mb-1 mr-1 inline-block rounded-full bg-primary px-2 py-0.5 text-[10px] text-white">{T.top}</span>}
-                  {r.ment && !weekendDecided && <p className="text-[11px] text-gray-600">{r.ment}</p>}
+                  {r.recommended && !weekendDecided && <span className="mb-1 mr-1 inline-block rounded-full bg-primary px-2 py-0.5 text-[12px] text-white">{T.top}</span>}
+                  {r.ment && !weekendDecided && <p className="text-xs text-gray-600">{r.ment}</p>}
                   <p className="text-sm font-semibold">{r.name}</p>
                   <Tags items={recipeTags(r)} />
-                  {debug && <p className="mt-1 font-mono text-[10px] text-orange-600">{r.score}점 · {r.reasons.join(" · ") || "이유 없음"}</p>}
+                  {debug && <p className="mt-1 font-mono text-[11px] text-orange-600">{r.score}점 · {r.reasons.join(" · ") || "이유 없음"}</p>}
                 </div>
               </Link>
               <button
@@ -309,7 +309,7 @@ export default function CandidateList({
       {tab === "today" && decided.length > 0 && (
         <Card selected>
           <div className="flex items-center justify-between">
-            <p className="text-[11px] text-gray-500">
+            <p className="text-xs text-gray-500">
               {dateLabel && <b className="mr-1 font-semibold text-gray-900">{dateLabel}</b>}오늘 저녁 · 결정 메뉴 {decided.length}개
             </p>
             <div className="flex gap-1.5">
@@ -328,7 +328,7 @@ export default function CandidateList({
                   <Thumb src={d.image_url} name={d.name} size="h-10 w-10" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold">{d.name}</span>
-                    <span className="block text-[11px] text-gray-600">{recipeTags(d).slice(0, 2).filter(Boolean).join(" · ")}</span>
+                    <span className="block text-xs text-gray-600">{recipeTags(d).slice(0, 2).filter(Boolean).join(" · ")}</span>
                   </span>
                   <span className="text-xs text-gray-600">레시피<Arrow /></span>
                 </Link>
@@ -336,7 +336,7 @@ export default function CandidateList({
               </div>
             ))}
           </div>
-          <p className="mt-2 text-[11px] text-gray-500">오늘 하루만 여기 보여요 · 내일은 새로 골라요{room > 0 ? ` · 아래에서 ${room}개 더 정할 수 있어요` : ""}</p>
+          <p className="mt-2 text-xs text-gray-500">오늘 하루만 여기 보여요 · 내일은 새로 골라요{room > 0 ? ` · 아래에서 ${room}개 더 정할 수 있어요` : ""}</p>
         </Card>
       )}
 
@@ -345,7 +345,7 @@ export default function CandidateList({
         <>
           <div className="flex items-end justify-between">
             <div>
-              <p className="text-[11px] text-gray-500">
+              <p className="text-xs text-gray-500">
                 주말 밀프렙 · 결정 메뉴 {decided.length}개 · {allDone ? "다 만들었어요" : `${decided.filter((d) => d.done).length}/${decided.length} 완료`}
               </p>
               <p className="text-sm font-semibold">이번 주말에 만들어요</p>
@@ -379,7 +379,7 @@ export default function CandidateList({
                   </span>
                 )}
                 <Link href={`/recipes/${d.id}`} className="block pr-8">
-                  <p className="text-[11px] text-gray-500">
+                  <p className="text-xs text-gray-500">
                     {i + 1} / {decided.length} · 정했어요
                   </p>
                   <p className="font-semibold">{d.name}<Arrow /></p>
@@ -388,7 +388,7 @@ export default function CandidateList({
                 <div className="mt-2 flex items-center justify-between">
                   <p className="text-xs text-gray-600">{d.done ? <>다 만들었어요 <Tick /> · 담아 둔 {d.stored ?? 0}번 · 꺼내 먹은 {d.eaten}번</> : "아직 안 만들었어요"}</p>
                   {!d.done && (
-                    <button disabled={busy} onClick={() => setSwap(d)} className="shrink-0 text-[11px] text-gray-600 underline">
+                    <button disabled={busy} onClick={() => setSwap(d)} className="shrink-0 text-xs text-gray-600 underline">
                       다른 메뉴로 바꾸기
                     </button>
                   )}
@@ -404,7 +404,7 @@ export default function CandidateList({
                 className={"flex w-[85%] shrink-0 snap-center flex-col items-center justify-center rounded-xl border border-dashed p-3 text-sm text-gray-600 " + (active === decided.length ? "border-gray-900" : "border-gray-300")}
               >
                 + 하나 더 만들기
-                <span className="mt-1 text-[11px] text-gray-500">최대 3개 · 여러 개면 각각 적은 양 · 아래에서 골라요</span>
+                <span className="mt-1 text-xs text-gray-500">최대 3개 · 여러 개면 각각 적은 양 · 아래에서 골라요</span>
               </button>
             )}
           </div>
@@ -424,7 +424,7 @@ export default function CandidateList({
         <>
           <div>
             <p className="text-sm font-semibold">다 만들었다면, 몇 번 먹을 만큼 담아 뒀어요?</p>
-            <p className="text-[11px] text-gray-500">두 사람이 함께 한 번 먹는 양이 1번이에요 · 냉장·냉동 모두 세요</p>
+            <p className="text-xs text-gray-500">두 사람이 함께 한 번 먹는 양이 1번이에요 · 냉장·냉동 모두 세요</p>
           </div>
           {decided.map((d) => (
             <PrepRow key={d.itemId} d={d} lastOne={decided.every((x) => x.itemId === d.itemId || x.done)} onSaved={(t) => { flash(t); router.refresh(); }} />
@@ -437,7 +437,7 @@ export default function CandidateList({
           <p className="text-xs text-gray-600">
             담아 둔 {decided.reduce((a, d) => a + (d.stored ?? 0), 0)}번 중 {decided.reduce((a, d) => a + d.eaten, 0)}번 꺼내 먹었어요 · 오늘 저녁 탭 맨 위에서 기록해요
           </p>
-          <p className="mt-2 text-[11px] text-gray-500">다음 주 후보는 월요일 새벽 4시에 열려요</p>
+          <p className="mt-2 text-xs text-gray-500">다음 주 후보는 월요일 새벽 4시에 열려요</p>
         </Card>
       )}
 
@@ -445,21 +445,21 @@ export default function CandidateList({
         <p className="text-sm font-semibold">
           {T.label} 후보 {picked.length}개 물어보기
         </p>
-        <p className="text-[11px] text-gray-600">{list.filter((r) => picked.includes(r.id)).map((r) => r.name).join(" · ")}</p>
+        <p className="text-xs text-gray-600">{list.filter((r) => picked.includes(r.id)).map((r) => r.name).join(" · ")}</p>
         <Btn disabled={busy} onClick={() => send("share")}>
           카카오톡·메신저로 물어보기
         </Btn>
         <Btn ghost disabled={busy} onClick={() => send("copy")}>
           링크 복사
         </Btn>
-        <p className="pt-1 text-[11px] text-gray-500">링크를 받은 사람은 로그인 없이 마음에 드는 걸 고를 수 있어요</p>
+        <p className="pt-1 text-xs text-gray-500">링크를 받은 사람은 로그인 없이 마음에 드는 걸 고를 수 있어요</p>
       </Sheet>
       <LoginSheet reason={loginReason} onClose={() => setLoginReason(null)} />
       <ShareSheet target={share} onClose={() => setShare(null)} onDone={(m) => flash(m)} />
       {/* S16 : 다른 메뉴로 바꾸기 목록 */}
       <Sheet open={swap !== null} onClose={() => !busy && setSwap(null)}>
         <p className="text-sm font-semibold">{swap?.name} 대신 만들 메뉴</p>
-        <p className="text-[11px] text-gray-600">겹치는 재료의 장보기 체크는 그대로 남아요</p>
+        <p className="text-xs text-gray-600">겹치는 재료의 장보기 체크는 그대로 남아요</p>
         <div className="max-h-72 space-y-1.5 overflow-y-auto">
           {list.length === 0 && <p className="rounded-lg bg-gray-200 p-3 text-xs text-gray-600">바꿀 수 있는 메뉴가 없어요</p>}
           {list.map((r) => (
@@ -474,7 +474,7 @@ export default function CandidateList({
       {/* S16 : 오늘 저녁 3개가 찼을 때 교체 팝업 */}
       <Popup open={full !== null} onClose={() => !busy && setFull(null)}>
         <p className="text-sm font-semibold">오늘 저녁 메뉴는 3개까지예요</p>
-        <p className="text-[11px] text-gray-600">{josa(list.find((r) => r.id === full)?.name ?? "메뉴", "으로", "로")} 바꾸려면 하나를 빼 주세요</p>
+        <p className="text-xs text-gray-600">{josa(list.find((r) => r.id === full)?.name ?? "메뉴", "으로", "로")} 바꾸려면 하나를 빼 주세요</p>
         {decided.map((d) => (
           <button key={d.itemId} disabled={busy} onClick={() => full !== null && replaceWith(d, full)} className="flex w-full items-center justify-between rounded-lg bg-gray-200 p-3 text-left text-sm">
             <span className="font-semibold">{d.name}</span>
@@ -511,7 +511,7 @@ function PrepRow({ d, lastOne, onSaved }: { d: Decided; lastOne: boolean; onSave
         <span>
           <b>{d.name}</b> · 다 만들었어요 <Tick /> {d.stored ?? 0}번
         </span>
-        <button className="text-[11px] text-gray-600 underline" onClick={() => setEditing(true)}>
+        <button className="text-xs text-gray-600 underline" onClick={() => setEditing(true)}>
           고치기
         </button>
       </div>

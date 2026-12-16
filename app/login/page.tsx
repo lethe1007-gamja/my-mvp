@@ -27,8 +27,8 @@ export default function LoginPage() {
             <LoginButton />
           </Suspense>
           <GuestButton />
-          <p className="text-center text-[11px] text-gray-500">비회원도 추천·레시피·랜덤 메뉴를 모두 볼 수 있어요</p>
-          <p className="text-center text-[11px] text-gray-500">
+          <p className="text-center text-xs text-gray-500">비회원도 추천·레시피·랜덤 메뉴를 모두 볼 수 있어요</p>
+          <p className="text-center text-xs text-gray-500">
             시작하면 이용약관과{" "}
             <Link href="/privacy" className="underline">
               개인정보 처리방침

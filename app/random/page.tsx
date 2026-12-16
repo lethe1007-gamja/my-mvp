@@ -38,7 +38,7 @@ async function Deck() {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
         <p className="text-sm text-gray-600">두 사람에게 맞는 메뉴가 아직 없어요</p>
-        <p className="text-[11px] text-gray-500">못 먹는 것을 줄이면 더 보여요</p>
+        <p className="text-xs text-gray-500">못 먹는 것을 줄이면 더 보여요</p>
         <div className="w-full pt-2">
           <LinkBtn href="/onboarding/avoid" ghost>
             못 먹는 것 고치기

@@ -43,6 +43,16 @@
   --color-red-700: var(--error);
 }
 
+/* 글자 크기 (design.md 6장, 2026-12-16 아이폰 17 기준으로 키움)
+   화면 코드의 text-xs·text-sm을 우리 크기로 바꿔 줌 : xs = 안내 13px, sm = 본문 15px
+   와이어프레임 안에서는 맨 아래에서 원래 크기로 되돌림 */
+@theme {
+  --text-xs: 13px;
+  --text-xs--line-height: 1.45;
+  --text-sm: 15px;
+  --text-sm--line-height: 1.5;
+}
+
 /* 새 코드는 아래 이름을 써요 : bg-gray-100, text-gray-600, bg-primary, text-error, rounded-cta … */
 @theme inline {
   --color-background: var(--background);
@@ -102,4 +112,14 @@ h1, h2, h3 {
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
   .press:active:not(:disabled) { transform: none; }
+}
+
+/* 와이어프레임(app/wireframe*)은 손대지 않기로 함 (2026-12-16) → 그 안에서만 글자 크기를 Tailwind 원래 값으로 되돌림 */
+:is(.wf-dark, .wf-light, .wf2) .text-xs {
+  font-size: 0.75rem;
+  line-height: calc(1 / 0.75);
+}
+:is(.wf-dark, .wf-light, .wf2) .text-sm {
+  font-size: 0.875rem;
+  line-height: calc(1.25 / 0.875);
 }

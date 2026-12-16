@@ -27,7 +27,7 @@ export default function CodeInput() {
       <Btn type="submit" disabled={code.length !== 6}>
         확인
       </Btn>
-      <p className="text-[11px] text-gray-500">우리 집이 이미 2명이면 코드가 안 먹혀요 · 코드는 만든 날부터 7일 동안 쓸 수 있어요</p>
+      <p className="text-xs text-gray-500">우리 집이 이미 2명이면 코드가 안 먹혀요 · 코드는 만든 날부터 7일 동안 쓸 수 있어요</p>
     </form>
   );
 }

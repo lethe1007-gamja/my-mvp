@@ -100,8 +100,8 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
         <div>
           <p className="text-sm font-semibold">{month}월 제철 식재료</p>
-          <p className="text-[11px] text-gray-500">재료를 누르면 그 재료로 만드는 레시피가 나와요 · 레시피가 있는 재료만 보여요</p>
-          {allergens.size > 0 && <p className="text-[11px] text-gray-600">고른 알레르기와 관련된 재료·레시피는 빼고 보여 드려요</p>}
+          <p className="text-xs text-gray-500">재료를 누르면 그 재료로 만드는 레시피가 나와요 · 레시피가 있는 재료만 보여요</p>
+          {allergens.size > 0 && <p className="text-xs text-gray-600">고른 알레르기와 관련된 재료·레시피는 빼고 보여 드려요</p>}
         </div>
         {shown.length === 0 ? (
           <p className="rounded-lg bg-gray-200 p-3 text-xs text-gray-600">{month}월 제철 레시피를 준비하고 있어요 · 다른 달도 둘러보세요</p>
@@ -117,7 +117,7 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
                     <Link key={r.id} href={`/season?m=${month}&ing=${r.ingredient_id}`} className="text-left">
                       <Thumb name="재료 사진" size="aspect-square w-full" />
                       <p className="mt-1 text-xs text-gray-900">{r.display_name}</p>
-                      <p className="text-[10px] text-gray-500">레시피 {countOf(r)}</p>
+                      <p className="text-[12px] text-gray-500">레시피 {countOf(r)}</p>
                     </Link>
                   ))}
                 </div>
@@ -125,8 +125,8 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
             );
           })
         )}
-        <p className="text-[11px] text-gray-500">알레르기 재료는 확인용 안내예요. 최종 확인은 직접 해 주세요</p>
-        <p className="text-[11px] text-gray-500">출처 : 농촌진흥청 국립식량과학원 농식품 올바로 「이달의 식재료」 · 해양수산부 「이달의 수산물」</p>
+        <p className="text-xs text-gray-500">알레르기 재료는 확인용 안내예요. 최종 확인은 직접 해 주세요</p>
+        <p className="text-xs text-gray-500">출처 : 농촌진흥청 국립식량과학원 농식품 올바로 「이달의 식재료」 · 해양수산부 「이달의 수산물」</p>
       </div>
     </>
   );
@@ -141,7 +141,7 @@ function IngredientRecipes({ row, month, recipes, pending }: { row: Seasonal; mo
           <Link key={r.id} href={`/recipes/${r.id}`} className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3">
             <Thumb src={r.image_url} name={r.name} />
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] text-gray-500">{KIND_LABEL[r.kind]}</p>
+              <p className="text-xs text-gray-500">{KIND_LABEL[r.kind]}</p>
               <p className="truncate text-sm font-semibold">{r.name}</p>
               <Tags items={recipeTags(r)} />
             </div>
@@ -152,12 +152,12 @@ function IngredientRecipes({ row, month, recipes, pending }: { row: Seasonal; mo
           <div key={n} className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 opacity-60">
             <Thumb name={n} />
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] text-gray-500">공공데이터 레시피 (원문) · 준비 중</p>
+              <p className="text-xs text-gray-500">공공데이터 레시피 (원문) · 준비 중</p>
               <p className="truncate text-sm font-semibold">{n}</p>
             </div>
           </div>
         ))}
-        <p className="pt-2 text-[11px] text-gray-500">제철 원문 레시피는 고치지 않고 원문 그대로 보여 드려요 · 출처는 레시피 화면 맨 아래에 있어요</p>
+        <p className="pt-2 text-xs text-gray-500">제철 원문 레시피는 고치지 않고 원문 그대로 보여 드려요 · 출처는 레시피 화면 맨 아래에 있어요</p>
       </div>
     </>
   );

@@ -33,8 +33,8 @@ export default function FrozenCards({ items }: { items: FrozenItem[] }) {
   return (
     <Card>
       <div className="flex items-center justify-between">
-        <p className="text-[11px] text-gray-500">이번 주 담아 둔 주말 메뉴</p>
-        <button className="text-[11px] text-gray-600 underline" onClick={() => setFix(!fix)}>
+        <p className="text-xs text-gray-500">이번 주 담아 둔 주말 메뉴</p>
+        <button className="text-xs text-gray-600 underline" onClick={() => setFix(!fix)}>
           {fix ? "닫기" : "수 고치기"}
         </button>
       </div>
@@ -52,7 +52,7 @@ export default function FrozenCards({ items }: { items: FrozenItem[] }) {
                     <span key={k} className={"h-1.5 w-5 rounded-full " + (k < i.eaten ? "bg-primary" : "bg-gray-300")} />
                   ))}
                 </div>
-                <p className="mt-1 text-[11px] text-gray-600">{left > 0 ? `담아 둔 ${i.stored}번 중 ${i.eaten}번 먹음 · 남은 ${left}번` : <>{i.stored}번 다 먹었어요 <Tick /></>}</p>
+                <p className="mt-1 text-xs text-gray-600">{left > 0 ? `담아 둔 ${i.stored}번 중 ${i.eaten}번 먹음 · 남은 ${left}번` : <>{i.stored}번 다 먹었어요 <Tick /></>}</p>
               </div>
               {left > 0 ? (
                 <button disabled={busy} onClick={() => eat(i, 1)} className="shrink-0 rounded-lg bg-primary px-3 py-2 text-xs text-white disabled:opacity-50">

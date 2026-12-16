@@ -61,7 +61,7 @@ export default function ReviewForm({ roundId, meSeat, partnerSeat, partnerName =
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
         <div>
           <p className="font-semibold">{items.map((i) => i.name).join(" · ")} 어땠어요?</p>
-          <p className="mt-0.5 text-[11px] text-gray-600">{josa(partnerName, "이", "가")} 아직 안 눌렀으면 메신저 답을 보고 대신 눌러도 돼요</p>
+          <p className="mt-0.5 text-xs text-gray-600">{josa(partnerName, "이", "가")} 아직 안 눌렀으면 메신저 답을 보고 대신 눌러도 돼요</p>
         </div>
         {items.map((i) => (
           <Card key={i.id}>
@@ -72,13 +72,13 @@ export default function ReviewForm({ roundId, meSeat, partnerSeat, partnerName =
             </div>
             <div className="mt-3 flex items-center gap-2 border-t border-gray-200 pt-3 text-sm">
               <p className="flex-1">
-                담아 둔 {i.stored}번 중 <b>{counts[i.id]}번</b> 꺼내 먹었어요. 맞아요? <span className="text-[11px] text-gray-600">틀리면 고쳐 주세요</span>
+                담아 둔 {i.stored}번 중 <b>{counts[i.id]}번</b> 꺼내 먹었어요. 맞아요? <span className="text-xs text-gray-600">틀리면 고쳐 주세요</span>
               </p>
               <Stepper value={counts[i.id]} min={0} max={i.stored} onChange={(v) => setCounts({ ...counts, [i.id]: v })} />
             </div>
           </Card>
         ))}
-        <p className="text-[11px] text-gray-500">&ldquo;못 먹어요&rdquo;는 못 먹는 목록으로 옮겨서 다음부터 추천하지 않아요</p>
+        <p className="text-xs text-gray-500">&ldquo;못 먹어요&rdquo;는 못 먹는 목록으로 옮겨서 다음부터 추천하지 않아요</p>
         {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
       </div>
       <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-gray-200 p-4">

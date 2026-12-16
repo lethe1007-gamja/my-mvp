@@ -66,7 +66,7 @@ async function Body() {
       <Scraps />
 
       <Row href="/onboarding/likes?from=profile" title="내 입맛" sub={`나 : ${count(me)}`} />
-      <p className="-mt-1 px-1 text-[11px] text-gray-500">
+      <p className="-mt-1 px-1 text-xs text-gray-500">
         {youName} : {count(you)} · {youName} 칸도 고칠 수 있지만, 본인이 직접 고친 칸은 보기만 돼요
       </p>
 
@@ -86,21 +86,21 @@ async function Body() {
             </LinkBtn>
           </div>
         )}
-        <p className="mt-2 text-[11px] text-gray-500">연결 끊기는 다음 단계</p>
+        <p className="mt-2 text-xs text-gray-500">연결 끊기는 다음 단계</p>
       </Card>
 
       <div className="space-y-1 pt-6 text-center">
         {user?.isAnon ? (
-          <p className="text-[11px] text-gray-500">비회원으로 쓰는 중 · 기록은 이 기기(브라우저)에서만 열려요. 상대를 초대할 때 가입하면 그대로 이어져요</p>
+          <p className="text-xs text-gray-500">비회원으로 쓰는 중 · 기록은 이 기기(브라우저)에서만 열려요. 상대를 초대할 때 가입하면 그대로 이어져요</p>
         ) : (
-          <p className="text-[11px] text-gray-500">{user?.email}</p>
+          <p className="text-xs text-gray-500">{user?.email}</p>
         )}
         <div className="flex justify-center gap-4">
           {/* 비회원(익명 계정)은 로그아웃하면 기록을 다시 열 수 없어서 숨김 (2026-12-16) */}
           {!user?.isAnon && <LogoutButton />}
           <LeaveButton partner={joined ? youName : null} />
         </div>
-        <p className="text-[11px] text-gray-500">탈퇴하면 내 입맛·스크랩이 지워져요 · 우리 집 기록은 “떠난 사람”으로 상대에게 남아요</p>
+        <p className="text-xs text-gray-500">탈퇴하면 내 입맛·스크랩이 지워져요 · 우리 집 기록은 “떠난 사람”으로 상대에게 남아요</p>
       </div>
     </>
   );
