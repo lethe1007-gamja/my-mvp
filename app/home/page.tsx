@@ -8,7 +8,7 @@ import { candidates } from "@/utils/recommend";
 import { kstToday, kstWeekStart } from "@/utils/kst";
 import { loadHomeData, type HomeAsk, type HomeData } from "@/utils/homeData";
 import { avatarLabel, josa, partnerName } from "@/utils/profile";
-import { Arrow, Avatar, BottomNav, Card, LinkBtn, Screen } from "@/components/ui";
+import { Avatar, BottomNav, Card, LinkBtn, Screen } from "@/components/ui";
 import CandidateList, { type Asked, type Decided } from "./CandidateList";
 import FrozenCards, { type FrozenItem } from "./FrozenCards";
 import GuestBanner from "./GuestBanner";
@@ -16,7 +16,7 @@ import FlashToast from "./FlashToast";
 import TabBar from "./TabBar";
 import Bell from "@/components/Bell";
 import LoadingList from "@/components/Loading";
-import { ChevronRight } from "lucide-react";
+import { CalendarCheck, CalendarDays, ChevronRight, MessageCircle } from "lucide-react";
 
 type Tab = "today" | "weekend";
 type Supa = Awaited<ReturnType<typeof createClient>>;
@@ -26,7 +26,12 @@ export default function Page({ searchParams }: PageProps<"/home">) {
   return (
     <Screen>
       <div className="flex h-12 shrink-0 items-center justify-between border-b border-gray-200 bg-white px-4">
-        <span className="text-sm font-semibold">우리 집</span>
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-semibold">우리 집</span>
+          <Suspense>
+            <InviteMark />
+          </Suspense>
+        </div>
         <div className="flex items-center gap-2">
           <Suspense>
             <Bell />
@@ -46,6 +51,18 @@ export default function Page({ searchParams }: PageProps<"/home">) {
       <BottomNav />
       <FlashToast />
     </Screen>
+  );
+}
+
+// 헤더 "우리 집" 옆 초대 표시 : 상대가 아직 없을 때만 회색 알약 (2026-12-16 작성자 결정, 시안 1)
+// 예전엔 탭 아래 회색 띠 "혼자 쓰는 중이에요 · 상대 초대하기"였는데 메뉴 목록을 밀어내서 헤더로 옮김
+async function InviteMark() {
+  const { guest, seats, mySlot } = await getViewer();
+  if (guest || seats.some((s) => s.slot !== mySlot && s.user_id)) return null;
+  return (
+    <Link href="/invite" className="press flex items-center rounded-full bg-gray-100 py-1 pl-2.5 pr-1.5 text-xs text-gray-600">
+      혼자 · 초대하기<ChevronRight size={14} aria-hidden />
+    </Link>
   );
 }
 
@@ -79,18 +96,11 @@ async function Body({ tab, debug, legacy }: { tab: Tab; debug: boolean; legacy: 
   // 로그인 확인과 동시에 홈 자료를 받기 시작 (비회원이면 안 씀)
   const homeP = legacy ? Promise.resolve(null) : loadHomeData(tab);
   const { guest, seats, mySlot } = await getViewer();
-  const alone = !guest && !seats.some((s) => s.slot !== mySlot && s.user_id);
   // me : 멘트 "내가 좋아했던"용 내 자리. debug : 개발 중 점수 보기 (/home?debug=1, S11)
   const tabProps = { guest, seats, partner: partnerName(seats, mySlot), me: seats.find((s) => s.slot === mySlot)?.id ?? null, debug, homeP };
   return (
     <>
       {guest && <GuestBanner />}
-      {alone && (
-        <Link href="/invite" className="flex w-full items-center justify-between rounded-lg bg-gray-200 px-3 py-2 text-xs text-gray-600">
-          <span>혼자 쓰는 중이에요 · 상대 초대하기</span>
-          <ChevronRight size={16} aria-hidden />
-        </Link>
-      )}
       {!guest && (
         <Suspense>
           <ReviewCard />
@@ -204,35 +214,24 @@ function dayLabel(day: string | null) {
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${"일월화수목금토"[d.getUTCDay()]})`;
 }
 
+// 주말 안내 (얼려 둔 메뉴가 없을 때 오늘 저녁 탭 위) : 흰 두 줄 띠 (2026-12-16 작성자 결정, A2안)
+// 큰 버튼 카드가 메뉴 목록을 밀어내서 줄임. 세 상태 모두 같은 자리·같은 모양, 누르면 주말 밀프렙 탭
 function WeekendHint({ names, asking, partner }: { names: string[]; asking: boolean; partner: string }) {
+  const chosen = names.length > 0;
+  const title = chosen ? `이번 주말 ${names.join(" · ")} 만들어요` : asking ? `${josa(partner, "이", "가")} 주말 메뉴를 고르는 중이에요` : "주말에 넉넉히 만들어 둘까요?";
+  const sub = chosen ? "장보기·완료는 주말 밀프렙에서" : asking ? "같이 골라 보세요" : "한 번 만들어 3~4번 꺼내 먹어요";
+  const Icon = chosen ? CalendarCheck : asking ? MessageCircle : CalendarDays;
   return (
-    <Card>
-      {names.length > 0 ? (
-        <>
-          <p className="text-xs text-gray-500">이번 주말 밀프렙 · 결정 메뉴 {names.length}개</p>
-          <p className="mt-0.5 text-sm font-semibold">{names.join(" · ")} 만들어요</p>
-          <p className="mt-0.5 text-xs text-gray-600">다 만들어 담아 두면 평일 저녁엔 여기서 꺼내 먹어요</p>
-          <Link href="/home?tab=weekend" className="mt-2 inline-block text-xs text-gray-600 underline">
-            장보기·완료하러 가기<Arrow />
-          </Link>
-        </>
-      ) : asking ? (
-        <>
-          <p className="text-sm font-semibold">{josa(partner, "이", "가")} 이번 주말 메뉴를 고르는 중이에요</p>
-          <Link href="/home?tab=weekend" className="mt-2 inline-block text-xs text-gray-600 underline">
-            주말 밀프렙 보기<Arrow />
-          </Link>
-        </>
-      ) : (
-        <>
-          <p className="text-sm font-semibold">주말에 넉넉히 만들어 두면 평일이 편해요</p>
-          <p className="mt-0.5 text-xs text-gray-600">한 번 만들어 3~4번 꺼내 먹어요 · 두 사람 입맛에 맞춰 골라 드려요</p>
-          <div className="mt-2">
-            <LinkBtn href="/home?tab=weekend">주말 메뉴 고르기<Arrow /></LinkBtn>
-          </div>
-        </>
-      )}
-    </Card>
+    <Link href="/home?tab=weekend" className="press flex w-full items-center gap-3 rounded-card bg-white px-4 py-3">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100">
+        <Icon size={18} aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-semibold">{title}</span>
+        <span className="block text-xs text-gray-500">{sub}</span>
+      </span>
+      <ChevronRight size={20} className="shrink-0 text-gray-500" aria-hidden />
+    </Link>
   );
 }
 

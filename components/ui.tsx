@@ -177,14 +177,14 @@ const NAV: [string | null, string, LucideIcon][] = [
 ];
 // 하단 탭바 : 내용 위에 떠 있는 둥근 막대 (2026-12-16 작성자 결정)
 // 자리를 차지하지 않는 높이 0 칸에 붙여서, 내용이 탭바 뒤로 지나가며 흐리게 비침. 바탕 박스 없음
-// 반투명 흰색 + 블러만 (반짝이는 테두리·그라데이션 없음). 크기는 처음의 약 81% (폭 326px)
+// 반투명 흰색 + 블러만 (반짝이는 테두리·그라데이션 없음). 폭은 화면의 86% (402px 화면에서 346px)
 // 내용이 탭바에 가리지 않게 스크롤 영역 아래 여백은 globals.css의 [data-bottom-nav] 규칙에서 줌
 export function BottomNav() {
   const path = usePathname();
   return (
     <nav data-bottom-nav className="relative z-20 h-0 shrink-0">
       <div className="absolute inset-x-0 bottom-0 flex justify-center pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <div className="grid w-[81%] grid-cols-5 rounded-full bg-white/70 p-1.5 shadow-float backdrop-blur-xl">
+      <div className="grid w-[86%] grid-cols-5 rounded-full bg-white/70 p-1.5 shadow-float backdrop-blur-xl">
         {NAV.map(([href, label, Icon]) => {
           const on = href !== null && path.startsWith(href);
           const cls = "flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 text-[11px] leading-[1.3] " + (on ? "bg-gray-900/[0.06] font-semibold text-gray-900" : "text-gray-500");
