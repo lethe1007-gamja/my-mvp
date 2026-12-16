@@ -8,8 +8,8 @@ const MARK = "#161616"; // 심볼 바탕 (이전 빨강 #F3382B)
 const WHITE = "#FFFFFF";
 const INK = "#161616";
 
-// 심볼 그림 (120 x 120 기준)
-function Art({ variant }: { variant: LogoVariant }) {
+// 심볼 그림 (120 x 120 기준). steam=false면 김 두 줄을 뺌 (32px 미만용, mood.md 7-4)
+function Art({ variant, steam = true }: { variant: LogoVariant; steam?: boolean }) {
   if (variant === "bowl") {
     // A. 밥그릇 : 소복한 밥 + 그릇 + 굽
     return (
@@ -26,7 +26,7 @@ function Art({ variant }: { variant: LogoVariant }) {
       <g fill="none" stroke={WHITE} strokeLinecap="round" strokeLinejoin="round">
         <path d="M38 40 V78 Q38 90 50 90 H70 Q82 90 82 78 V40" strokeWidth="12" />
         <path d="M24 62 H96" strokeWidth="12" />
-        <path d="M54 22 q-4 5 0 10 M66 22 q-4 5 0 10" strokeWidth="5" />
+        {steam && <path d="M54 22 q-4 5 0 10 M66 22 q-4 5 0 10" strokeWidth="5" />}
       </g>
     );
   }
@@ -44,26 +44,37 @@ function Art({ variant }: { variant: LogoVariant }) {
   );
 }
 
-// 심볼만 (앱 아이콘·파비콘용)
+// 심볼만 (앱 아이콘·파비콘용). 32px보다 작으면 김이 뭉개져서 자동으로 김을 뺀 모양을 씀
+// 같은 그림이 app/icon.svg(파비콘)·app/apple-icon.tsx(홈 화면 아이콘)에도 있음. 고치면 같이 고치기
 export function LogoMark({ variant = "pot", size = 64 }: { variant?: LogoVariant; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 120 120" role="img" aria-label="밥해먹자 로고">
       <rect width="120" height="120" rx="30" fill={MARK} />
-      <Art variant={variant} />
+      <Art variant={variant} steam={size >= 32} />
     </svg>
   );
 }
 
-// 글자 로고 : 밥해먹자 + BABMADE
-export function Wordmark({ size = 32, sub = true }: { size?: number; sub?: boolean }) {
+// 글자 로고 : 밥해먹자 + BABMADE. center는 세로형(로그인)에서 가운데 맞춤
+export function Wordmark({ size = 32, sub = true, center = false }: { size?: number; sub?: boolean; center?: boolean }) {
   return (
-    <span style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-start", lineHeight: 1 }}>
+    <span style={{ display: "inline-flex", flexDirection: "column", alignItems: center ? "center" : "flex-start", lineHeight: 1 }}>
       <span style={{ fontSize: size, fontWeight: 800, letterSpacing: "-0.03em", color: INK }}>밥해먹자</span>
       {sub && (
         <span style={{ marginTop: size * 0.22, fontSize: Math.max(10, size * 0.3), fontWeight: 700, letterSpacing: "0.24em", color: "#8A8D91" }}>
           BABMADE
         </span>
       )}
+    </span>
+  );
+}
+
+// 세로형 : 심볼 위 + 글자 아래 (로그인·첫 화면, mood.md 7-4)
+export function LogoStack({ size = 32 }: { size?: number }) {
+  return (
+    <span style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: size * 0.5 }}>
+      <LogoMark size={size * 2.25} />
+      <Wordmark size={size} center />
     </span>
   );
 }

@@ -26,6 +26,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // 이미지·정적 파일·와이어프레임은 건너뜀
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|wireframe|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  // 이미지·정적 파일·와이어프레임·앱 아이콘(icon, apple-icon)은 건너뜀
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|wireframe|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };

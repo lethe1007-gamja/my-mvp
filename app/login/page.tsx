@@ -2,6 +2,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Screen } from "@/components/ui";
+import { LogoStack } from "@/components/Logo";
 import LoginButton from "./LoginButton";
 import GuestButton from "./GuestButton";
 
@@ -10,11 +11,10 @@ export default function LoginPage() {
     <Screen>
       <div className="flex flex-1 flex-col justify-between p-6">
         <div className="mt-16 space-y-3 text-center">
-          {/* 서비스 이름 (로고 이미지는 아직 없어서 글자로 표시) */}
-          <div className="pb-4">
-            <h1 className="text-[32px] font-bold tracking-[-0.02em]">밥해먹자</h1>
-            <p className="text-xs font-semibold tracking-[0.2em] text-neutral-400">BABMADE</p>
-          </div>
+          {/* 로고 세로형 : 심볼 72px 위 + 글자 로고 32px 아래 (mood.md 7-4) */}
+          <h1 className="pb-6">
+            <LogoStack size={32} />
+          </h1>
           <p className="text-lg font-semibold">
             오늘 저녁은 간단하게,
             <br />
