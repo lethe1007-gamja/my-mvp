@@ -8,7 +8,7 @@ export default function GuestBanner() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button onClick={() => setOpen(true)} className="flex w-full items-center justify-between rounded-lg bg-neutral-100 px-3 py-2 text-xs text-neutral-600">
+      <button onClick={() => setOpen(true)} className="flex w-full items-center justify-between rounded-lg bg-gray-200 px-3 py-2 text-xs text-gray-600">
         <span>비회원으로 둘러보는 중이에요 · 로그인하기</span>
         <ChevronRight size={16} aria-hidden />
       </button>

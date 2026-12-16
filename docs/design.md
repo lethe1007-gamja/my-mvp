@@ -195,7 +195,7 @@
 | 3 | 다크 지원 | 라이트로 먼저 가고 나중에 검토 |
 | 4 | 말투·문구 | 와이어프레임 문구 우선 (decisions) |
 | 5 | 포인트 색 | 냉동 배지처럼 색이 필요했던 자리. 지금은 흑백(칩 + 선 아이콘)으로 감 |
-| 6 | 코드 적용 | ✅ 2026-12-16 적용 : 토큰은 `app/globals.css`, Pretendard는 `app/layout.tsx`, 부품은 `components/ui.tsx`. `Popup`은 아래 시트로 바뀜(이름은 그대로). Lucide(`lucide-react`) 설치, 하단 탭바 아이콘 교체(홈 House · 랜덤 Shuffle · 제철 Carrot · 기록 NotebookText · 프로필 User). ✅ 12-16 화면 안 글자 기호·이모지(‹ › ✓ × − + ☆ 👍 👎 🚫 🔗)도 Lucide로 교체. 남은 것 : 화면 파일 안의 개별 색 정리 |
+| 6 | 코드 적용 | ✅ 2026-12-16 적용 : 토큰은 `app/globals.css`, Pretendard는 `app/layout.tsx`, 부품은 `components/ui.tsx`. `Popup`은 아래 시트로 바뀜(이름은 그대로). Lucide(`lucide-react`) 설치, 하단 탭바 아이콘 교체(홈 House · 랜덤 Shuffle · 제철 Carrot · 기록 NotebookText · 프로필 User). ✅ 12-16 화면 안 글자 기호·이모지(‹ › ✓ × − + ☆ 👍 👎 🚫 🔗)도 Lucide로 교체. ✅ 12-16 화면 파일 색 이름 정리 : `neutral-*`·`red-*` 277곳을 `gray-*`·`primary`·`error`·`error-soft`로 바꿈(보이는 색은 그대로). 와이어프레임·시안 폴더만 옛 이름을 씀 |
 
 ## 8. 하지 말 것 (고르지 않은 선택지)
 
@@ -220,6 +220,7 @@
 - **버튼 글자** : 핵심 버튼 글자를 16px·20px로 하지 않음
 - **완료** : 초록 같은 색을 더하지 않음. 완료를 검정 면으로 표시하지 않음 (고른 것과 헷갈림)
 - **회색** : 7단계 밖의 회색을 새로 만들지 않음
+- **색 이름** : 화면 코드에 Tailwind 기본 색 이름(`neutral-*`·`red-*`·`slate-*` 등)을 쓰지 않음. `gray-50~900`·`primary`·`error`·`error-soft`만 씀 (12-16)
 - **아이콘** : 속 채운 면 아이콘, Tabler·Phosphor 같은 다른 묶음을 섞지 않음
 - **추가 카드** : 점선 테두리를 쓰지 않음
 - **진행** : 점으로 진행을 표시하지 않음

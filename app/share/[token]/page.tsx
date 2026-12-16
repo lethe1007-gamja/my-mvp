@@ -41,7 +41,7 @@ async function Share({ token }: { token: string }) {
         <Header title="공유" />
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
           <p className="font-semibold">{s.status === "expired" ? "기간이 지난 링크예요" : "링크를 찾을 수 없어요"}</p>
-          <p className="text-xs text-neutral-500">{s.status === "expired" ? "오늘 저녁 공유는 그날, 주말 공유는 그 주 일요일까지 볼 수 있어요" : "주소를 다시 확인해 주세요"}</p>
+          <p className="text-xs text-gray-600">{s.status === "expired" ? "오늘 저녁 공유는 그날, 주말 공유는 그 주 일요일까지 볼 수 있어요" : "주소를 다시 확인해 주세요"}</p>
           <div className="w-full pt-2">
             <LinkBtn href="/">허들링 클럽 둘러보기</LinkBtn>
           </div>
@@ -71,7 +71,7 @@ async function Share({ token }: { token: string }) {
                   <p className="text-sm font-semibold">{r.name}</p>
                   <Tags items={recipeTags(r)} />
                 </div>
-                <span className="shrink-0 text-xs text-neutral-500">레시피<Arrow /></span>
+                <span className="shrink-0 text-xs text-gray-600">레시피<Arrow /></span>
               </div>
             </Card>
           </Link>
@@ -82,14 +82,14 @@ async function Share({ token }: { token: string }) {
             {lines.map((l) => (
               <li key={l.id} className="flex items-baseline justify-between gap-2 text-sm">
                 <span>
-                  {l.name} {l.amount && <span className="text-neutral-500">{l.amount}</span>}
+                  {l.name} {l.amount && <span className="text-gray-600">{l.amount}</span>}
                 </span>
-                {recipes.length > 1 && <span className="shrink-0 text-[11px] text-neutral-400">{l.menus.join(" · ")}</span>}
+                {recipes.length > 1 && <span className="shrink-0 text-[11px] text-gray-500">{l.menus.join(" · ")}</span>}
               </li>
             ))}
           </ul>
         </Card>
-        <p className="text-[11px] text-neutral-400">알레르기는 확인용 안내이며 최종 확인은 직접 해 주세요 · 이 링크는 {untilLabel(s.expires_at)}까지 볼 수 있어요</p>
+        <p className="text-[11px] text-gray-500">알레르기는 확인용 안내이며 최종 확인은 직접 해 주세요 · 이 링크는 {untilLabel(s.expires_at)}까지 볼 수 있어요</p>
       </div>
     </>
   );

@@ -52,7 +52,7 @@ export default function RecipeActions({
   }
 
   return (
-    <div className="flex shrink-0 gap-2 border-t border-neutral-200 p-4">
+    <div className="flex shrink-0 gap-2 border-t border-gray-200 p-4">
       <ScrapButton recipeId={id} on={scraped} guest={guest} onToast={flash} />
       {shareOnly && (
         <div className="flex-1">

@@ -69,7 +69,7 @@ export default function InviteCard({ full, code: code0, expiresAt: exp0 }: { ful
       <>
         <Card>
           <p className="text-sm font-semibold">우리 집이 다 찼어요</p>
-          <p className="mt-1 text-xs text-neutral-500">두 사람이 모두 들어와서 초대 코드는 숨겼어요</p>
+          <p className="mt-1 text-xs text-gray-600">두 사람이 모두 들어와서 초대 코드는 숨겼어요</p>
         </Card>
         <LinkBtn href="/home" ghost>
           홈으로
@@ -77,20 +77,20 @@ export default function InviteCard({ full, code: code0, expiresAt: exp0 }: { ful
       </>
     );
 
-  const off = expired ? "text-neutral-400 line-through" : "";
+  const off = expired ? "text-gray-500 line-through" : "";
   return (
     <>
-      <p className="text-sm text-neutral-600">링크를 메신저로 보내 주세요. 링크가 안 되면 코드를 불러 줘도 돼요</p>
+      <p className="text-sm text-gray-600">링크를 메신저로 보내 주세요. 링크가 안 되면 코드를 불러 줘도 돼요</p>
       <Card>
-        <p className="text-[11px] text-neutral-400">초대 링크</p>
+        <p className="text-[11px] text-gray-500">초대 링크</p>
         <p className={"truncate text-sm " + off}>{link || "만드는 중…"}</p>
       </Card>
       <Card>
-        <p className="text-[11px] text-neutral-400">초대 코드</p>
+        <p className="text-[11px] text-gray-500">초대 코드</p>
         <p className={"text-2xl font-semibold tracking-[0.3em] " + off}>{code ?? "······"}</p>
-        {exp && <p className={"mt-1 text-[11px] " + (expired ? "text-red-500" : "text-neutral-500")}>{expired ? "기간이 지났어요 · 새 코드를 만들어 주세요" : untilText(exp)}</p>}
+        {exp && <p className={"mt-1 text-[11px] " + (expired ? "text-error" : "text-gray-600")}>{expired ? "기간이 지났어요 · 새 코드를 만들어 주세요" : untilText(exp)}</p>}
       </Card>
-      <p className="text-[11px] text-neutral-400">만든 날부터 7일 동안 쓸 수 있어요 · 새로 만들면 이전 코드와 링크는 안 돼요</p>
+      <p className="text-[11px] text-gray-500">만든 날부터 7일 동안 쓸 수 있어요 · 새로 만들면 이전 코드와 링크는 안 돼요</p>
       {code && !expired && (
         <>
           <Btn disabled={busy} onClick={copy}>

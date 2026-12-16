@@ -82,7 +82,7 @@ export default function LikesPicker({
     <>
       <div ref={top} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
         <Progress step={onMe ? 1 : 2} total={2} />
-        {joined && onMe && <p className="rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">{josa(pn, "이", "가")} 적어 둔 내 칸이에요. 맞는지 확인하고 고쳐 주세요</p>}
+        {joined && onMe && <p className="rounded-lg bg-gray-200 p-2 text-xs text-gray-600">{josa(pn, "이", "가")} 적어 둔 내 칸이에요. 맞는지 확인하고 고쳐 주세요</p>}
         <div className="pt-1">
           <p className="text-xs text-gray-600">{onMe ? "나의 입맛" : `${pn}의 입맛`}</p>
           <h2 className="mt-1 text-lg font-semibold leading-snug">{onMe ? "나는 어떤 메뉴를 자주 먹나요?" : `${pnTopic} 어떤 메뉴를 자주 먹나요?`}</h2>
@@ -91,23 +91,23 @@ export default function LikesPicker({
           </p>
         </div>
 
-        {readOnly && <p className="rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">{josa(pn, "이", "가")} 직접 고른 칸이라 보기만 할 수 있어요</p>}
+        {readOnly && <p className="rounded-lg bg-gray-200 p-2 text-xs text-gray-600">{josa(pn, "이", "가")} 직접 고른 칸이라 보기만 할 수 있어요</p>}
 
         <div className="grid grid-cols-3 gap-2">
           {kinds.map((k) => {
             const on = cur.has(k.id);
             return (
               <button key={k.id} onClick={() => toggle(k.id)} className="text-left" disabled={readOnly}>
-                <div className={"relative flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-neutral-100 " + (on ? "ring-2 ring-neutral-800" : "")}>
+                <div className={"relative flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-gray-200 " + (on ? "ring-2 ring-gray-900" : "")}>
                   {k.image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={k.image_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
                   ) : (
-                    <span className="px-1 text-center text-xs text-neutral-500">{k.name}</span>
+                    <span className="px-1 text-center text-xs text-gray-600">{k.name}</span>
                   )}
-                  {on && <div className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-neutral-800 text-white"><Check size={14} aria-hidden /></div>}
+                  {on && <div className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white"><Check size={14} aria-hidden /></div>}
                 </div>
-                <p className={"mt-1 text-xs " + (on ? "font-semibold text-neutral-900" : "text-neutral-600")}>{k.name}</p>
+                <p className={"mt-1 text-xs " + (on ? "font-semibold text-gray-900" : "text-gray-600")}>{k.name}</p>
               </button>
             );
           })}
@@ -118,7 +118,7 @@ export default function LikesPicker({
             {pn} 칸은 나중에 채울게요 ({josa(pn, "이", "가")} 들어와서 직접 적어도 돼요)
           </button>
         )}
-        {error && <p className="rounded-lg bg-red-50 p-2 text-xs text-red-600">{error}</p>}
+        {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
       </div>
       <div className="space-y-3 p-4">
         {onMe ? (

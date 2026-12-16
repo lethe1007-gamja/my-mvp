@@ -48,7 +48,7 @@ async function Body() {
     <>
       <MarkSeen />
       {n.items.length === 0 ? (
-        <p className="p-6 text-center text-sm text-neutral-500">
+        <p className="p-6 text-center text-sm text-gray-600">
           새 알림이 없어요
         </p>
       ) : (
@@ -65,7 +65,7 @@ async function Body() {
           />
         </>
       )}
-      <p className="px-4 py-3 text-[11px] text-neutral-400">
+      <p className="px-4 py-3 text-[11px] text-gray-500">
         우리 집에서 한 일 전체는 기록에서 볼 수 있어요
       </p>
     </>
@@ -84,21 +84,21 @@ function List({
   if (items.length === 0) return null;
   return (
     <section>
-      <p className="px-4 pb-1 pt-4 text-[11px] font-semibold text-neutral-500">
+      <p className="px-4 pb-1 pt-4 text-[11px] font-semibold text-gray-600">
         {title}
       </p>
-      <ul className="divide-y divide-neutral-100">
+      <ul className="divide-y divide-gray-200">
         {items.map((i) => (
           <li key={i.key}>
             <Link href={i.href} className="flex items-start gap-3 px-4 py-3">
               <span
                 className={
                   "mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full " +
-                  (isNew(i.at, seenAt) ? "bg-red-500" : "bg-neutral-300")
+                  (isNew(i.at, seenAt) ? "bg-error" : "bg-gray-300")
                 }
               />
               <span className="min-w-0 flex-1 text-sm">{i.text}</span>
-              <span className="shrink-0 text-[11px] text-neutral-400">
+              <span className="shrink-0 text-[11px] text-gray-500">
                 {ago(i.at)}
               </span>
             </Link>

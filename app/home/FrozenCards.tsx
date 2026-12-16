@@ -33,8 +33,8 @@ export default function FrozenCards({ items }: { items: FrozenItem[] }) {
   return (
     <Card>
       <div className="flex items-center justify-between">
-        <p className="text-[11px] text-neutral-400">이번 주 담아 둔 주말 메뉴</p>
-        <button className="text-[11px] text-neutral-500 underline" onClick={() => setFix(!fix)}>
+        <p className="text-[11px] text-gray-500">이번 주 담아 둔 주말 메뉴</p>
+        <button className="text-[11px] text-gray-600 underline" onClick={() => setFix(!fix)}>
           {fix ? "닫기" : "수 고치기"}
         </button>
       </div>
@@ -49,24 +49,24 @@ export default function FrozenCards({ items }: { items: FrozenItem[] }) {
                 </Link>
                 <div className="mt-1 flex flex-wrap gap-1">
                   {Array.from({ length: i.stored }, (_, k) => (
-                    <span key={k} className={"h-1.5 w-5 rounded-full " + (k < i.eaten ? "bg-neutral-800" : "bg-neutral-300")} />
+                    <span key={k} className={"h-1.5 w-5 rounded-full " + (k < i.eaten ? "bg-primary" : "bg-gray-300")} />
                   ))}
                 </div>
-                <p className="mt-1 text-[11px] text-neutral-500">{left > 0 ? `담아 둔 ${i.stored}번 중 ${i.eaten}번 먹음 · 남은 ${left}번` : <>{i.stored}번 다 먹었어요 <Tick /></>}</p>
+                <p className="mt-1 text-[11px] text-gray-600">{left > 0 ? `담아 둔 ${i.stored}번 중 ${i.eaten}번 먹음 · 남은 ${left}번` : <>{i.stored}번 다 먹었어요 <Tick /></>}</p>
               </div>
               {left > 0 ? (
-                <button disabled={busy} onClick={() => eat(i, 1)} className="shrink-0 rounded-lg bg-neutral-800 px-3 py-2 text-xs text-white disabled:opacity-50">
+                <button disabled={busy} onClick={() => eat(i, 1)} className="shrink-0 rounded-lg bg-primary px-3 py-2 text-xs text-white disabled:opacity-50">
                   꺼내 먹었어요 +1
                 </button>
               ) : (
-                <span className="shrink-0 rounded-lg bg-neutral-100 px-3 py-2 text-xs text-neutral-500">다 먹음</span>
+                <span className="shrink-0 rounded-lg bg-gray-200 px-3 py-2 text-xs text-gray-600">다 먹음</span>
               )}
             </div>
           );
         })}
       </div>
       {fix && (
-        <div className="mt-3 space-y-2 border-t border-neutral-200 pt-3">
+        <div className="mt-3 space-y-2 border-t border-gray-200 pt-3">
           {items.map((i) => (
             <div key={i.id} className="flex items-center justify-between text-xs">
               <span>{i.name} · 꺼내 먹은 번 수</span>

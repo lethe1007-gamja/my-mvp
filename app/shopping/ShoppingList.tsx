@@ -35,8 +35,8 @@ export default function ShoppingList({ tab, lines, menus }: { tab: "weekend" | "
       <label key={key} className="flex cursor-pointer items-start gap-2 py-1.5 text-sm">
         <input type="checkbox" className="mt-1" checked={on} onChange={() => toggle(id)} />
         <span className="flex-1">
-          <span className={on ? "text-neutral-400 line-through" : ""}>{label}</span>
-          {sub && <span className="block text-[11px] text-neutral-400">{sub}</span>}
+          <span className={on ? "text-gray-500 line-through" : ""}>{label}</span>
+          {sub && <span className="block text-[11px] text-gray-500">{sub}</span>}
         </span>
       </label>
     );
@@ -48,7 +48,7 @@ export default function ShoppingList({ tab, lines, menus }: { tab: "weekend" | "
         <p className="text-sm font-semibold">
           {tab === "today" ? "오늘 저녁" : "주말 밀프렙"} 결정 메뉴 {menus.length}개
         </p>
-        <p className="mt-0.5 text-[11px] text-neutral-500">
+        <p className="mt-0.5 text-[11px] text-gray-600">
           {menus.map((m) => m.name).join(" + ")} · {checked.size}/{lines.length} 담음
         </p>
       </div>
@@ -56,7 +56,7 @@ export default function ShoppingList({ tab, lines, menus }: { tab: "weekend" | "
       {allDone && (
         <Card>
           <p className="text-sm font-semibold">장보기 끝! 다 샀어요</p>
-          <p className="mt-0.5 text-xs text-neutral-500">{tab === "weekend" ? "다 만들면 주말 밀프렙 탭에서 담아 둔 번 수를 적어 주세요" : "맛있게 만들어 드세요"}</p>
+          <p className="mt-0.5 text-xs text-gray-600">{tab === "weekend" ? "다 만들면 주말 밀프렙 탭에서 담아 둔 번 수를 적어 주세요" : "맛있게 만들어 드세요"}</p>
           <div className="mt-2">
             <LinkBtn href={tab === "today" ? "/home" : "/home?tab=weekend"} ghost>
               홈으로
@@ -72,7 +72,7 @@ export default function ShoppingList({ tab, lines, menus }: { tab: "weekend" | "
             ["menu", "메뉴별"],
           ] as const
         ).map(([k, l]) => (
-          <button key={k} onClick={() => setView(k)} className={"rounded-full px-3 py-1 text-xs " + (view === k ? "bg-neutral-800 text-white" : "border border-neutral-300 text-neutral-500")}>
+          <button key={k} onClick={() => setView(k)} className={"rounded-full px-3 py-1 text-xs " + (view === k ? "bg-primary text-white" : "border border-gray-300 text-gray-600")}>
             {l}
           </button>
         ))}
@@ -84,15 +84,15 @@ export default function ShoppingList({ tab, lines, menus }: { tab: "weekend" | "
         <div className="space-y-3">
           {menus.map((m) => (
             <div key={m.name}>
-              <p className="text-[11px] text-neutral-400">{m.name}</p>
+              <p className="text-[11px] text-gray-500">{m.name}</p>
               {m.items.map((it) => row(m.name + ":" + it.id, it.id, it.text))}
             </div>
           ))}
         </div>
       )}
 
-      {error && <p className="rounded-lg bg-red-50 p-2 text-xs text-red-600">{error}</p>}
-      <p className="text-[11px] text-neutral-400">같은 재료는 합쳐서 보여요 · 두 사람이 같은 체크 상태를 봐요</p>
+      {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
+      <p className="text-[11px] text-gray-500">같은 재료는 합쳐서 보여요 · 두 사람이 같은 체크 상태를 봐요</p>
     </>
   );
 }

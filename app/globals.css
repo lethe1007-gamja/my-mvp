@@ -23,8 +23,9 @@
   --background: var(--gray-100);
   --foreground: var(--gray-900);
 
-  /* 화면 코드에 이미 쓰인 Tailwind 색 이름(white, neutral-*, red-*)을 우리 토큰으로 이어 줘요.
-     그래서 화면 파일을 하나씩 고치지 않아도 전체가 같은 색을 써요. */
+  /* Tailwind 기본 색 이름(neutral-*, red-*)을 우리 토큰으로 이어 줘요.
+     2026-12-16 화면 파일은 모두 gray-*·primary·error 이름으로 바꿈. 지금은 와이어프레임·시안(app/wireframe*, app/drafts)만 이 이름을 써요.
+     새 코드에서는 neutral-*·red-*를 쓰지 않아요. */
   --color-white: var(--gray-0);
   --color-neutral-50: var(--gray-50);
   --color-neutral-100: var(--gray-200); /* 화면 코드에서 "옅은 면"으로 쓰임. 바탕(gray-100)과 같으면 안 보여서 한 단계 진하게 */
@@ -56,6 +57,7 @@
   --color-gray-900: var(--gray-900);
   --color-primary: var(--gray-900);
   --color-error: var(--error);
+  --color-error-soft: var(--error-soft); /* 오류 상자 바탕 */
 
   /* 모서리 (design.md 6장) */
   --radius-card: 20px;  /* 카드·시트 */

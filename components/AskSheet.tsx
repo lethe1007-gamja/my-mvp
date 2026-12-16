@@ -43,14 +43,14 @@ export default function AskSheet({
   return (
     <Sheet open={recipe !== null} onClose={() => !busy && onClose()}>
       <p className="text-sm font-semibold">{recipe?.name} 물어보기</p>
-      <p className="text-[11px] text-neutral-500">{recipe?.tab === "weekend" ? "상대가 고르면 주말 밀프렙 맨 위에 보여요" : "상대가 답하면 홈 맨 위에 보여요"}</p>
+      <p className="text-[11px] text-gray-600">{recipe?.tab === "weekend" ? "상대가 고르면 주말 밀프렙 맨 위에 보여요" : "상대가 답하면 홈 맨 위에 보여요"}</p>
       <Btn disabled={busy} onClick={() => send("share")}>
         카카오톡·메신저로 물어보기
       </Btn>
       <Btn ghost disabled={busy} onClick={() => send("copy")}>
         링크 복사
       </Btn>
-      <p className="pt-1 text-[11px] text-neutral-400">링크를 받은 사람은 로그인 없이 마음에 드는 걸 고를 수 있어요</p>
+      <p className="pt-1 text-[11px] text-gray-500">링크를 받은 사람은 로그인 없이 마음에 드는 걸 고를 수 있어요</p>
     </Sheet>
   );
 }

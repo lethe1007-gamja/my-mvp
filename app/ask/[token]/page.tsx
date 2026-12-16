@@ -48,13 +48,13 @@ async function Ask({ token }: { token: string }) {
         {a.status === "answered" && (
           <>
             <p className="font-semibold">이미 답한 질문이에요</p>
-            <p className="text-xs text-neutral-500">답은 한 번만 보낼 수 있어요</p>
+            <p className="text-xs text-gray-600">답은 한 번만 보낼 수 있어요</p>
           </>
         )}
         {a.status === "closed" && (
           <>
             <p className="font-semibold">새 질문이 있어요</p>
-            <p className="text-xs text-neutral-500">{whoGa} 다시 물어봐서 이 질문은 닫혔어요</p>
+            <p className="text-xs text-gray-600">{whoGa} 다시 물어봐서 이 질문은 닫혔어요</p>
             {a.latest_token && (
               <div className="w-full pt-2">
                 <LinkBtn href={`/ask/${a.latest_token}`}>새 질문 보기</LinkBtn>
@@ -65,7 +65,7 @@ async function Ask({ token }: { token: string }) {
         {a.status === "expired" && (
           <>
             <p className="font-semibold">기간이 지난 링크예요</p>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-gray-600">
               {a.tab === "today" ? "오늘 저녁" : "주말"} 질문은 {until} 답할 수 있어요 · {who}에게 다시 물어봐 달라고 해 주세요
             </p>
           </>

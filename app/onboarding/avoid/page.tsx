@@ -31,7 +31,7 @@ async function Picker({ joined: fromInvite, fromProfile }: { joined: boolean; fr
   const joined = Boolean(theirs.user_id);
   return (
     <>
-    {fromInvite && <p className="mx-4 mt-4 rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">상대가 적어 둔 내 칸이에요. 알레르기는 꼭 직접 확인해 주세요</p>}
+    {fromInvite && <p className="mx-4 mt-4 rounded-lg bg-gray-200 p-2 text-xs text-gray-600">상대가 적어 둔 내 칸이에요. 알레르기는 꼭 직접 확인해 주세요</p>}
     <AvoidPicker
       guest={guest}
       fromProfile={fromProfile}

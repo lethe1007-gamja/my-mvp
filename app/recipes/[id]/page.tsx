@@ -64,29 +64,29 @@ async function Recipe({ id }: { id: string }) {
       <BackHeader title={TITLE[r.kind] ?? "레시피"} />
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
         {/* 사진이 없으면 이름 그림 (D6) */}
-        <div className="relative flex h-44 items-center justify-center overflow-hidden rounded-lg bg-neutral-200">
+        <div className="relative flex h-44 items-center justify-center overflow-hidden rounded-lg bg-gray-200">
           {r.image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={r.image_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
           ) : (
-            <span className="px-4 text-center text-lg font-semibold text-neutral-500">{r.name}</span>
+            <span className="px-4 text-center text-lg font-semibold text-gray-600">{r.name}</span>
           )}
         </div>
         <div>
           <p className="text-lg font-semibold">{r.name}</p>
           <Tags items={recipeTags(r)} />
         </div>
-        <div className="rounded-lg bg-neutral-100 p-2 text-[11px] text-neutral-600">
-          <p className="font-semibold text-neutral-800">들어 있는 알레르기 : {allergens.length ? allergens.join(", ") : "없음"}</p>
+        <div className="rounded-lg bg-gray-200 p-2 text-[11px] text-gray-600">
+          <p className="font-semibold text-gray-900">들어 있는 알레르기 : {allergens.length ? allergens.join(", ") : "없음"}</p>
           <p className="mt-0.5">알레르기 재료는 확인용 안내예요. 최종 확인은 직접 해 주세요</p>
         </div>
         <section>
           <p className="mb-1 text-sm font-semibold">재료{r.servings ? ` (${r.servings}번 분량)` : ""}</p>
-          <ul className="divide-y divide-neutral-200 text-sm">
+          <ul className="divide-y divide-gray-200 text-sm">
             {ings.map((i, n) => (
               <li key={n} className="flex justify-between py-1.5">
                 <span>{i.ingredients?.name}</span>
-                <span className="text-neutral-500">
+                <span className="text-gray-600">
                   {[i.amount, i.unit].filter((v) => v !== null && v !== "").join("")}
                   {i.note ? ` (${i.note})` : ""}
                 </span>
@@ -98,8 +98,8 @@ async function Recipe({ id }: { id: string }) {
           <p className="mb-1 text-sm font-semibold">만드는 법</p>
           <ol className="space-y-2 text-sm">
             {steps.map((s, n) => (
-              <li key={n} className="flex gap-2 rounded-lg bg-neutral-100 p-2">
-                <span className="w-5 shrink-0 font-semibold text-neutral-500">{n + 1}</span>
+              <li key={n} className="flex gap-2 rounded-lg bg-gray-200 p-2">
+                <span className="w-5 shrink-0 font-semibold text-gray-600">{n + 1}</span>
                 <span>{s}</span>
               </li>
             ))}
@@ -108,10 +108,10 @@ async function Recipe({ id }: { id: string }) {
         {r.storage && (
           <section>
             <p className="mb-1 text-sm font-semibold">보관·해동</p>
-            <p className="rounded-lg bg-neutral-100 p-2 text-sm text-neutral-700">{r.storage}</p>
+            <p className="rounded-lg bg-gray-200 p-2 text-sm text-gray-900">{r.storage}</p>
           </section>
         )}
-        <p className="text-[11px] text-neutral-400">
+        <p className="text-[11px] text-gray-500">
           출처 :{" "}
           {r.source_url ? (
             <a href={r.source_url} className="underline" target="_blank" rel="noreferrer">
@@ -136,7 +136,7 @@ function NotFound() {
       <BackHeader title="레시피" />
       <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
         <p className="font-semibold">레시피를 찾을 수 없어요</p>
-        <p className="text-xs text-neutral-500">지워졌거나 아직 공개되지 않은 레시피예요</p>
+        <p className="text-xs text-gray-600">지워졌거나 아직 공개되지 않은 레시피예요</p>
       </div>
     </>
   );

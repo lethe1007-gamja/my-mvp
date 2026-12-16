@@ -14,7 +14,7 @@ export default function TabBar({ tab }: { tab: "today" | "weekend" }) {
   const [shown, setShown] = useOptimistic(tab);
   const [pending, start] = useTransition();
   return (
-    <div className="flex rounded-xl bg-neutral-100 p-1" aria-busy={pending}>
+    <div className="flex rounded-xl bg-gray-200 p-1" aria-busy={pending}>
       {TABS.map(([key, label, href]) => (
         <button
           key={key}
@@ -25,7 +25,7 @@ export default function TabBar({ tab }: { tab: "today" | "weekend" }) {
               router.push(href);
             })
           }
-          className={"flex-1 rounded-lg py-2 text-center text-sm " + (shown === key ? "bg-white font-semibold shadow-sm" : "text-neutral-500")}
+          className={"flex-1 rounded-lg py-2 text-center text-sm " + (shown === key ? "bg-white font-semibold shadow-sm" : "text-gray-600")}
         >
           {label}
         </button>

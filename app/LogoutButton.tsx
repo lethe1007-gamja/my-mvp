@@ -12,7 +12,7 @@ export default function LogoutButton() {
         router.replace("/login?out=1");
         router.refresh();
       }}
-      className="text-xs text-neutral-500 underline"
+      className="text-xs text-gray-600 underline"
     >
       로그아웃
     </button>

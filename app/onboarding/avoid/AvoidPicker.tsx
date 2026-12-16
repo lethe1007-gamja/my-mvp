@@ -95,7 +95,7 @@ export default function AvoidPicker({
       <div className="flex flex-1 flex-col justify-center gap-4 p-6 text-center">
         <Box label="두 사람 일러스트" h="h-28" />
         <p className="font-semibold">상대도 초대할까요?</p>
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-gray-600">
           같이 쓰면 두 사람 입맛을 함께 거르고, 같은 기록을 봐요.
           <br />
           혼자서도 다 쓸 수 있어요
@@ -127,12 +127,12 @@ export default function AvoidPicker({
     <>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
         <p className="text-sm font-semibold">싫어하거나 못 먹는 것, 알레르기를 골라 주세요</p>
-        <div className="grid grid-cols-2 rounded-lg bg-neutral-100 p-1 text-xs">
+        <div className="grid grid-cols-2 rounded-lg bg-gray-200 p-1 text-xs">
           {(["me", "you"] as const).map((w) => (
             <button
               key={w}
               onClick={() => setWho(w)}
-              className={"rounded-md py-1.5 " + (who === w ? "bg-white font-semibold text-neutral-900 shadow-sm" : "text-neutral-500")}
+              className={"rounded-md py-1.5 " + (who === w ? "bg-white font-semibold text-gray-900 shadow-sm" : "text-gray-600")}
             >
               {w === "me" ? "나" : pn} ({avoid[w].size + allg[w].size})
             </button>
@@ -140,22 +140,22 @@ export default function AvoidPicker({
         </div>
 
         {who === "you" && skipPartner ? (
-          <p className="rounded-lg bg-neutral-100 p-3 text-xs text-neutral-500">상대 칸은 나중에 채워요. 상대가 들어와서 직접 골라도 돼요</p>
+          <p className="rounded-lg bg-gray-200 p-3 text-xs text-gray-600">상대 칸은 나중에 채워요. 상대가 들어와서 직접 골라도 돼요</p>
         ) : (
           <>
-            {avoidRO && <p className="rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">못 먹는 것은 {josa(pn, "이", "가")} 직접 고른 칸이라 보기만 할 수 있어요</p>}
+            {avoidRO && <p className="rounded-lg bg-gray-200 p-2 text-xs text-gray-600">못 먹는 것은 {josa(pn, "이", "가")} 직접 고른 칸이라 보기만 할 수 있어요</p>}
             {groups.map((g) => (
               <div key={g} className="space-y-1.5">
-                <p className="text-[11px] text-neutral-400">{g}</p>
+                <p className="text-[11px] text-gray-500">{g}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {items.filter((i) => i.grp === g).map((i) => chip(i.name, avoid[who].has(i.id), () => toggleAvoid(i.id), avoidRO))}
                 </div>
               </div>
             ))}
-            <div className="space-y-1.5 border-t border-neutral-200 pt-3">
+            <div className="space-y-1.5 border-t border-gray-200 pt-3">
               <p className="text-xs font-semibold">알레르기 (재료)</p>
-              <p className="text-[11px] text-neutral-400">식약처 알레르기 표시 대상 기준. 고르면 그 재료가 든 메뉴는 절대 추천하지 않아요</p>
-              {allgRO && <p className="rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">알레르기는 {josa(pn, "이", "가")} 직접 고른 칸이라 보기만 할 수 있어요</p>}
+              <p className="text-[11px] text-gray-500">식약처 알레르기 표시 대상 기준. 고르면 그 재료가 든 메뉴는 절대 추천하지 않아요</p>
+              {allgRO && <p className="rounded-lg bg-gray-200 p-2 text-xs text-gray-600">알레르기는 {josa(pn, "이", "가")} 직접 고른 칸이라 보기만 할 수 있어요</p>}
               <div className="flex flex-wrap gap-1.5">
                 {allergens.map((a) => chip(ALLERGEN_HINT[a] ?? a, allg[who].has(a), () => toggleAllg(a), allgRO))}
               </div>
@@ -164,12 +164,12 @@ export default function AvoidPicker({
         )}
 
         {!partnerAllLocked && (
-          <label className="flex items-center gap-2 text-xs text-neutral-500">
+          <label className="flex items-center gap-2 text-xs text-gray-600">
             <input type="checkbox" checked={skipPartner} onChange={(e) => setSkipPartner(e.target.checked)} /> 상대 칸은 나중에 (상대가 들어와서 직접 적어도 돼요)
           </label>
         )}
-        <p className="text-[11px] text-neutral-400">확인용 안내이며 최종 확인은 직접 해 주세요</p>
-        {error && <p className="rounded-lg bg-red-50 p-2 text-xs text-red-600">{error}</p>}
+        <p className="text-[11px] text-gray-500">확인용 안내이며 최종 확인은 직접 해 주세요</p>
+        {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
       </div>
       <div className="p-4">
         <Btn onClick={save} disabled={saving}>

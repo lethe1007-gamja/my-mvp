@@ -27,9 +27,9 @@ export default function Page() {
 
 function Row({ href, title, sub }: { href: string; title: string; sub: string }) {
   return (
-    <Link href={href} className="block rounded-xl border border-neutral-200 bg-white p-3">
+    <Link href={href} className="block rounded-xl border border-gray-200 bg-white p-3">
       <p className="text-sm font-semibold">{title}<Arrow /></p>
-      <p className="text-xs text-neutral-500">{sub}</p>
+      <p className="text-xs text-gray-600">{sub}</p>
     </Link>
   );
 }
@@ -40,7 +40,7 @@ async function Body() {
     return (
       <Card>
         <p className="text-sm font-semibold">비회원으로 쓰는 중이에요</p>
-        <p className="mt-1 text-xs text-neutral-500">입맛은 이 기기에만 저장돼요. 로그인하면 그대로 가져가요</p>
+        <p className="mt-1 text-xs text-gray-600">입맛은 이 기기에만 저장돼요. 로그인하면 그대로 가져가요</p>
         <div className="mt-3">
           <LinkBtn href="/login">로그인·회원가입</LinkBtn>
         </div>
@@ -55,18 +55,18 @@ async function Body() {
 
   return (
     <>
-      <Link href="/profile/edit" className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-white p-3">
+      <Link href="/profile/edit" className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3">
         <Avatar label={avatarLabel(me?.avatar)} />
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{me?.name || "부르는 이름 없음"}</p>
-          <p className="text-xs text-neutral-500">이미지·부르는 이름 고르기<Arrow /></p>
+          <p className="text-xs text-gray-600">이미지·부르는 이름 고르기<Arrow /></p>
         </div>
       </Link>
 
       <Scraps />
 
       <Row href="/onboarding/likes?from=profile" title="내 입맛" sub={`나 : ${count(me)}`} />
-      <p className="-mt-1 px-1 text-[11px] text-neutral-400">
+      <p className="-mt-1 px-1 text-[11px] text-gray-500">
         {youName} : {count(you)} · {youName} 칸도 고칠 수 있지만, 본인이 직접 고친 칸은 보기만 돼요
       </p>
 
@@ -75,27 +75,27 @@ async function Body() {
         {joined ? (
           <div className="mt-2 flex items-center gap-2">
             <Avatar label={avatarLabel(you?.avatar)} size="h-9 w-9" />
-            <p className="text-xs text-neutral-500">상대와 연결됨 (2/2)</p>
+            <p className="text-xs text-gray-600">상대와 연결됨 (2/2)</p>
           </div>
         ) : (
           <div className="mt-2 space-y-2">
-            <p className="text-xs text-neutral-500">아직 혼자예요 (1/2)</p>
+            <p className="text-xs text-gray-600">아직 혼자예요 (1/2)</p>
             <LinkBtn href="/invite">초대 링크·코드 보기</LinkBtn>
             <LinkBtn href="/join" ghost>
               받은 초대 코드 입력
             </LinkBtn>
           </div>
         )}
-        <p className="mt-2 text-[11px] text-neutral-400">연결 끊기는 다음 단계</p>
+        <p className="mt-2 text-[11px] text-gray-500">연결 끊기는 다음 단계</p>
       </Card>
 
       <div className="space-y-1 pt-6 text-center">
-        <p className="text-[11px] text-neutral-400">{user?.email}</p>
+        <p className="text-[11px] text-gray-500">{user?.email}</p>
         <div className="flex justify-center gap-4">
           <LogoutButton />
           <LeaveButton partner={joined ? youName : null} />
         </div>
-        <p className="text-[11px] text-neutral-400">탈퇴하면 내 입맛·스크랩이 지워져요 · 우리 집 기록은 “떠난 사람”으로 상대에게 남아요</p>
+        <p className="text-[11px] text-gray-500">탈퇴하면 내 입맛·스크랩이 지워져요 · 우리 집 기록은 “떠난 사람”으로 상대에게 남아요</p>
       </div>
     </>
   );
@@ -110,11 +110,11 @@ async function Scraps() {
     <Card>
       <p className="text-sm font-semibold">스크랩한 레시피 ({list.length})</p>
       {list.length === 0 ? (
-        <p className="mt-1 text-xs text-neutral-500">레시피 화면이나 랜덤 메뉴에서 <Star size="1em" aria-label="별" className="inline-block align-[-0.15em]" />를 누르면 여기에 쌓여요</p>
+        <p className="mt-1 text-xs text-gray-600">레시피 화면이나 랜덤 메뉴에서 <Star size="1em" aria-label="별" className="inline-block align-[-0.15em]" />를 누르면 여기에 쌓여요</p>
       ) : (
         <div className="mt-2 space-y-1.5">
           {list.map((s) => (
-            <Link key={s.recipe_id} href={`/recipes/${s.recipe_id}`} className="flex items-center gap-2 rounded-lg bg-neutral-100 p-2 text-xs">
+            <Link key={s.recipe_id} href={`/recipes/${s.recipe_id}`} className="flex items-center gap-2 rounded-lg bg-gray-200 p-2 text-xs">
               <Thumb src={s.recipes?.image_url} name="" size="h-8 w-8" />
               <span className="flex-1">{s.recipes?.name}</span>
               <ChevronRight size={16} className="text-gray-500" aria-hidden />

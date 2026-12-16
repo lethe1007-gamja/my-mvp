@@ -20,15 +20,15 @@ export default function LoginPage() {
             <br />
             주말엔 넉넉하게
           </p>
-          <p className="text-sm text-neutral-500">두 사람 입맛에 맞춘 저녁 메뉴</p>
+          <p className="text-sm text-gray-600">두 사람 입맛에 맞춘 저녁 메뉴</p>
         </div>
         <div className="space-y-2">
           <Suspense>
             <LoginButton />
           </Suspense>
           <GuestButton />
-          <p className="text-center text-[11px] text-neutral-400">비회원도 추천·레시피·랜덤 메뉴를 모두 볼 수 있어요</p>
-          <p className="text-center text-[11px] text-neutral-400">
+          <p className="text-center text-[11px] text-gray-500">비회원도 추천·레시피·랜덤 메뉴를 모두 볼 수 있어요</p>
+          <p className="text-center text-[11px] text-gray-500">
             시작하면 이용약관과{" "}
             <Link href="/privacy" className="underline">
               개인정보 처리방침

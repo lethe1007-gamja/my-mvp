@@ -31,21 +31,21 @@ export default function LeaveButton({ partner }: { partner: string | null }) {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="text-xs text-neutral-500 underline">
+      <button type="button" onClick={() => setOpen(true)} className="text-xs text-gray-600 underline">
         탈퇴하기
       </button>
       <Popup open={open} onClose={() => !busy && setOpen(false)}>
         <p className="text-base font-semibold">정말 탈퇴할까요?</p>
-        <ul className="list-disc space-y-1 pb-1 pl-5 text-left text-sm text-neutral-600">
+        <ul className="list-disc space-y-1 pb-1 pl-5 text-left text-sm text-gray-600">
           <li>내 계정·입맛·이미지·부르는 이름이 지워져요</li>
           <li>{partner ? `우리 집 기록은 "떠난 사람"으로 ${partner}에게 남고, 내 자리는 비어요` : "혼자 쓰던 우리 집과 기록도 모두 지워져요"}</li>
           <li>같은 계정으로 다시 가입하면 처음부터 시작해요</li>
         </ul>
-        {error && <p className="rounded-lg bg-red-50 p-2 text-xs text-red-600">{error}</p>}
+        {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
         <Btn onClick={leave} disabled={busy}>
           {busy ? "탈퇴하는 중…" : "탈퇴하기"}
         </Btn>
-        <button type="button" onClick={() => setOpen(false)} disabled={busy} className="w-full py-2 text-sm text-neutral-500">
+        <button type="button" onClick={() => setOpen(false)} disabled={busy} className="w-full py-2 text-sm text-gray-600">
           취소
         </button>
       </Popup>

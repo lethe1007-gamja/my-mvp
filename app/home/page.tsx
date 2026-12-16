@@ -25,7 +25,7 @@ type Seats = Awaited<ReturnType<typeof getViewer>>["seats"];
 export default function Page({ searchParams }: PageProps<"/home">) {
   return (
     <Screen>
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-neutral-200 bg-white px-4">
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-gray-200 bg-white px-4">
         <span className="text-sm font-semibold">우리 집</span>
         <div className="flex items-center gap-2">
           <Suspense>
@@ -86,7 +86,7 @@ async function Body({ tab, debug, legacy }: { tab: Tab; debug: boolean; legacy: 
     <>
       {guest && <GuestBanner />}
       {alone && (
-        <Link href="/invite" className="flex w-full items-center justify-between rounded-lg bg-neutral-100 px-3 py-2 text-xs text-neutral-600">
+        <Link href="/invite" className="flex w-full items-center justify-between rounded-lg bg-gray-200 px-3 py-2 text-xs text-gray-600">
           <span>혼자 쓰는 중이에요 · 상대 초대하기</span>
           <ChevronRight size={16} aria-hidden />
         </Link>
@@ -111,7 +111,7 @@ async function ReviewCard() {
   return (
     <Card>
       <p className="text-sm font-semibold">지난 주말 메뉴 어땠어요?</p>
-      <p className="text-xs text-neutral-500">{round.items.map((i) => i.recipes?.name ?? "메뉴").join(" · ")}</p>
+      <p className="text-xs text-gray-600">{round.items.map((i) => i.recipes?.name ?? "메뉴").join(" · ")}</p>
       <div className="mt-2">
         <LinkBtn href="/review">평가하기</LinkBtn>
       </div>
@@ -209,24 +209,24 @@ function WeekendHint({ names, asking, partner }: { names: string[]; asking: bool
     <Card>
       {names.length > 0 ? (
         <>
-          <p className="text-[11px] text-neutral-400">이번 주말 밀프렙 · 결정 메뉴 {names.length}개</p>
+          <p className="text-[11px] text-gray-500">이번 주말 밀프렙 · 결정 메뉴 {names.length}개</p>
           <p className="mt-0.5 text-sm font-semibold">{names.join(" · ")} 만들어요</p>
-          <p className="mt-0.5 text-[11px] text-neutral-500">다 만들어 담아 두면 평일 저녁엔 여기서 꺼내 먹어요</p>
-          <Link href="/home?tab=weekend" className="mt-2 inline-block text-xs text-neutral-600 underline">
+          <p className="mt-0.5 text-[11px] text-gray-600">다 만들어 담아 두면 평일 저녁엔 여기서 꺼내 먹어요</p>
+          <Link href="/home?tab=weekend" className="mt-2 inline-block text-xs text-gray-600 underline">
             장보기·완료하러 가기<Arrow />
           </Link>
         </>
       ) : asking ? (
         <>
           <p className="text-sm font-semibold">{josa(partner, "이", "가")} 이번 주말 메뉴를 고르는 중이에요</p>
-          <Link href="/home?tab=weekend" className="mt-2 inline-block text-xs text-neutral-600 underline">
+          <Link href="/home?tab=weekend" className="mt-2 inline-block text-xs text-gray-600 underline">
             주말 밀프렙 보기<Arrow />
           </Link>
         </>
       ) : (
         <>
           <p className="text-sm font-semibold">주말에 넉넉히 만들어 두면 평일이 편해요</p>
-          <p className="mt-0.5 text-[11px] text-neutral-500">한 번 만들어 3~4번 꺼내 먹어요 · 두 사람 입맛에 맞춰 골라 드려요</p>
+          <p className="mt-0.5 text-[11px] text-gray-600">한 번 만들어 3~4번 꺼내 먹어요 · 두 사람 입맛에 맞춰 골라 드려요</p>
           <div className="mt-2">
             <LinkBtn href="/home?tab=weekend">주말 메뉴 고르기<Arrow /></LinkBtn>
           </div>

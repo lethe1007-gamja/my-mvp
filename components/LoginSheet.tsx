@@ -14,7 +14,7 @@ export default function LoginSheet({ reason, onClose }: { reason: string | null;
   return (
     <Popup open={reason !== null} onClose={onClose}>
       <p className="text-sm font-semibold">{reason}</p>
-      <p className="pb-1 text-xs text-neutral-500">로그인하면 지금 고른 입맛을 그대로 가져가요</p>
+      <p className="pb-1 text-xs text-gray-600">로그인하면 지금 고른 입맛을 그대로 가져가요</p>
       <Btn onClick={start}>Google로 시작하기</Btn>
       <Btn ghost onClick={onClose}>나중에</Btn>
     </Popup>

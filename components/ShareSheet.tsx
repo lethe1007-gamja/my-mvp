@@ -39,14 +39,14 @@ export default function ShareSheet({ target, onClose, onDone }: { target: ShareT
   return (
     <Sheet open={target !== null} onClose={() => !busy && onClose()}>
       <p className="text-sm font-semibold">{title}</p>
-      <p className="text-[11px] text-neutral-500">{target?.kind === "recipe" ? "레시피와 장보기 목록을 보내요" : `${target?.names.join(" · ")} · 레시피와 장보기 목록을 보내요`}</p>
+      <p className="text-[11px] text-gray-600">{target?.kind === "recipe" ? "레시피와 장보기 목록을 보내요" : `${target?.names.join(" · ")} · 레시피와 장보기 목록을 보내요`}</p>
       <Btn disabled={busy} onClick={() => send("share")}>
         카카오톡·메신저로 보내기
       </Btn>
       <Btn ghost disabled={busy} onClick={() => send("copy")}>
         링크 복사
       </Btn>
-      <p className="pt-1 text-[11px] text-neutral-400">링크를 받은 사람은 로그인 없이 볼 수 있어요 · {target?.weekly ? "이번 주 일요일까지" : "오늘 하루만"}</p>
+      <p className="pt-1 text-[11px] text-gray-500">링크를 받은 사람은 로그인 없이 볼 수 있어요 · {target?.weekly ? "이번 주 일요일까지" : "오늘 하루만"}</p>
     </Sheet>
   );
 }

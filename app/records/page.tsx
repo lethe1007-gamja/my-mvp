@@ -124,15 +124,15 @@ async function Body({ filter }: { filter: Filter }) {
   return (
     <>
       <div className="p-4 pb-2">
-        <p className="text-[11px] text-neutral-400">최근 2주 · 우리 집</p>
+        <p className="text-[11px] text-gray-500">최근 2주 · 우리 집</p>
         <div className="mt-2 grid grid-cols-3 gap-2 text-center">
           {[
             ["오늘 저녁", `${todayN}번 정함`],
             ["주말 밀프렙", `${prepN}번 만듦`],
             ["꺼내 먹음", `${eatN}번`],
           ].map(([k, v]) => (
-            <div key={k} className="rounded-xl bg-neutral-100 py-2.5">
-              <p className="text-[11px] text-neutral-500">{k}</p>
+            <div key={k} className="rounded-xl bg-gray-200 py-2.5">
+              <p className="text-[11px] text-gray-600">{k}</p>
               <p className="text-sm font-semibold">{v}</p>
             </div>
           ))}
@@ -149,7 +149,7 @@ async function Body({ filter }: { filter: Filter }) {
               key={k}
               href={k === "all" ? "/records" : `/records?f=${k}`}
               replace
-              className={"rounded-full px-3 py-1 text-xs " + (filter === k ? "bg-neutral-800 text-white" : "border border-neutral-300 text-neutral-500")}
+              className={"rounded-full px-3 py-1 text-xs " + (filter === k ? "bg-primary text-white" : "border border-gray-300 text-gray-600")}
             >
               {l}
             </Link>
@@ -159,8 +159,8 @@ async function Body({ filter }: { filter: Filter }) {
 
       {days.length === 0 ? (
         <div className="space-y-3 p-6 text-center">
-          <p className="text-sm text-neutral-500">아직 기록이 없어요</p>
-          <p className="text-[11px] text-neutral-400">메뉴를 정하고, 장보고, 만들고, 꺼내 먹으면 여기에 쌓여요</p>
+          <p className="text-sm text-gray-600">아직 기록이 없어요</p>
+          <p className="text-[11px] text-gray-500">메뉴를 정하고, 장보고, 만들고, 꺼내 먹으면 여기에 쌓여요</p>
           <LinkBtn href="/home" ghost>
             홈으로
           </LinkBtn>
@@ -168,24 +168,24 @@ async function Body({ filter }: { filter: Filter }) {
       ) : (
         days.map((d) => (
           <div key={d.label}>
-            <p className="sticky top-0 bg-neutral-50 px-4 py-1.5 text-xs font-semibold text-neutral-500">{d.label}</p>
+            <p className="sticky top-0 bg-gray-50 px-4 py-1.5 text-xs font-semibold text-gray-600">{d.label}</p>
             {d.rows.map((e) => {
               const { label, right } = describe(e);
               const by = who(e);
               return (
-                <div key={e.id} className="flex items-center gap-3 border-b border-neutral-100 px-4 py-3">
-                  <span className="w-9 shrink-0 text-[11px] text-neutral-400">{kst(e.at).time}</span>
+                <div key={e.id} className="flex items-center gap-3 border-b border-gray-200 px-4 py-3">
+                  <span className="w-9 shrink-0 text-[11px] text-gray-500">{kst(e.at).time}</span>
                   <span
                     className={
                       "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] " +
-                      (e.tab === "today" ? "bg-neutral-200 text-neutral-600" : "bg-neutral-800 text-white")
+                      (e.tab === "today" ? "bg-gray-200 text-gray-600" : "bg-primary text-white")
                     }
                   >
                     {e.tab === "today" ? "저녁" : "주말"}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{e.recipes?.name ?? (e.type === "shopping_done" ? "이번 주말 장보기" : "주말 밀프렙")}</p>
-                    <p className="truncate text-[11px] text-neutral-500">
+                    <p className="truncate text-[11px] text-gray-600">
                       {label}
                       {by && ` · ${by}`}
                     </p>
@@ -197,7 +197,7 @@ async function Body({ filter }: { filter: Filter }) {
           </div>
         ))
       )}
-      {all.length === LIMIT && <p className="py-4 text-center text-[11px] text-neutral-400">최근 {LIMIT}개까지 보여요</p>}
+      {all.length === LIMIT && <p className="py-4 text-center text-[11px] text-gray-500">최근 {LIMIT}개까지 보여요</p>}
     </>
   );
 }

@@ -35,7 +35,7 @@ async function Shopping({ tab }: { tab: "weekend" | "today" }) {
   const today = kstToday();
   const weekStart = kstWeekStart();
   const { data: scope } = await supabase.rpc("shopping_scope", { p_tab: tab });
-  const none = <p className="rounded-lg bg-neutral-100 p-4 text-sm text-neutral-500">{tab === "today" ? "오늘 저녁 메뉴를 먼저 정해 주세요" : "이번 주말 메뉴를 먼저 정해 주세요"}</p>;
+  const none = <p className="rounded-lg bg-gray-200 p-4 text-sm text-gray-600">{tab === "today" ? "오늘 저녁 메뉴를 먼저 정해 주세요" : "이번 주말 메뉴를 먼저 정해 주세요"}</p>;
   if (!scope) return none;
 
   // 주말 = 이번 주 회차 메뉴, 오늘 저녁 = 그날 결정 메뉴

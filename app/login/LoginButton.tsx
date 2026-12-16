@@ -25,9 +25,9 @@ export default function LoginButton({ joinCode }: { joinCode?: string }) {
   };
   return (
     <>
-      {left && <p className="rounded-lg bg-neutral-100 p-2 text-center text-xs text-neutral-600">탈퇴했어요. 그동안 써 주셔서 고마워요</p>}
-      {out && <p className="rounded-lg bg-neutral-100 p-2 text-center text-xs text-neutral-600">로그아웃했어요</p>}
-      {failed && <p className="rounded-lg bg-red-50 p-2 text-center text-xs text-red-600">로그인하지 못했어요. 다시 시도해 주세요</p>}
+      {left && <p className="rounded-lg bg-gray-200 p-2 text-center text-xs text-gray-600">탈퇴했어요. 그동안 써 주셔서 고마워요</p>}
+      {out && <p className="rounded-lg bg-gray-200 p-2 text-center text-xs text-gray-600">로그아웃했어요</p>}
+      {failed && <p className="rounded-lg bg-error-soft p-2 text-center text-xs text-error">로그인하지 못했어요. 다시 시도해 주세요</p>}
       <Btn onClick={() => start("google")}>Google로 시작하기</Btn>
       <Btn ghost onClick={() => start("kakao")}>
         카카오로 시작하기

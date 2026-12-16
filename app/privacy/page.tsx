@@ -5,7 +5,7 @@ export default function Page() {
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-6 text-sm leading-relaxed">
       <h1 className="text-xl font-semibold">개인정보처리방침</h1>
-      <p className="text-neutral-500">시행일 : 2026년 12월 10일</p>
+      <p className="text-gray-600">시행일 : 2026년 12월 10일</p>
       <p>밥해먹자(이하 “서비스”)는 두 사람이 함께 저녁 메뉴를 정하도록 돕는 서비스예요. 서비스는 아래처럼 개인정보를 다뤄요.</p>
 
       <section className="space-y-2">

@@ -14,7 +14,7 @@ export default function GuestButton() {
         writeGuest(g ?? emptyGuest());
         router.push("/onboarding/likes");
       }}
-      className="w-full py-2 text-center text-sm text-neutral-500 underline"
+      className="w-full py-2 text-center text-sm text-gray-600 underline"
     >
       비회원으로 시작하기
     </button>

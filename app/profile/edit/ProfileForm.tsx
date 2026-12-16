@@ -31,7 +31,7 @@ export default function ProfileForm({ avatar: a0, name: n0 }: { avatar: string |
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
         {["남자", "여자"].map((g) => (
           <div key={g}>
-            <p className="mb-2 text-xs text-neutral-500">{g}</p>
+            <p className="mb-2 text-xs text-gray-600">{g}</p>
             <div className="grid grid-cols-5 gap-2">
               {AVATARS.filter((x) => x.group === g).map((x) => (
                 <button key={x.id} type="button" onClick={() => setAvatar(x.id)} aria-label={`${g} ${x.label}`} className="aspect-square">
@@ -41,9 +41,9 @@ export default function ProfileForm({ avatar: a0, name: n0 }: { avatar: string |
             </div>
           </div>
         ))}
-        <p className="text-[11px] text-neutral-400">일러스트는 준비 중이에요 · 지금은 모습 이름으로 보여요</p>
+        <p className="text-[11px] text-gray-500">일러스트는 준비 중이에요 · 지금은 모습 이름으로 보여요</p>
         <div>
-          <p className="mb-2 text-xs text-neutral-500">부르는 이름 (상대 화면에 이렇게 보여요)</p>
+          <p className="mb-2 text-xs text-gray-600">부르는 이름 (상대 화면에 이렇게 보여요)</p>
           <div className="flex flex-wrap gap-2">
             {NICKNAMES.map((n) => (
               <Chip key={n} label={n} on={name === n} onClick={() => setName(n)} />
@@ -53,10 +53,10 @@ export default function ProfileForm({ avatar: a0, name: n0 }: { avatar: string |
             value={NICKNAMES.includes(name) ? "" : name}
             onChange={(e) => setName(e.target.value.slice(0, NICK_MAX))}
             placeholder="애칭 직접 쓰기 (10자까지)"
-            className="mt-2 w-full rounded-lg border border-neutral-300 p-2 text-sm"
+            className="mt-2 w-full rounded-lg border border-gray-300 p-2 text-sm"
           />
         </div>
-        {error && <p className="rounded-lg bg-red-50 p-2 text-xs text-red-600">{error}</p>}
+        {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
       </div>
       <div className="p-4">
         <Btn onClick={save} disabled={busy}>

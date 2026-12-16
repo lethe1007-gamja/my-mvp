@@ -50,7 +50,7 @@ async function Join({ code }: { code: string }) {
   if (problem)
     return (
       <div className="flex flex-1 flex-col justify-center gap-4 p-6 text-center">
-        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">{PROBLEM[problem] ?? PROBLEM.wrong}</p>
+        <p className="rounded-lg bg-error-soft p-3 text-sm text-error">{PROBLEM[problem] ?? PROBLEM.wrong}</p>
         {problem !== "has_partner" && <LinkBtn href="/join">코드 다시 넣기</LinkBtn>}
         <LinkBtn href={user ? "/home" : "/login"} ghost>
           {user ? "홈으로" : "처음 화면으로"}
@@ -62,12 +62,12 @@ async function Join({ code }: { code: string }) {
     <div className="flex flex-1 flex-col justify-center gap-4 p-6 text-center">
       <Box label="상대 프로필 이미지" h="h-20" />
       <p className="font-semibold">{who}의 우리 집에 들어갈까요?</p>
-      {mine && <p className="rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">지금 기록은 지워지고 입맛·스크랩만 옮겨져요</p>}
+      {mine && <p className="rounded-lg bg-gray-200 p-2 text-xs text-gray-600">지금 기록은 지워지고 입맛·스크랩만 옮겨져요</p>}
       {user ? (
         <JoinActions code={code} move={!!mine} />
       ) : (
         <>
-          <p className="rounded-lg bg-neutral-100 p-2 text-xs text-neutral-600">초대 링크로 들어왔어요. 로그인하면 바로 우리 집에 들어가요</p>
+          <p className="rounded-lg bg-gray-200 p-2 text-xs text-gray-600">초대 링크로 들어왔어요. 로그인하면 바로 우리 집에 들어가요</p>
           <Suspense>
             <LoginButton joinCode={code} />
           </Suspense>
