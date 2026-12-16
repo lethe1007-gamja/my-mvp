@@ -13,8 +13,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "오늘 저녁은 간단하게, 주말엔 넉넉하게",
-  description: "두 사람 입맛에 맞춘 저녁 메뉴",
+  // 탭 제목 : 첫 화면은 "밥해먹자", 다른 화면은 "화면 이름 · 밥해먹자"
+  title: { default: "밥해먹자", template: "%s · 밥해먹자" },
+  description: "오늘 저녁은 간단하게, 주말엔 넉넉하게",
+  applicationName: "밥해먹자",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

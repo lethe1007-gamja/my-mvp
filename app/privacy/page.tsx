@@ -1,12 +1,12 @@
 // 개인정보처리방침 (초안). 구글 로그인 앱 게시에 필요한 공개 주소. 정식 출시 전에 다시 씀
-export const metadata = { title: "개인정보처리방침 · DinPick" };
+export const metadata = { title: "개인정보처리방침" };
 
 export default function Page() {
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-6 text-sm leading-relaxed">
       <h1 className="text-xl font-semibold">개인정보처리방침</h1>
       <p className="text-neutral-500">시행일 : 2026년 12월 10일</p>
-      <p>DinPick(이하 “서비스”)은 두 사람이 함께 저녁 메뉴를 정하도록 돕는 서비스예요. 서비스는 아래처럼 개인정보를 다뤄요.</p>
+      <p>밥해먹자(이하 “서비스”)는 두 사람이 함께 저녁 메뉴를 정하도록 돕는 서비스예요. 서비스는 아래처럼 개인정보를 다뤄요.</p>
 
       <section className="space-y-2">
         <h2 className="font-semibold">1. 모으는 정보</h2>

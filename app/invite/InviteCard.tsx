@@ -52,7 +52,7 @@ export default function InviteCard({ full, code: code0, expiresAt: exp0 }: { ful
     flash("링크를 복사했어요");
   }
   async function share() {
-    const text = `우리 집에 같이 들어와요 · 초대 코드 ${code}`;
+    const text = `밥해먹자에서 우리 집에 같이 들어와요 · 초대 코드 ${code}`;
     try {
       if (navigator.share) await navigator.share({ text, url: link });
       else {
