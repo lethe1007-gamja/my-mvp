@@ -268,15 +268,17 @@ export default function CandidateList({
       {tab === "today" && list.map((r) => {
         const on = picked.includes(r.id);
         return (
-          <Card key={r.id} selected={on}>
+          // 여백 위아래 12px · 좌우 20px, 사진과 글자 사이 12px (12-17 작성자 : 사진 120px로 키운 뒤 위아래 줄이기, 왼쪽은 12px로 줄였다가 20px로 되돌림)
+          <Card key={r.id} selected={on} pad="px-5 py-3">
             <div className="flex items-center gap-3">
-              <Link href={`/recipes/${r.id}`} className="flex min-w-0 flex-1 items-center gap-4">
-                <Thumb src={r.image_url} name={r.name} size="h-20 w-20" />
+              <Link href={`/recipes/${r.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                {/* 사진 120px (12-17 작성자 : 80px의 1.5배) */}
+                <Thumb src={r.image_url} name={r.name} size="h-[120px] w-[120px]" />
                 <div className="min-w-0 flex-1">
                   {r.recommended && !weekendDecided && <span className="mb-1 mr-1 inline-block rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-ink">{T.top}</span>}
-                  {r.ment && !weekendDecided && <p className="text-xs text-gray-600">{r.ment}</p>}
-                  <p className="text-sm font-semibold">{r.name}</p>
-                  <Tags items={recipeTags(r)} />
+                  {r.ment && !weekendDecided && <p className="text-[12px] text-gray-600">{r.ment}</p>}
+                  <p className="text-[16px] font-semibold">{r.name}</p>
+                  <Tags items={recipeTags(r)} small />
                   {debug && <p className="mt-1 font-mono text-[11px] text-orange-600">{r.score}점 · {r.reasons.join(" · ") || "이유 없음"}</p>}
                 </div>
               </Link>

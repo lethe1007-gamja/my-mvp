@@ -76,9 +76,10 @@ export function Chip({ label, on, onClick, disabled, onBg }: { label: string; on
 
 // 카드 : 흰 면, 테두리·그림자 없음, 모서리 20px, 안쪽 20px
 // selected면 검정 2px 테두리, onClick이 있으면 누를 수 있음
-export function Card({ children, onClick, selected }: { children: ReactNode; onClick?: () => void; selected?: boolean }) {
+// pad : 안쪽 여백을 바꿀 때만 (기본 p-5 = 20px)
+export function Card({ children, onClick, selected, pad = "p-5" }: { children: ReactNode; onClick?: () => void; selected?: boolean; pad?: string }) {
   return (
-    <div onClick={onClick} className={"rounded-card bg-white p-5" + (selected ? " ring-2 ring-primary" : "") + (onClick ? " press cursor-pointer" : "")}>
+    <div onClick={onClick} className={"rounded-card bg-white " + pad + (selected ? " ring-2 ring-primary" : "") + (onClick ? " press cursor-pointer" : "")}>
       {children}
     </div>
   );
@@ -195,9 +196,10 @@ export function BackHeader({ title, fallback = "/home" }: { title: string; fallb
 
 // 작은 정보 태그 줄 (시간 · 냄비 · 분량 · 냉동). 빈 값은 건너뜀. gray-50 알약
 // onBg : 카드 없이 회색 바탕 위에 바로 놓을 때 gray-200 알약 + gray-600 글자, 좌우 12px (12-17, 레시피 화면 : gray-50은 바탕과 거의 같아 안 보이고, 흰 알약은 버튼처럼 보여서)
-export function Tags({ items, onBg }: { items: (string | false | null | undefined)[]; onBg?: boolean }) {
+// small : 12px 글자 (오늘 저녁 후보 카드, 12-17 작성자)
+export function Tags({ items, onBg, small }: { items: (string | false | null | undefined)[]; onBg?: boolean; small?: boolean }) {
   return (
-    <div className="mt-1 flex flex-wrap gap-1 text-[14px] font-semibold text-gray-600">
+    <div className={"mt-1 flex flex-wrap gap-1 font-semibold text-gray-600 " + (small ? "text-[12px]" : "text-[14px]")}>
       {items.filter((t): t is string => !!t).map((t) => (
         <span key={t} className={"rounded-full " + (onBg ? "bg-gray-200 px-3 py-1" : "bg-gray-50 px-2 py-0.5")}>{t}</span>
       ))}
