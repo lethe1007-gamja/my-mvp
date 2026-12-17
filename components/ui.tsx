@@ -60,13 +60,14 @@ export function LinkBtn({ href, children, ...look }: BtnLook & { href: string; c
 }
 
 // 칩(태그) : 알약. 켜면 검정 + 흰 글자, 끄면 gray-50 면. 흰 카드 위에서도 보이게 테두리 없이 면으로
-export function Chip({ label, on, onClick, disabled }: { label: string; on: boolean; onClick: () => void; disabled?: boolean }) {
+// onBg : 카드 없이 회색 바탕 위에 바로 놓을 때 꺼진 칩을 흰 면으로 (12-17, 온보딩 못 먹는 것)
+export function Chip({ label, on, onClick, disabled, onBg }: { label: string; on: boolean; onClick: () => void; disabled?: boolean; onBg?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={"press rounded-full px-3 py-1.5 text-sm font-semibold disabled:opacity-60 " + (on ? "bg-primary text-white" : "bg-gray-50 text-gray-900")}
+      className={"press rounded-full px-3 py-1.5 text-sm font-semibold disabled:opacity-60 " + (on ? "bg-primary text-white" : (onBg ? "bg-white" : "bg-gray-50") + " text-gray-900")}
     >
       {label}
     </button>

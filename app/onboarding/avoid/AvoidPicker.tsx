@@ -1,5 +1,5 @@
 "use client";
-// S5 : 한 사람의 못 먹는 것 칩(묶음별)·알레르기 칩 → [다음]에서 그 사람 자리에 저장하고 다음 단계로
+// S5 : 한 사람의 못 먹는 것 칩(묶음별, 카드 없이 바탕 위)·알레르기 칩(맨 아래) → [다음]에서 그 사람 자리에 저장하고 다음 단계로
 // 2026-12-16 [나 | 상대] 탭을 없애고 4단계 순서로 바꿈 (app/onboarding/steps.ts)
 // ② 나 다음 → ③ 상대 좋아하는 메뉴 (상대가 세 칸 모두 직접 고쳤으면 건너뛰고 마무리) / ④ 상대 다음 → 마무리
 import { useState, useTransition } from "react";
@@ -105,47 +105,63 @@ export default function AvoidPicker({
     });
   }
 
-  const chip = (label: string, on: boolean, onClick: () => void, ro: boolean) => <Chip key={label} label={label} on={on} onClick={onClick} disabled={ro} />;
+  const chip = (label: string, on: boolean, onClick: () => void, ro: boolean) => <Chip key={label} label={label} on={on} onClick={onClick} disabled={ro} onBg />;
   const last = !onMe || partnerAllLocked;
+  const cta = last ? (done === "/onboarding/done" ? "다음" : "시작하기") : `다음 : ${pn} 차례`;
+  const lockNote = (what: string) => <p className="rounded-xl bg-white px-3 py-2 text-xs text-gray-600">{josa(what, "은", "는")} {josa(pn, "이", "가")} 직접 고른 칸이라 보기만 할 수 있어요</p>;
+  const skipLink = onMe && !partnerAllLocked && (
+    <button type="button" onClick={skipPartner} disabled={saving || moving} className="w-full text-center text-xs text-gray-600 underline disabled:opacity-40">
+      {pn} 칸은 나중에 채울게요
+    </button>
+  );
+  const head = (
+    <div className="px-2 pt-3">
+      <h2 className="text-[20px] font-bold leading-[1.35] tracking-[-0.02em]">{onMe ? "나는 무엇을 못 먹나요?" : `${josa(pn, "은", "는")} 무엇을 못 먹나요?`}</h2>
+      <p className="mt-1 text-xs text-gray-600">없으면 고르지 않고 넘어가도 돼요</p>
+    </div>
+  );
+  const foot = (
+    <div className="space-y-3 p-4 pt-2">
+      {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
+      <Btn onClick={next} loading={saving || moving}>{cta}</Btn>
+      {skipLink}
+    </div>
+  );
 
+  // 카드 없이 바탕 위에 묶음 이름 + 흰 칩, 묶음 사이 gray-200 1px 구분선(작성자 요청), 묶음 이름 오른쪽에 고른 개수. 알레르기는 맨 아래, 제목 아래 안내 한 줄 (12-17 시안 A → 작성자 : 박스 영역 삭제)
   return (
     <>
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
-        <Progress step={stepNo("avoid", who)} total={STEP_TOTAL} />
-        <div className="pt-1">
-          <p className="text-xs text-gray-600">{onMe ? "나의 입맛" : `${pn}의 입맛`}</p>
-          <h2 className="mt-1 text-lg font-semibold leading-snug">{onMe ? "나는 무엇을 못 먹나요?" : `${josa(pn, "은", "는")} 무엇을 못 먹나요?`}</h2>
-          <p className="mt-1.5 text-sm text-gray-600">싫어하거나 못 먹는 것, 알레르기를 골라 주세요 · 없으면 그냥 넘어가요</p>
+      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 pb-4 pt-1">
+        <div className="space-y-4">
+          <Progress step={stepNo("avoid", who)} total={STEP_TOTAL} />
+          {head}
         </div>
-
-        {avoidLocked && <p className="rounded-lg bg-gray-200 p-2 text-xs text-gray-600">못 먹는 것은 {josa(pn, "이", "가")} 직접 고른 칸이라 보기만 할 수 있어요</p>}
-        {groups.map((g) => (
-          <div key={g} className="space-y-1.5">
-            <p className="text-xs text-gray-500">{g}</p>
-            <div className="flex flex-wrap gap-1.5">{items.filter((i) => i.grp === g).map((i) => chip(i.name, avoid.has(i.id), () => toggleAvoid(i.id), avoidLocked))}</div>
+        {avoidLocked && lockNote("못 먹는 것")}
+        {groups.map((g, gi) => {
+          const list = items.filter((i) => i.grp === g);
+          const n = list.filter((i) => avoid.has(i.id)).length;
+          return (
+            <section key={g} className={"px-2" + (gi > 0 ? " border-t border-gray-200 pt-6" : "")}>
+              <div className="mb-3 flex items-baseline justify-between">
+                <h3 className="text-[15px] font-semibold">{g}</h3>
+                {n > 0 && <span className="text-xs font-semibold text-gray-900">{n}개</span>}
+              </div>
+              <div className="flex flex-wrap gap-2">{list.map((i) => chip(i.name, avoid.has(i.id), () => toggleAvoid(i.id), avoidLocked))}</div>
+            </section>
+          );
+        })}
+        <section className="border-t border-gray-200 px-2 pt-6">
+          <div className="flex items-baseline justify-between">
+            <h3 className="text-[15px] font-semibold">알레르기</h3>
+            {allg.size > 0 && <span className="text-xs font-semibold text-gray-900">{allg.size}개</span>}
           </div>
-        ))}
-        <div className="space-y-1.5 border-t border-gray-200 pt-3">
-          <p className="text-xs font-semibold">알레르기 (재료)</p>
-          <p className="text-xs text-gray-500">식약처 알레르기 표시 대상 기준. 고르면 그 재료가 든 메뉴는 절대 추천하지 않아요</p>
-          {allergenLocked && <p className="rounded-lg bg-gray-200 p-2 text-xs text-gray-600">알레르기는 {josa(pn, "이", "가")} 직접 고른 칸이라 보기만 할 수 있어요</p>}
-          <div className="flex flex-wrap gap-1.5">{allergens.map((a) => chip(ALLERGEN_HINT[a] ?? a, allg.has(a), () => toggleAllg(a), allergenLocked))}</div>
-        </div>
-
-        {/* ② 내 차례 끝 : 상대 칸 건너뛰기 */}
-        {onMe && !partnerAllLocked && (
-          <button type="button" onClick={skipPartner} disabled={saving || moving} className="text-xs text-gray-600 underline disabled:opacity-40">
-            {pn} 칸은 나중에 채울게요 ({josa(pn, "이", "가")} 들어와서 직접 적어도 돼요)
-          </button>
-        )}
-        <p className="text-xs text-gray-500">확인용 안내이며 최종 확인은 직접 해 주세요</p>
-        {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
+          <p className="mt-1 text-xs text-gray-600">고르면 그 재료가 든 메뉴는 절대 추천하지 않아요 · 식약처 표시 대상 기준</p>
+          {allergenLocked && <div className="mt-2">{lockNote("알레르기")}</div>}
+          <div className="mt-3 flex flex-wrap gap-2">{allergens.map((a) => chip(ALLERGEN_HINT[a] ?? a, allg.has(a), () => toggleAllg(a), allergenLocked))}</div>
+        </section>
+        <p className="px-2 text-xs text-gray-500">확인용 안내이며 최종 확인은 직접 해 주세요</p>
       </div>
-      <div className="p-4">
-        <Btn onClick={next} loading={saving || moving}>
-          {last ? (done === "/onboarding/done" ? "다음" : "시작하기") : `다음 : ${pn} 차례`}
-        </Btn>
-      </div>
+      {foot}
     </>
   );
 }
