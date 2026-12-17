@@ -276,7 +276,8 @@ export default function CandidateList({
                 <Thumb src={r.image_url} name={r.name} size="h-[120px] w-[120px]" />
                 <div className="min-w-0 flex-1">
                   {r.recommended && !weekendDecided && <span className="mb-1 mr-1 inline-block rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-ink">{T.top}</span>}
-                  {r.ment && !weekendDecided && <p className="text-[12px] text-gray-600">{r.ment}</p>}
+                  {/* 멘트는 한 줄, 넘치면 … (12-17 작성자) */}
+                  {r.ment && !weekendDecided && <p className="truncate text-[12px] text-gray-600">{r.ment}</p>}
                   <p className="text-[16px] font-semibold">{r.name}</p>
                   <Tags items={recipeTags(r)} small />
                   {debug && <p className="mt-1 font-mono text-[11px] text-orange-600">{r.score}점 · {r.reasons.join(" · ") || "이유 없음"}</p>}
