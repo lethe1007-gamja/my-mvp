@@ -74,8 +74,8 @@ async function Avatars() {
   const you = seats.find((s) => s.slot !== mySlot);
   return (
     <Link href="/profile" aria-label="프로필" className="press flex h-11 items-center -space-x-2 rounded-full bg-white px-1.5 shadow-float">
-      <Avatar label={avatarLabel(me?.avatar)} size="h-8 w-8 border-2 border-white" />
-      <Avatar label={avatarLabel(you?.avatar)} size="h-8 w-8" empty={!you?.user_id} />
+      <Avatar id={me?.avatar} label={avatarLabel(me?.avatar)} size="h-8 w-8 border-2 border-white" />
+      <Avatar id={you?.avatar} label={avatarLabel(you?.avatar)} size="h-8 w-8" empty={!you?.user_id} />
     </Link>
   );
 }

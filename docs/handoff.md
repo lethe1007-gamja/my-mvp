@@ -51,7 +51,7 @@
   - 카드마다 왼쪽은 참고 사진, 오른쪽은 300×300 빈 칸. **오른쪽 칸 이름이 DB와 잇는 열쇠** : `recipe-{recipes.id}`, `ing-{ingredients.id}`, `kind-{menu_kinds.id}`, `avatar-m1`~`m5`·`avatar-f1`~`f5` (`utils/profile.ts` AVATARS id)
   - 참고 사진 200장은 농식품 올바로 「이달의 식재료」에서 받음. 국립식량과학원 워터마크가 있어서 참고용으로만 씀 (앱에 쓰지 않음). 수산물 10개(김·멍게·전복·새우·장어류·갈치·멸치·삼치·가리비류·굴)와 온보딩 메뉴·프로필은 참고 사진 없음
 - 다음 할 일 후보
-  - 썸네일 가져오기 : 채운 칸만 2배(600px)로 내보내기 → 작게 줄여(WebP) 저장 → 연결. 저장 위치는 PRD 10장 결정대로 콘텐츠(레시피·재료·메뉴)는 Supabase Storage, 프로필 그림은 `public/avatars/{id}.png`(`components/ui.tsx` Avatar만 고침). 레시피는 `recipes.image_url`, 메뉴는 `menu_kinds.image_url`에 넣고, 재료는 이미지 칸을 새로 추가해야 함 `[확인 필요]`
+  - 썸네일 (12-17 넣음) : 238칸 모두 600px WebP로 `public/thumbs/{칸 이름}.webp`, 프로필은 `public/avatars/{id}.webp`. 재료는 `utils/thumbs.ts`, 레시피·메뉴는 `supabase/seed/thumbs_image_url.sql`을 대시보드에서 실행해야 보임. 그림을 고치면 Figma에서 다시 내보내 같은 이름으로 덮어씀
   - 3주차 제출물 준비 (12/20)
 
 ## 6. 자주 보는 파일

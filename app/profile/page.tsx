@@ -78,7 +78,7 @@ async function Body() {
     <div className="space-y-6">
       {/* 내 이름 : 카드 없이 바탕 위에. 누르면 이미지·부르는 이름 고르기 */}
       <Link href="/profile/edit" className="press flex items-center gap-4 px-1 pt-1">
-        <Avatar label={avatarLabel(me?.avatar)} size="h-16 w-16" />
+        <Avatar id={me?.avatar} label={avatarLabel(me?.avatar)} size="h-16 w-16" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[20px] font-bold tracking-[-0.02em]">{me?.name || "부르는 이름 없음"}</p>
           <p className="text-xs text-gray-600">이미지·부르는 이름 바꾸기<Arrow /></p>
@@ -88,8 +88,8 @@ async function Body() {
       {/* 우리 집 : 두 사람 입맛을 한 카드에. 상대 칸도 고칠 수 있음 (본인이 직접 고친 칸은 보기만) */}
       <div className="space-y-2">
         <Section title="우리 집 입맛" right={joined ? "둘이 함께 (2/2)" : "아직 혼자 (1/2)"}>
-          <Row href="/onboarding/likes?from=profile" lead={<Avatar label={avatarLabel(me?.avatar)} size="h-10 w-10" />} title={`나${me?.name ? ` · ${me.name}` : ""}`} sub={count(me)} />
-          <Row href="/onboarding/likes?from=profile&who=you" lead={<Avatar label={avatarLabel(you?.avatar)} size="h-10 w-10" empty={!joined} />} title={youName} sub={count(you)} />
+          <Row href="/onboarding/likes?from=profile" lead={<Avatar id={me?.avatar} label={avatarLabel(me?.avatar)} size="h-10 w-10" />} title={`나${me?.name ? ` · ${me.name}` : ""}`} sub={count(me)} />
+          <Row href="/onboarding/likes?from=profile&who=you" lead={<Avatar id={you?.avatar} label={avatarLabel(you?.avatar)} size="h-10 w-10" empty={!joined} />} title={youName} sub={count(you)} />
         </Section>
         <p className="px-1 text-xs text-gray-500">{youName} 칸도 고칠 수 있어요 · 본인이 직접 고친 칸은 보기만 돼요</p>
       </div>

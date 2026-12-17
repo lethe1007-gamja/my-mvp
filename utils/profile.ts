@@ -1,5 +1,5 @@
 // S30 : 프로필 이미지·부르는 이름 (PRD "프로필 화면")
-// 이미지 id : m1~m5(남자), f1~f5(여자). 일러스트가 생기면 public/avatars/{id}.png 로 넣고 components/ui.tsx Avatar만 고침
+// 이미지 id : m1~m5(남자), f1~f5(여자). 그림은 public/avatars/{id}.webp (12-17 넣음, components/ui.tsx Avatar)
 export const LOOKS = ["짧은 머리", "긴 머리", "묶은 머리", "안경", "곱슬 머리"];
 export const AVATARS = [
   ...LOOKS.map((label, i) => ({ id: `m${i + 1}`, group: "남자", label })),

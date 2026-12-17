@@ -103,9 +103,17 @@ export function Box({ label, h = "h-24" }: { label: string; h?: string }) {
   return <div className={h + " flex items-center justify-center rounded-mid bg-gray-200 text-xs text-gray-500"}>{label}</div>;
 }
 
-// 프로필 동그라미 : 일러스트가 생기기 전까지 고른 모습 이름(예 : 짧은 머리)을 글자로. 안 골랐으면 "기본"
+// 프로필 동그라미 : 고른 그림(public/avatars/{id}.webp, 12-17)을 보여 줌. 그림이 없으면 모습 이름(예 : 짧은 머리)을 글자로, 안 골랐으면 "기본"
 // empty = 아직 안 들어온 빈자리 (점선 대신 gray-50 면, design.md 8장)
-export function Avatar({ label, size = "h-14 w-14", empty, ring }: { label?: string | null; size?: string; empty?: boolean; ring?: boolean }) {
+export function Avatar({ id, label, size = "h-14 w-14", empty, ring }: { id?: string | null; label?: string | null; size?: string; empty?: boolean; ring?: boolean }) {
+  const pic = !empty && id && /^[mf][1-5]$/.test(id);
+  if (pic)
+    return (
+      <div className={size + " shrink-0 overflow-hidden rounded-full bg-gray-200" + (ring ? " ring-2 ring-primary" : "")}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/avatars/${id}.webp`} alt="" className="h-full w-full object-cover" />
+      </div>
+    );
   return (
     <div
       className={

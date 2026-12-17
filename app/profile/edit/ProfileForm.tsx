@@ -39,13 +39,12 @@ export default function ProfileForm({ avatar: a0, name: n0 }: { avatar: string |
             <div className="grid grid-cols-5 gap-2">
               {AVATARS.filter((x) => x.group === g).map((x) => (
                 <button key={x.id} type="button" onClick={() => setAvatar(x.id)} aria-label={`${g} ${x.label}`} className="aspect-square">
-                  <Avatar label={x.label} size="h-full w-full" ring={avatar === x.id} />
+                  <Avatar id={x.id} label={x.label} size="h-full w-full" ring={avatar === x.id} />
                 </button>
               ))}
             </div>
           </div>
         ))}
-        <p className="text-xs text-gray-500">일러스트는 준비 중이에요 · 지금은 모습 이름으로 보여요</p>
         <div>
           <p className="mb-2 text-xs text-gray-600">부르는 이름 (상대 화면에 이렇게 보여요)</p>
           <div className="flex flex-wrap gap-2">

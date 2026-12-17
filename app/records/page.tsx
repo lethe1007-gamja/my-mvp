@@ -1,5 +1,5 @@
 // S27 : 기록 (와이어프레임 records). 날짜별 타임라인 (PRD 홈 구조 · C1)
-// [12-17 작성자 참고 이미지 "Important" 일정 목록] 날짜 제목 아래 기록마다 카드 한 장. 위쪽(요약·거르기)은 Claude 제안
+// [12-17 작성자 참고 이미지 "Important" 일정 목록] 날짜 제목 아래 기록 줄. 12-17 작성자 요청으로 머리말 제목 빼고 위쪽은 박스 없이, 기록 줄은 흰 카드 유지. 위쪽(요약·거르기)은 Claude 제안
 // 기록장(events)을 읽기만 함. 맨 위 최근 2주 요약 : 오늘 저녁 정한 횟수 · 주말 밀프렙 만든 횟수 · 꺼내 먹은 횟수
 // 누가 했는지 : 나 / 상대 호칭 / "떠난 사람"(S31로 자리가 바뀐 사람)
 import Bell from "@/components/Bell";
@@ -30,7 +30,7 @@ const DAY = 24 * 60 * 60 * 1000;
 export default function Page({ searchParams }: PageProps<"/records">) {
   return (
     <Screen>
-      <Header title="기록" right={<Suspense><Bell /></Suspense>} />
+      <Header title="" right={<Suspense><Bell /></Suspense>} />
       <div className="min-h-0 flex-1 overflow-y-auto px-4">
         <Suspense fallback={<LoadingList className="pt-1" />}>
           {searchParams.then((sp) => (
@@ -147,10 +147,10 @@ async function Body({ filter, demo }: { filter: Filter; demo: boolean }) {
 
   return (
     <>
-      {/* [12-17] 위쪽 : 최근 2주 집밥 한 줄 요약(큰 숫자) + 세 칸 숫자 카드 + 거르기 알약 */}
-      <div className="pt-1">
+      {/* [12-17] 위쪽 : 최근 2주 집밥 한 줄 요약(20px) + 숫자 세 칸(박스 없이 세로 구분선) + 거르기 알약. 머리말 제목 없음 */}
+      <div className="px-2 pt-1">
         <p className="text-xs text-gray-600">최근 2주 동안 우리 집은</p>
-        <p className="mt-1 text-[24px] font-bold tracking-[-0.02em]">
+        <p className="mt-1 text-[20px] font-bold leading-[1.35] tracking-[-0.02em]">
           {homeN > 0 ? (
             <>
               저녁 {homeN}번 해 먹었어요
@@ -159,13 +159,13 @@ async function Body({ filter, demo }: { filter: Filter; demo: boolean }) {
             "첫 저녁을 기다리고 있어요"
           )}
         </p>
-        <div className="mt-4 grid grid-cols-3 rounded-card bg-white py-4">
+        <div className="mt-5 grid grid-cols-3 divide-x divide-gray-200">
           {[
             [todayN, "저녁 정함"],
             [prepN, "밀프렙 만듦"],
             [eatN, "꺼내 먹음"],
           ].map(([n, k]) => (
-            <div key={k} className="text-center">
+            <div key={k} className="px-4 first:pl-0">
               <p className="text-[22px] font-bold leading-none">{n}</p>
               <p className="mt-1.5 text-xs text-gray-600">{k}</p>
             </div>
@@ -203,10 +203,10 @@ async function Body({ filter, demo }: { filter: Filter; demo: boolean }) {
           </div>
         </div>
       ) : (
-        /* [12-17] 목록 : 날짜 제목(15px SemiBold) 아래 기록마다 흰 카드 한 장. 왼쪽 회색 네모 칸 아이콘 + 메뉴 이름 + "시각 · 한 일 · 누가" + 오른쪽 › (레시피가 있으면 누름) */
+        /* [12-17] 목록 : 날짜 묶음마다 위 구분선 + 날짜 제목(15px SemiBold) → 기록마다 흰 카드 한 장(작성자 : 레시피는 박스로). 왼쪽 회색 네모 칸 아이콘 + 메뉴 이름 + "시각 · 한 일 · 누가" + 오른쪽 › (레시피가 있으면 누름) */
         days.map((d) => (
-          <section key={d.label} className="mt-7">
-            <p className="mb-2.5 px-1 text-[15px] font-semibold">{dayName(d)}</p>
+          <section key={d.label} className="mx-2 mt-6 border-t border-gray-200 pt-6">
+            <p className="mb-2.5 text-[15px] font-semibold">{dayName(d)}</p>
             <div className="space-y-2">
               {d.rows.map((e) => {
                 const { label, Icon } = describe(e);

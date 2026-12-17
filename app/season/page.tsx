@@ -11,6 +11,7 @@ import { createClient } from "@/utils/supabase/server";
 import { getViewerOrNull } from "@/utils/supabase/household";
 import { randomPool, type RandomCard } from "@/utils/recommend";
 import { recipeTags } from "@/utils/recipeTags";
+import { ingredientImg } from "@/utils/thumbs";
 import { BackHeader, BottomNav, Header, Screen, Tags, Thumb } from "@/components/ui";
 import { ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/Loading";
@@ -49,7 +50,7 @@ export default function Page({ searchParams }: PageProps<"/season">) {
 function SeasonLoading() {
   return (
     <>
-      <Header title="제철 식재료" right={<Skeleton className="h-11 w-11 rounded-full" />} />
+      <Header title="" right={<Skeleton className="h-11 w-11 rounded-full" />} />
       <div role="status" aria-label="불러오는 중이에요" className="min-h-0 flex-1 space-y-4 overflow-hidden p-4">
         <div className="flex gap-1.5">
           {Array.from({ length: 7 }, (_, i) => (
@@ -120,7 +121,7 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
 
   return (
     <>
-      <Header title="제철 식재료" right={<Suspense><Bell /></Suspense>} />
+      <Header title="" right={<Suspense><Bell /></Suspense>} />
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
         <MonthStrip month={month} />
         {/* 제목 (월 탭 아래, 12-17 작성자 요청으로 탭 위 → 아래, 참고 이미지 "Tue • January 09") : 왼쪽 큰 숫자("월" 없이, 12-17) + 숫자 오른쪽 아래 따뜻한 점, 탭과 사이 40px, 오른쪽 짧은 글 두 줄(13px 레귤러 gray-500), 큰 숫자 50px */}
@@ -148,7 +149,7 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
                   {items.map((r) => (
                     // 재료 칸 : 사진 + 이름만 (레시피 개수는 안 보임, 12-17 작성자 결정)
                     <Link key={r.id} href={`/season?m=${month}&ing=${r.ingredient_id}`} className="text-left">
-                      <Thumb name="재료 사진" size="aspect-square w-full" />
+                      <Thumb src={ingredientImg(r.ingredient_id)} name="재료 사진" size="aspect-square w-full" />
                       <p className="mt-1 text-xs text-gray-900">{r.display_name}</p>
                     </Link>
                   ))}
