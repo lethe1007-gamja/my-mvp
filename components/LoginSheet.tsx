@@ -26,7 +26,7 @@ export default function LoginSheet({ reason, onClose }: { reason: string | null;
       <p className="text-sm font-semibold">{reason}</p>
       <p className="pb-1 text-xs text-gray-600">가입 없이 이 기기에 저장하며 쓸 수 있어요. 고른 입맛도 그대로 가져가요</p>
       {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
-      <Btn onClick={start} disabled={busy}>{busy ? "준비하는 중…" : "비회원으로 계속하기"}</Btn>
+      <Btn onClick={start} loading={busy}>비회원으로 계속하기</Btn>
       <Btn ghost onClick={onClose}>나중에</Btn>
     </Popup>
   );

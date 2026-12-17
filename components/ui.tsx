@@ -35,9 +35,16 @@ function btnClass({ ghost, secondary, size = "lg", pill, line, fit }: BtnLook, d
   return BTN + (fit ? "w-auto shrink-0 px-7 " : "w-full ") + (pill ? "rounded-full " : "rounded-cta ") + SIZE[size] + look;
 }
 
-export function Btn({ children, onClick, disabled, type = "button", ...look }: BtnLook & { children: ReactNode; onClick?: () => void; disabled?: boolean; type?: "button" | "submit" }) {
+// loading : 글자·색은 그대로 두고 버튼 안에 빛줄기가 왼쪽 → 오른쪽으로 지나감 (누를 수는 없음). "저장 중…"처럼 글자를 바꾸지 않음 (12-17 작성자 요청, 온보딩 → 모든 버튼). 글자 링크 버튼은 .link-loading (글자가 천천히 흐려졌다 돌아옴)
+export function Btn({ children, onClick, disabled, loading, type = "button", ...look }: BtnLook & { children: ReactNode; onClick?: () => void; disabled?: boolean; loading?: boolean; type?: "button" | "submit" }) {
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className={btnClass(look, disabled)}>
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      className={btnClass(look, disabled && !loading) + (loading ? " btn-loading" : "")}
+    >
       {children}
     </button>
   );

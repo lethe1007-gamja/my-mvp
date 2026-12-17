@@ -15,6 +15,7 @@ export default function GuestButton() {
       <button
         type="button"
         disabled={busy}
+        aria-busy={busy || undefined}
         onClick={async () => {
           setBusy(true);
           setError("");
@@ -26,9 +27,9 @@ export default function GuestButton() {
           router.push(r.next);
           router.refresh();
         }}
-        className="!mb-6 w-full py-2 text-center text-xs text-gray-600 underline disabled:opacity-50"
+        className={"!mb-6 w-full py-2 text-center text-xs text-gray-600 underline" + (busy ? " link-loading" : "")}
       >
-        {busy ? "시작하는 중…" : "비회원으로 시작하기"}
+        비회원으로 시작하기
       </button>
     </>
   );

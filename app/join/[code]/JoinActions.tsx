@@ -59,8 +59,8 @@ export default function JoinActions({ code, move = false }: { code: string; move
   return (
     <div className="space-y-2">
       {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
-      <Btn onClick={join} disabled={busy}>
-        {busy ? "들어가는 중…" : "들어가기"}
+      <Btn onClick={join} loading={busy}>
+        들어가기
       </Btn>
       <Btn ghost onClick={cancel} disabled={busy}>
         {move ? "취소" : "취소하고 혼자 시작하기"}

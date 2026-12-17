@@ -1,10 +1,13 @@
 // 개인정보처리방침 (초안). 구글 로그인 앱 게시에 필요한 공개 주소. 정식 출시 전에 다시 씀
+import { BackHeader, Screen } from "@/components/ui";
+
 export const metadata = { title: "개인정보처리방침" };
 
 export default function Page() {
   return (
-    <main className="mx-auto max-w-2xl space-y-6 p-6 text-sm leading-relaxed">
-      <h1 className="text-xl font-semibold">개인정보처리방침</h1>
+    <Screen>
+      <BackHeader title="개인정보 처리방침" />
+      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 pb-10 pt-2 text-sm leading-relaxed">
       <p className="text-gray-600">시행일 : 2026년 12월 10일</p>
       <p>밥해먹자(이하 “서비스”)는 두 사람이 함께 저녁 메뉴를 정하도록 돕는 서비스예요. 서비스는 아래처럼 개인정보를 다뤄요.</p>
 
@@ -45,6 +48,7 @@ export default function Page() {
         <p>개인정보 확인·수정·삭제 요청은 아래 이메일로 보내 주세요.</p>
         <p>lethe1007@gmail.com</p>
       </section>
-    </main>
+      </div>
+    </Screen>
   );
 }

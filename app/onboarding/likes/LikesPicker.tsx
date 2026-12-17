@@ -116,8 +116,8 @@ export default function LikesPicker({
         {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
       </div>
       <div className="p-4">
-        <Btn onClick={next} disabled={saving || (onMe && picked.size === 0)}>
-          {saving ? "저장 중…" : "다음 : 못 먹는 것"}
+        <Btn onClick={next} loading={saving} disabled={onMe && picked.size === 0}>
+          다음 : 못 먹는 것
         </Btn>
       </div>
     </>

@@ -30,14 +30,9 @@
 - **커밋·푸시하면 같은 턴에 작업 로그도 남김** : `Obsidian Vault/90_Claude/Logs/YYYY-MM-DD 주제.md` (한 일 / 결정 / 남은 일 / 관련 파일). 같은 날 같은 주제는 이어서 씀
 - 와이어프레임(`app/wireframe*`)은 건드리지 않음
 
-## 4. 커밋에서 빼야 하는 로컬 전용 변경 (중요)
-작성자 PC에서만 "아이폰 17 틀(402×874)"로 보려고 바꾼 부분이 있어요. **커밋할 때마다 이 부분은 빼고** 올려요.
-- `components/ui.tsx` : `Screen`의 `m-auto … h-[min(100dvh,874px)] max-w-[402px] [transform:translateZ(0)]`와 그 위 주석 3줄, `Sheet`의 `max-w-[402px]`
-  - 커밋본은 `mx-auto flex h-dvh w-full max-w-md …`, 주석 "화면 틀 : 휴대폰 폭 가운데, 위아래 꽉 채움, 바탕 gray-100 (실제 화면용)", Sheet `max-w-md`
-- `app/globals.css` : `body`의 `background: #111111;`와 주석 (커밋본은 `background: var(--background);`)
-- `docs/design.md` : `| 화면 크기 | **폭 402px` 로 시작하는 줄
-- `app/privacy/page.tsx`, `scripts/test-sql/` : 커밋 안 함
-- 방법 : 임시 사본에서 위 부분을 되돌린 뒤 `git hash-object -w 사본` → `git update-index --cacheinfo 100644,<해시>,<경로>`로 그 사본만 스테이징. 작업 폴더의 로컬 변경은 그대로 둠
+## 4. 커밋에서 빼야 하는 로컬 전용 변경
+- `scripts/test-sql/` : 커밋 안 함
+- 예전에 작성자 PC에만 있던 "아이폰 17 틀(402×874)"은 12-17에 지움. 이제 커밋에서 따로 뺄 화면 코드는 없음
 
 ## 5. 지금 상태 (12-17)
 - 기능은 거의 다 들어감 (`docs/slices.md` 슬라이스 대부분 [x]). 남은 큰 일 : 둘이 실제로 써 보고 흐름 고치기, 디자인 다듬기

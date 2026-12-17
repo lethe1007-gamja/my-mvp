@@ -136,8 +136,8 @@ export default function AvoidPicker({
         {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
       </div>
       <div className="p-4">
-        <Btn onClick={next} disabled={saving}>
-          {saving ? "저장 중…" : last ? (done === "/onboarding/done" ? "다음" : "시작하기") : `다음 : ${pn} 차례`}
+        <Btn onClick={next} loading={saving}>
+          {last ? (done === "/onboarding/done" ? "다음" : "시작하기") : `다음 : ${pn} 차례`}
         </Btn>
       </div>
     </>

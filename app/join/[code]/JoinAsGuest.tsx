@@ -14,7 +14,7 @@ export default function JoinAsGuest() {
     <>
       {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
       <Btn
-        disabled={busy}
+        loading={busy}
         onClick={async () => {
           setBusy(true);
           setError("");
@@ -26,7 +26,7 @@ export default function JoinAsGuest() {
           router.refresh();
         }}
       >
-        {busy ? "준비하는 중…" : "비회원으로 들어가기"}
+        비회원으로 들어가기
       </Btn>
     </>
   );

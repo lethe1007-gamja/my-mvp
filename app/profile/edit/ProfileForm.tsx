@@ -59,8 +59,8 @@ export default function ProfileForm({ avatar: a0, name: n0 }: { avatar: string |
         {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
       </div>
       <div className="p-4">
-        <Btn onClick={save} disabled={busy}>
-          {busy ? "저장하는 중…" : "저장"}
+        <Btn onClick={save} loading={busy}>
+          저장
         </Btn>
       </div>
     </>

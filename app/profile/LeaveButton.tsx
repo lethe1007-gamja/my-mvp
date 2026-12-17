@@ -42,8 +42,8 @@ export default function LeaveButton({ partner }: { partner: string | null }) {
           <li>같은 계정으로 다시 가입하면 처음부터 시작해요</li>
         </ul>
         {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
-        <Btn onClick={leave} disabled={busy}>
-          {busy ? "탈퇴하는 중…" : "탈퇴하기"}
+        <Btn onClick={leave} loading={busy}>
+          탈퇴하기
         </Btn>
         <button type="button" onClick={() => setOpen(false)} disabled={busy} className="w-full py-2 text-sm text-gray-600">
           취소
