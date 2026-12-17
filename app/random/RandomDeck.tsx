@@ -1,5 +1,9 @@
 "use client";
 // 가운데 큰 카드 + 좌우에 작게 이전·다음 카드. 좌우로 밀거나 옆 카드를 누르면 넘어감 (따로 버튼 없음, PRD)
+// [12-17 시안] 참고 이미지(식단 앱 Plan 화면) 스타일 : 위 안내 문구 → 큰 제목(메뉴 이름) → 사진만 꽉 찬 카드
+// (12-17 작성자 결정 : 거르기 칩·"랜덤 메뉴" 머리말·아래 "못 먹는 것…" 안내 뺌)
+// (양옆 카드는 뒤에서 기울어 겹침) → 카드 오른쪽 위 흰 동그라미 스크랩 별 → 아래 캡슐 [레시피 보기]
+// 물어보기는 없음 (12-17 작성자 결정 : 랜덤 메뉴에서는 물어보기 기능 뺌. 레시피 화면에서 물어봄)
 // 한 바퀴 = 받은 목록 전체. 끝까지 보면 다시 섞어 이어 붙임 → 한 바퀴 안에서는 같은 메뉴가 두 번 안 나옴
 // 이어 붙일 때 바로 앞 카드와 같은 메뉴가 첫 장이 되지 않게 함
 // 순위 태그(스크랩·공유 N위)는 사용자가 늘어 5번 이상 쌓인 뒤(C1). 지금은 레시피 정보 태그만
@@ -7,10 +11,8 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { RandomCard } from "@/utils/recommend";
 import { recipeTags } from "@/utils/recipeTags";
-import AskSheet from "@/components/AskSheet";
 import ScrapButton from "@/components/ScrapButton";
-import LoginSheet from "@/components/LoginSheet";
-import { Btn, Tags, Thumb, Toast } from "@/components/ui";
+import { Btn, Toast } from "@/components/ui";
 
 function reshuffle(list: RandomCard[], lastId: number) {
   const a = [...list];
@@ -22,16 +24,7 @@ function reshuffle(list: RandomCard[], lastId: number) {
   return a;
 }
 
-// 정보 태그 0~2개 : 15분 컷 · 팬 하나 · 넉넉히 N번
-function infoTags(r: RandomCard) {
-  return [
-    r.minutes !== null && r.minutes <= 15 ? "15분 컷" : null,
-    r.cookware_count === 1 && r.cookware ? `${r.cookware} 하나` : null,
-    r.kind === "weekend" && (r.servings ?? 0) >= 4 ? `넉넉히 ${r.servings}번` : null,
-  ]
-    .filter((t): t is string => t !== null)
-    .slice(0, 2);
-}
+const KIND_LABEL: Record<RandomCard["kind"], string> = { today: "오늘 저녁", weekend: "주말 밀프렙", seasonal: "지금이 제철이에요" };
 
 export default function RandomDeck({ first, guest, scrapedIds }: { first: RandomCard[]; guest: boolean; scrapedIds: number[] }) {
   const router = useRouter();
@@ -40,10 +33,8 @@ export default function RandomDeck({ first, guest, scrapedIds }: { first: Random
   // 끌기 시작 위치. 끌어서 넘긴 직후 따라오는 클릭은 무시함 (안 그러면 방금 옆으로 간 카드의 "옆 카드 누르기"가 실행돼 되돌아감)
   const dragX = useRef<number | null>(null);
   const swiped = useRef(false);
-  const [ask, setAsk] = useState<RandomCard | null>(null);
   // 카드가 넘어가며 새로 그려져도 ☆ 상태가 맞게 여기서 기억
   const [scraped, setScraped] = useState(() => new Set(scrapedIds));
-  const [loginReason, setLoginReason] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   function flash(text: string) {
@@ -59,11 +50,29 @@ export default function RandomDeck({ first, guest, scrapedIds }: { first: Random
     setIdx(next);
   }
 
+  const cur = deck[idx];
+  const sub = cur ? [KIND_LABEL[cur.kind], ...recipeTags(cur).slice(0, 2)].filter(Boolean).join(" · ") : "";
+
   return (
-    <>
-      <p className="px-4 pt-3 text-center text-xs text-gray-600">아무 생각 없이 넘겨 보세요 · 괜찮은 게 나올 때까지</p>
+    <div className="flex min-h-0 flex-1 flex-col pb-[calc(112px+env(safe-area-inset-bottom))]">
+      {/* 위 안내 문구 : 이 화면이 뭔지 + 넘겨 보고 싶게 (12-17 Claude 제안 문구, 작성자 확인 전) */}
+      <div className="shrink-0 px-6 pt-8 text-center">
+        <p className="text-[17px] font-bold tracking-[-0.02em] text-gray-900">오늘 뭐 먹지? 넘기다 보면 보여요</p>
+        <p className="mt-1 text-xs text-gray-600">두 사람 다 먹을 수 있는 메뉴만 골라 뒀어요</p>
+      </div>
+
+      {/* 메뉴 이름 · 카드 · 버튼을 한 묶음으로 세로 가운데 (12-17 작성자 : 제목·버튼을 카드에 더 가깝게) */}
+      <div className="flex min-h-0 flex-1 flex-col justify-center">
+      {/* 가운데 카드 이름 : 큰 제목 (두 줄까지, 높이 고정이라 넘길 때 카드가 안 흔들림) + 종류·시간·도구 한 줄 */}
+      <div className="shrink-0 px-6 pb-2 pt-2 text-center">
+        <div className="flex h-[60px] items-end justify-center">
+          <h2 className="line-clamp-2 text-[24px] font-bold leading-[1.25] tracking-[-0.02em]">{cur?.name}</h2>
+        </div>
+        <p className="mt-1 text-xs text-gray-600">{sub}</p>
+      </div>
+
       <div
-        className="relative min-h-0 flex-1 touch-pan-y select-none overflow-hidden"
+        className="relative min-h-0 max-h-[360px] flex-1 touch-pan-y select-none overflow-hidden"
         onPointerDown={(e) => {
           dragX.current = e.clientX;
           swiped.current = false;
@@ -91,61 +100,58 @@ export default function RandomDeck({ first, guest, scrapedIds }: { first: Random
           const r = deck[idx + off];
           if (!r) return null;
           const center = off === 0;
-          const tags = infoTags(r);
           return (
+            // 카드 : 칸 높이에서 위아래 8px씩 뺀 만큼(기울인 옆 카드가 안 잘리게) · 4 : 5, 모서리 20px. 양옆은 뒤로(작게·기울게) 겹쳐서 가장자리만 보임
             <div
               key={`${idx + off}-${r.id}`}
               onClick={() => !center && move(off)}
-              className="absolute left-1/2 top-1/2 w-[72%] rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-all duration-300"
+              className={"absolute left-1/2 top-1/2 aspect-[4/5] h-[calc(100%-16px)] overflow-hidden rounded-card shadow-float transition-all duration-300 " + (center ? "bg-gray-200" : "bg-gray-300")}
               style={{
-                transform: `translate(calc(-50% + ${off * 84}%), -50%) scale(${center ? 1 : 0.86})`,
-                opacity: center ? 1 : 0.5,
+                transform: `translate(calc(-50% + ${off * 42}%), -50%) rotate(${off * 6}deg) scale(${center ? 1 : 0.88})`,
                 zIndex: center ? 2 : 1,
               }}
             >
-              <div className="mb-2 flex min-h-[22px] flex-wrap gap-1">
-                {tags.map((t) => (
-                  <span key={t} className="rounded-full border border-gray-500 px-2 py-0.5 text-[12px] text-gray-600">
-                    {t}
-                  </span>
-                ))}
-              </div>
-              <Thumb src={r.image_url} name="완성 사진" size="aspect-[4/3] w-full" />
-              <p className="mt-3 text-xs text-gray-500">{r.kind === "weekend" ? "주말 밀프렙" : r.kind === "seasonal" ? "제철 레시피 (공공데이터 원문)" : "오늘 저녁 · 한 그릇"}</p>
-              <p className="text-lg font-semibold">{r.name}</p>
-              <Tags items={recipeTags(r)} />
-              {/* 제철 원문 레시피는 정하기·물어보기로 이어지지 못해서 [자세히 보기]만 (PRD) */}
-              <div className={"mt-4 grid gap-2 " + (r.kind === "seasonal" ? "grid-cols-[auto_1fr] " : "grid-cols-[auto_1fr_1fr] ") + (center ? "" : "pointer-events-none")}>
-                <ScrapButton
-                  recipeId={r.id}
-                  on={scraped.has(r.id)}
-                  guest={guest}
-                  onToast={flash}
-                  size="h-11 w-11"
-                  onChange={(on) =>
-                    setScraped((prev) => {
-                      const next = new Set(prev);
-                      if (on) next.add(r.id);
-                      else next.delete(r.id);
-                      return next;
-                    })
-                  }
-                />
-                {r.kind !== "seasonal" && (
-                  <Btn ghost onClick={() => (guest ? setLoginReason("상대에게 물어보려면 비회원으로 계속해 주세요") : setAsk(r))}>
-                    물어보기
-                  </Btn>
-                )}
-                <Btn onClick={() => router.push(`/recipes/${r.id}`)}>자세히 보기</Btn>
-              </div>
+              {r.image_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={r.image_url} alt="" className="h-full w-full object-cover" draggable={false} />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center p-6 text-center text-sm font-semibold text-gray-500">{r.name}</div>
+              )}
+              {center && (
+                <div className="absolute right-3 top-3">
+                  <ScrapButton
+                    recipeId={r.id}
+                    on={scraped.has(r.id)}
+                    guest={guest}
+                    onToast={flash}
+                    size="h-10 w-10"
+                    float
+                    onChange={(on) =>
+                      setScraped((prev) => {
+                        const next = new Set(prev);
+                        if (on) next.add(r.id);
+                        else next.delete(r.id);
+                        return next;
+                      })
+                    }
+                  />
+                </div>
+              )}
             </div>
           );
         })}
       </div>
-      <p className="shrink-0 px-4 pb-4 text-center text-xs text-gray-500">좌우로 넘겨 보세요 · 못 먹는 것·알레르기·별로예요 메뉴는 안 나와요</p>
-      <AskSheet recipe={ask && ask.kind !== "seasonal" ? { id: ask.id, name: ask.name, tab: ask.kind } : null} onClose={() => setAsk(null)} onDone={flash} />
-      <LoginSheet reason={loginReason} onClose={() => setLoginReason(null)} />
+
+      {/* 아래 캡슐 버튼 [레시피 보기] : 크기 M 48px, 폭은 글자에 맞춤(fit, 좌우 28px)·가운데 (12-17 작성자 : 꽉 찬 버튼이 너무 커서) */}
+      {cur && (
+        <div className="flex shrink-0 justify-center gap-2 px-4 pt-4">
+          <Btn secondary pill fit size="md" onClick={() => router.push(`/recipes/${cur.id}`)}>
+            레시피 보기
+          </Btn>
+        </div>
+      )}
+      </div>
       <Toast message={toast} />
-    </>
+    </div>
   );
 }

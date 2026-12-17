@@ -14,6 +14,7 @@ export default function ScrapButton({
   onToast,
   onChange,
   size = "h-12 w-12",
+  float,
 }: {
   recipeId: number;
   on: boolean;
@@ -21,6 +22,8 @@ export default function ScrapButton({
   onToast: (message: string) => void;
   onChange?: (on: boolean) => void;
   size?: string;
+  // float : 사진 위에 뜨는 동그라미 (랜덤 메뉴 카드, 12-17). 꺼짐 = 흰 면 + 검정 선 별, 켜짐 = 검정 면 + 흰 선 별
+  float?: boolean;
 }) {
   const [on, setOn] = useState(on0);
   const [busy, setBusy] = useState(false);
@@ -45,9 +48,13 @@ export default function ScrapButton({
         aria-pressed={on}
         disabled={busy}
         onClick={toggle}
-        className={size + " press flex shrink-0 items-center justify-center rounded-cta " + (on ? "bg-primary text-white" : "bg-gray-200 text-gray-900")}
+        className={
+          size +
+          " press flex shrink-0 items-center justify-center " +
+          (float ? "rounded-full shadow-float " + (on ? "bg-primary text-white" : "bg-white/90 text-gray-900") : "rounded-cta " + (on ? "bg-primary text-white" : "bg-gray-200 text-gray-900"))
+        }
       >
-        <Star size={22} />
+        <Star size={float ? 20 : 22} />
       </button>
       <LoginSheet reason={loginReason} onClose={() => setLoginReason(null)} />
     </>

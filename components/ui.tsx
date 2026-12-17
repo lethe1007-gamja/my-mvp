@@ -7,7 +7,7 @@
 import { useEffect, type InputHTMLAttributes, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Carrot, Check, ChevronLeft, ChevronRight, House, Minus, NotebookText, Plus, Shuffle, User, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Carrot, Check, ChevronRight, House, Minus, NotebookText, Plus, Shuffle, User, type LucideIcon } from "lucide-react";
 
 // 화면 틀 : 휴대폰 폭 가운데, 위아래 꽉 채움, 바탕 gray-100 (실제 화면용)
 export function Screen({ children }: { children: ReactNode }) {
@@ -20,8 +20,9 @@ export function Screen({ children }: { children: ReactNode }) {
 // 크기 : 기본 52px / size="md" 48px. 모양과 상관없이 같은 크기면 높이가 같음 (나란히 놓아도 맞음)
 // 캡슐형(pill) : 모서리를 완전히 둥글게. line : 터셔리에 바탕과 상관없이 회색 라인 (12-16, 홈 [바로 정하기 | 물어보기])
 // disabled = gray-300 면 + gray-500 글자. 글자 15px, 모서리 12px, 누르면 살짝 작아짐(.press)
-type BtnLook = { ghost?: boolean; secondary?: boolean; size?: "lg" | "md"; pill?: boolean; line?: boolean };
-const BTN = "press flex w-full items-center justify-center text-center "; // 글자는 가운데 맞춤 (테두리 있어도 같은 높이) // 버튼 글자 15px (12-16 작성자 결정, 16 → 15)
+// fit : 폭을 글자에 맞춤 (좌우 28px, 위아래 여백과 비율 맞게. 랜덤 메뉴 캡슐 버튼, 12-17). 없으면 가득 참
+type BtnLook = { ghost?: boolean; secondary?: boolean; size?: "lg" | "md"; pill?: boolean; line?: boolean; fit?: boolean };
+const BTN = "press flex items-center justify-center text-center "; // 글자는 가운데 맞춤 (테두리 있어도 같은 높이) // 버튼 글자 15px (12-16 작성자 결정, 16 → 15)
 const SIZE = { lg: "h-[52px] text-[15px] ", md: "h-12 text-[13px] " }; // 글자 : L 15px / M 13px (12-16 시험 중)
 const LOOK = {
   primary: "bg-brand font-bold text-white",
@@ -29,9 +30,9 @@ const LOOK = {
   tertiary: "btn-tertiary border border-transparent bg-white font-semibold text-gray-900",
   off: "bg-gray-300 font-bold text-gray-500",
 };
-function btnClass({ ghost, secondary, size = "lg", pill, line }: BtnLook, disabled?: boolean) {
+function btnClass({ ghost, secondary, size = "lg", pill, line, fit }: BtnLook, disabled?: boolean) {
   const look = disabled ? LOOK.off : ghost ? LOOK.tertiary + (line ? " !border-gray-300" : "") : secondary ? LOOK.secondary : LOOK.primary;
-  return BTN + (pill ? "rounded-full " : "rounded-cta ") + SIZE[size] + look;
+  return BTN + (fit ? "w-auto shrink-0 px-7 " : "w-full ") + (pill ? "rounded-full " : "rounded-cta ") + SIZE[size] + look;
 }
 
 export function Btn({ children, onClick, disabled, type = "button", ...look }: BtnLook & { children: ReactNode; onClick?: () => void; disabled?: boolean; type?: "button" | "submit" }) {
@@ -132,18 +133,22 @@ export function Stepper({ value, min, max, onChange }: { value: number; min: num
 }
 
 // 위쪽 제목줄 : 왼쪽 뒤로가기(onBack 또는 backHref 주소), 가운데 제목, 오른쪽 자리 (모양은 아직 [결정 필요])
+// 머리말(Header) : 바 없이 화면 바탕 그대로, 높이 56px (12-17, 참고 이미지 "Impressions" 머리말)
+// 왼쪽 ← 가는 선 화살표(Lucide ArrowLeft 24px · 선 1.75), 가운데 제목 17px SemiBold, 오른쪽은 글자 버튼 자리(15px SemiBold)
+// 양쪽 칸 폭을 같게(48px) 해서 제목이 늘 가운데. 예전 : 회색 바 48px + ‹ 굵은 꺾쇠
 export function Header({ title, onBack, backHref, right }: { title: string; onBack?: () => void; backHref?: string; right?: ReactNode }) {
+  const back = <ArrowLeft size={24} strokeWidth={1.75} />;
   return (
-    <div className="flex h-12 shrink-0 items-center gap-2 bg-gray-100 px-3">
-      {backHref ? (
-        <Link href={backHref} className="flex w-8 items-center" aria-label="뒤로"><ChevronLeft size={24} /></Link>
-      ) : onBack ? (
-        <button type="button" onClick={onBack} className="flex w-8 items-center" aria-label="뒤로"><ChevronLeft size={24} /></button>
-      ) : (
-        <span className="w-8" />
-      )}
-      <div className="flex-1 text-center text-[17px] font-bold">{title}</div>
-      <div className="w-8 text-right">{right}</div>
+    <div className="flex h-14 shrink-0 items-center px-4">
+      <div className="flex w-12 items-center">
+        {backHref ? (
+          <Link href={backHref} className="press -ml-1 flex h-10 w-10 items-center" aria-label="뒤로">{back}</Link>
+        ) : onBack ? (
+          <button type="button" onClick={onBack} className="press -ml-1 flex h-10 w-10 items-center" aria-label="뒤로">{back}</button>
+        ) : null}
+      </div>
+      <div className="flex-1 truncate text-center text-[17px] font-semibold tracking-[-0.02em]">{title}</div>
+      <div className="flex w-12 items-center justify-end text-[15px] font-semibold">{right}</div>
     </div>
   );
 }
@@ -261,12 +266,13 @@ export function Skeleton({ className = "h-20" }: { className?: string }) {
 }
 
 // 진행 막대 : 화면 위 짧은 막대, 지난 단계 검정 · 남은 단계 gray-200 (design.md 5장 28번)
+// 진행 막대 : 한 줄 막대(4px, 회색 gray-200) 위에 지금까지 온 만큼 채움 (12-17, 참고 이미지)
+// 채움은 집 아이콘과 같은 그라데이션 #D6634A → #E29A5E (왼쪽 다홍 → 오른쪽 살구, 12-17). 예전 : 칸 나눈 검정 3px
 export function Progress({ step, total }: { step: number; total: number }) {
+  const pct = Math.min(100, Math.max(0, (step / total) * 100));
   return (
-    <div className="flex gap-1" role="progressbar" aria-valuenow={step} aria-valuemin={1} aria-valuemax={total}>
-      {Array.from({ length: total }, (_, i) => (
-        <div key={i} className={"h-[3px] flex-1 rounded-full " + (i < step ? "bg-gray-900" : "bg-gray-200")} />
-      ))}
+    <div className="h-1 w-full overflow-hidden rounded-full bg-gray-200" role="progressbar" aria-valuenow={step} aria-valuemin={1} aria-valuemax={total}>
+      <div className="h-full rounded-full bg-gradient-to-r from-[#D6634A] to-[#E29A5E] transition-[width] duration-300" style={{ width: pct + "%" }} />
     </div>
   );
 }
