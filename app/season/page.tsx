@@ -24,6 +24,7 @@ type Seasonal = {
   source: string;
   official_recipes: string[] | null;
   sort: number | null;
+  recipe_id?: number | null; // 대표 레시피 1개 (12-17). 칸이 아직 없으면 undefined
   ingredients: { ingredient_allergens: { allergen: string }[] } | null;
 };
 
@@ -84,7 +85,7 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
   const [{ data }, pool] = await Promise.all([
     supabase
       .from("seasonal")
-      .select("id, ingredient_id, display_name, category, source, official_recipes, sort, ingredients(ingredient_allergens(allergen))")
+      .select("*, ingredients(ingredient_allergens(allergen))")
       .eq("featured", true)
       .eq("month", month),
     randomPool(supabase, viewer?.seats ?? [], viewer?.guest ?? true),
@@ -97,11 +98,15 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
   const key = (s: string) => s.replace(/\s|\([^)]*\)/g, "");
   // 이 재료의 레시피 : 공공데이터 "이달의 레시피" 이름과 같은 공개 레시피 + 우리 레시피(오늘 저녁·주말) 중 이 재료를 쓰는 것
   // (제철 원문 레시피는 이름으로만 이어 줌 : 마늘·소금처럼 어디에나 들어가는 재료로 잡으면 수백 개가 붙음)
+  // 12-17 작성자 결정 : 재료마다 대표 레시피 1개만 (seasonal.recipe_id). 칸이 아직 없는 DB면 아래 예전 방식
+  const onePick = rows.some((r) => r.recipe_id !== undefined);
   const recipesOf = (r: Seasonal) => {
+    if (onePick) return pool.filter((p) => p.id === r.recipe_id);
     const official = new Set((r.official_recipes ?? []).map(key));
     return pool.filter((p) => official.has(key(p.name)) || (p.kind !== "seasonal" && p.ingredient_ids.includes(r.ingredient_id)));
   };
   const pendingOf = (r: Seasonal) => {
+    if (onePick) return [];
     const real = new Set(recipesOf(r).map((x) => key(x.name)));
     return (r.official_recipes ?? []).filter((n) => !real.has(key(n)) && ![...allergens].some((a) => a.length >= 2 && n.includes(a)));
   };
