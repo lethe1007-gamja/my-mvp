@@ -19,7 +19,12 @@
   --gray-900: #161616; /* 글자, 세컨더리 버튼, 선택됨, 로고 */
   --orange-50: #fef3ee;  /* 연한 주황 태그 바탕 (12-16, 참고 앱 "바로구매" 배지) */
   --orange-700: #c2410c; /* 연한 주황 태그 글자 : #fef3ee 위 대비 4.75 : 1 */
-  --orange-600: #d9480f; /* 번트 오렌지 : 프라이머리 버튼 (2026-12-16 작성자 결정). 대비 흰 글자 4.3 : 1 */
+  --orange-600: #ec5f3a; /* 프라이머리 주황 (12-17 작성자 참고 이미지 "Almost There!"의 진한 주황. 12-16 번트 오렌지 #d9480f). 대비 흰 글자 약 3.4 : 1 */
+  /* 따뜻한 그라데이션 (12-17, 같은 참고 이미지) : 진행 막대·집 아이콘·점은 빨강 주황 → 노란 주황, 버튼은 배지처럼 빨강 주황 → 주황 */
+  --warm-from: #eb4136;
+  --warm-to: #f2a346;
+  --cta-from: #eb4336;
+  --cta-to: #ed6b3b;
   --error: #d92d20;    /* 오류 (design.md 5장 14번) */
   --error-soft: #fdecea; /* 오류 상자 바탕 [제안] */
 
@@ -133,6 +138,18 @@ h1, h2, h3 {
 /* 떠 있는 하단 탭바(BottomNav) 화면 : 스크롤 영역 맨 아래를 탭바 높이만큼 띄워 마지막 내용이 탭바에 가리지 않게 (2026-12-16) */
 main:has(> nav[data-bottom-nav]) > .overflow-y-auto {
   padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+/* 프라이머리 버튼 면 : 그라데이션 (12-17 작성자 요청, 왼쪽 → 오른쪽) */
+@utility bg-cta {
+  background-image: linear-gradient(90deg, var(--cta-from), var(--cta-to));
+}
+/* 진행 막대·집 아이콘·점 그라데이션 */
+@utility bg-warm {
+  background-image: linear-gradient(90deg, var(--warm-from), var(--warm-to));
+}
+@utility bg-warm-b {
+  background-image: linear-gradient(180deg, var(--warm-from), var(--warm-to));
 }
 
 /* 머리말이 스크롤과 같이 사라지게 (12-17 작성자 결정 : 모든 머리말 고정 안 함, ui.tsx Header)

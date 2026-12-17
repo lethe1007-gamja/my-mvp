@@ -5,7 +5,7 @@
 export type LogoVariant = "bowl" | "pot" | "talk";
 
 const MARK = "#161616"; // 심볼 바탕 기본 (이전 빨강 #F3382B)
-export const MARK_ORANGE = "#D9480F"; // 로그인 화면 심볼 바탕 : 번트 오렌지 (2026-12-16 작성자 결정, 다른 화면·아이콘은 블랙 그대로)
+export const MARK_ORANGE = "#EC5F3A"; // 로그인 화면 심볼 바탕 : 번트 오렌지 (2026-12-16 작성자 결정, 다른 화면·아이콘은 블랙 그대로)
 const WHITE = "#FFFFFF";
 const INK = "#161616";
 

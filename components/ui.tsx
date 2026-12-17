@@ -25,7 +25,7 @@ type BtnLook = { ghost?: boolean; secondary?: boolean; size?: "lg" | "md"; pill?
 const BTN = "press flex items-center justify-center text-center "; // 글자는 가운데 맞춤 (테두리 있어도 같은 높이) // 버튼 글자 15px (12-16 작성자 결정, 16 → 15)
 const SIZE = { lg: "h-[52px] text-[15px] ", md: "h-12 text-[13px] " }; // 글자 : L 15px / M 13px (12-16 시험 중)
 const LOOK = {
-  primary: "bg-brand font-bold text-white",
+  primary: "bg-brand bg-cta font-bold text-white", // 면 : 그라데이션 #EB4336 → #ED6B3B (12-17), 그라데이션이 안 될 때 단색 #EC5F3A
   secondary: "bg-primary font-bold text-white",
   tertiary: "btn-tertiary border border-transparent bg-white font-semibold text-gray-900",
   off: "bg-gray-300 font-bold text-gray-500",
@@ -286,12 +286,12 @@ export function Skeleton({ className = "h-20" }: { className?: string }) {
 
 // 진행 막대 : 화면 위 짧은 막대, 지난 단계 검정 · 남은 단계 gray-200 (design.md 5장 28번)
 // 진행 막대 : 한 줄 막대(4px, 회색 gray-200) 위에 지금까지 온 만큼 채움 (12-17, 참고 이미지)
-// 채움은 집 아이콘과 같은 그라데이션 #D6634A → #E29A5E (왼쪽 다홍 → 오른쪽 살구, 12-17). 예전 : 칸 나눈 검정 3px
+// 채움은 그라데이션 #EB4136 → #F2A346 (왼쪽 빨강 주황 → 오른쪽 노란 주황, 12-17 참고 이미지 "Almost There!"). 예전 : #D6634A → #E29A5E, 칸 나눈 검정 3px
 export function Progress({ step, total }: { step: number; total: number }) {
   const pct = Math.min(100, Math.max(0, (step / total) * 100));
   return (
     <div className="h-1 w-full overflow-hidden rounded-full bg-gray-200" role="progressbar" aria-valuenow={step} aria-valuemin={1} aria-valuemax={total}>
-      <div className="h-full rounded-full bg-gradient-to-r from-[#D6634A] to-[#E29A5E] transition-[width] duration-300" style={{ width: pct + "%" }} />
+      <div className="h-full rounded-full bg-warm transition-[width] duration-300" style={{ width: pct + "%" }} />
     </div>
   );
 }

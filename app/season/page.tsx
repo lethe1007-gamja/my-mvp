@@ -122,7 +122,7 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
         <div className="flex items-center justify-between pt-6">
           <div className="flex items-end gap-1.5" aria-label={`${month}월`}>
             <span className="text-[50px] font-extrabold leading-none tracking-[-0.03em]">{month}</span>
-            <span className="mb-[6px] h-3 w-3 rounded-full bg-gradient-to-b from-[#D6634A] to-[#E29A5E]" aria-hidden />
+            <span className="mb-[6px] h-3 w-3 rounded-full bg-warm-b" aria-hidden />
           </div>
           <div className="text-right leading-tight">
             <p className="text-xs text-gray-500">{lead} 가장 신선하고</p>

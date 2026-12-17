@@ -378,7 +378,7 @@ async function askCard(supabase: Supa, open: OpenAsk): Promise<Asked | null> {
 }
 
 // [시안 12-17] "우리 집" 앞 작은 집 아이콘 : 속 채운 집 + 흰 창문 4칸 (검정 → 흰색, 12-17). 작성자가 준 이미지 스타일
-// 색 : 오렌지 #D9480F가 너무 세서 작성자가 준 불꽃 이미지 색으로 (위 #D6634A → 아래 #E29A5E 세로 그라데이션, 12-17)
+// 색 : 오렌지 #D9480F가 너무 세서 작성자가 준 불꽃 이미지 색으로 (위 #D6634A → 아래 #E29A5E 세로 그라데이션, 12-17) → 12-17 프라이머리 바꾸며 #EB4136 → #F2A346
 // 크기 22px, 창문 2.6px (20px·2.2px에서 창문이 너무 작아 키움, 12-17)
 // 아이콘은 Lucide 선 아이콘만 쓰는 규칙(design.md)의 예외 : 브랜드 표시라서 직접 그림
 function HouseIcon() {
@@ -386,8 +386,8 @@ function HouseIcon() {
     <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] shrink-0" aria-hidden>
       <defs>
         <linearGradient id="house-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#D6634A" />
-          <stop offset="1" stopColor="#E29A5E" />
+          <stop offset="0" stopColor="#EB4136" />
+          <stop offset="1" stopColor="#F2A346" />
         </linearGradient>
       </defs>
       <path d="M12 3.5 21 11H3z M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="url(#house-fill)" stroke="url(#house-fill)" strokeWidth="1.6" strokeLinejoin="round" />
