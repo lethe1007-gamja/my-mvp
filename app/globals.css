@@ -136,6 +136,7 @@ h1, h2, h3 {
   inset: 0;
   background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.35) 50%, transparent 100%);
   animation: btn-sweep 1.1s ease-in-out infinite;
+  animation-delay: -0.4s; /* 누르자마자 빛줄기가 버튼 안에 보이게 (화면 넘어가는 게 0.3초쯤이라 처음부터 보여야 함, 12-17) */
   pointer-events: none;
 }
 /* 글자 링크 버튼 로딩 : 글자 그대로, 천천히 흐려졌다 돌아옴 (로그인 "비회원으로 시작하기", 12-17) */

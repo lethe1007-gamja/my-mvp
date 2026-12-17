@@ -1,7 +1,7 @@
 "use client";
 // S4 : 한 사람의 좋아하는 메뉴 카드 여러 개 선택 → [다음]에서 그 사람 자리에 저장하고 다음 단계로
 // 2026-12-16 순서를 "나 좋아요 → 나 못 먹어요 → 상대 좋아요 → 상대 못 먹어요"로 바꿈 (app/onboarding/steps.ts)
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { Btn, Progress } from "@/components/ui";
@@ -34,6 +34,8 @@ export default function LikesPicker({
   const router = useRouter();
   const [picked, setPicked] = useState(new Set(seat.liked));
   const [saving, setSaving] = useState(false);
+  // 다음 화면이 다 뜰 때까지 버튼 로딩 유지 (저장은 금방 끝나고 화면 넘어가는 데 시간이 걸림, 12-17)
+  const [moving, startMove] = useTransition();
   const [error, setError] = useState("");
   const onMe = who === "me";
 
@@ -60,8 +62,10 @@ export default function LikesPicker({
         if (e) return setError("저장하지 못했어요. 다시 시도해 주세요");
       }
     }
-    router.push(to);
-    router.refresh();
+    startMove(() => {
+      router.push(to);
+      router.refresh();
+    });
   }
 
   // 상대 칸 건너뛰기 : 저장하지 않고 마무리로
@@ -70,8 +74,10 @@ export default function LikesPicker({
       const g = readGuest() ?? emptyGuest();
       writeGuest({ ...g, you: { liked: [], avoid: [], allergens: [] }, skipPartner: true });
     }
-    router.push(finishUrl(flow, { partnerJoined, guest }));
-    router.refresh();
+    startMove(() => {
+      router.push(finishUrl(flow, { partnerJoined, guest }));
+      router.refresh();
+    });
   }
 
   return (
@@ -109,14 +115,14 @@ export default function LikesPicker({
 
         {/* ③ 상대 차례 : 건너뛰고 바로 마무리 (상대가 들어와서 직접 적어도 됨) */}
         {!onMe && !locked && (
-          <button type="button" onClick={skip} disabled={saving} className="text-xs text-gray-600 underline disabled:opacity-40">
+          <button type="button" onClick={skip} disabled={saving || moving} className="text-xs text-gray-600 underline disabled:opacity-40">
             {pn} 칸은 나중에 채울게요 ({josa(pn, "이", "가")} 들어와서 직접 적어도 돼요)
           </button>
         )}
         {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
       </div>
       <div className="p-4">
-        <Btn onClick={next} loading={saving} disabled={onMe && picked.size === 0}>
+        <Btn onClick={next} loading={saving || moving} disabled={onMe && picked.size === 0}>
           다음 : 못 먹는 것
         </Btn>
       </div>

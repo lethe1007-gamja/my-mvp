@@ -2,7 +2,7 @@
 // S5 : 한 사람의 못 먹는 것 칩(묶음별)·알레르기 칩 → [다음]에서 그 사람 자리에 저장하고 다음 단계로
 // 2026-12-16 [나 | 상대] 탭을 없애고 4단계 순서로 바꿈 (app/onboarding/steps.ts)
 // ② 나 다음 → ③ 상대 좋아하는 메뉴 (상대가 세 칸 모두 직접 고쳤으면 건너뛰고 마무리) / ④ 상대 다음 → 마무리
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { Btn, Chip, Progress } from "@/components/ui";
@@ -44,6 +44,8 @@ export default function AvoidPicker({
   const [avoid, setAvoid] = useState(new Set(seat.avoid));
   const [allg, setAllg] = useState(new Set(seat.allergens));
   const [saving, setSaving] = useState(false);
+  // 다음 화면이 다 뜰 때까지 버튼 로딩 유지 (저장은 금방 끝나고 화면 넘어가는 데 시간이 걸림, 12-17)
+  const [moving, startMove] = useTransition();
   const [error, setError] = useState("");
   const onMe = who === "me";
   const groups = [...new Set(items.map((i) => i.grp))];
@@ -84,8 +86,10 @@ export default function AvoidPicker({
 
   async function next() {
     if (!(await save())) return;
-    router.push(onMe && !partnerAllLocked ? stepUrl("likes", "you", flow) : done);
-    router.refresh();
+    startMove(() => {
+      router.push(onMe && !partnerAllLocked ? stepUrl("likes", "you", flow) : done);
+      router.refresh();
+    });
   }
 
   // ② 내 칸만 저장하고 상대 칸은 건너뛰기
@@ -95,8 +99,10 @@ export default function AvoidPicker({
       const g = readGuest() ?? emptyGuest();
       writeGuest({ ...g, you: { liked: [], avoid: [], allergens: [] }, skipPartner: true });
     }
-    router.push(done);
-    router.refresh();
+    startMove(() => {
+      router.push(done);
+      router.refresh();
+    });
   }
 
   const chip = (label: string, on: boolean, onClick: () => void, ro: boolean) => <Chip key={label} label={label} on={on} onClick={onClick} disabled={ro} />;
@@ -128,7 +134,7 @@ export default function AvoidPicker({
 
         {/* ② 내 차례 끝 : 상대 칸 건너뛰기 */}
         {onMe && !partnerAllLocked && (
-          <button type="button" onClick={skipPartner} disabled={saving} className="text-xs text-gray-600 underline disabled:opacity-40">
+          <button type="button" onClick={skipPartner} disabled={saving || moving} className="text-xs text-gray-600 underline disabled:opacity-40">
             {pn} 칸은 나중에 채울게요 ({josa(pn, "이", "가")} 들어와서 직접 적어도 돼요)
           </button>
         )}
@@ -136,7 +142,7 @@ export default function AvoidPicker({
         {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
       </div>
       <div className="p-4">
-        <Btn onClick={next} loading={saving}>
+        <Btn onClick={next} loading={saving || moving}>
           {last ? (done === "/onboarding/done" ? "다음" : "시작하기") : `다음 : ${pn} 차례`}
         </Btn>
       </div>

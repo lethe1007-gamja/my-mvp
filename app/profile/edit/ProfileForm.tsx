@@ -1,6 +1,6 @@
 "use client";
 // 남자 5 · 여자 5 중 하나, 부르는 이름은 칩(남편·아내·남자친구·여자친구) 또는 직접 쓰기 (10자까지)
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { AVATARS, NICKNAMES, NICK_MAX } from "@/utils/profile";
@@ -11,6 +11,8 @@ export default function ProfileForm({ avatar: a0, name: n0 }: { avatar: string |
   const [avatar, setAvatar] = useState(a0);
   const [name, setName] = useState(n0);
   const [busy, setBusy] = useState(false);
+  // 다음 화면이 다 뜰 때까지 버튼 로딩 유지 (저장은 금방 끝나고 화면 넘어가는 데 시간이 걸림, 12-17)
+  const [moving, startMove] = useTransition();
   const [error, setError] = useState("");
 
   async function save() {
@@ -22,8 +24,10 @@ export default function ProfileForm({ avatar: a0, name: n0 }: { avatar: string |
       setError("저장하지 못했어요. 다시 시도해 주세요");
       return;
     }
-    router.push("/profile");
-    router.refresh();
+    startMove(() => {
+      router.push("/profile");
+      router.refresh();
+    });
   }
 
   return (
@@ -59,7 +63,7 @@ export default function ProfileForm({ avatar: a0, name: n0 }: { avatar: string |
         {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
       </div>
       <div className="p-4">
-        <Btn onClick={save} loading={busy}>
+        <Btn onClick={save} loading={busy || moving}>
           저장
         </Btn>
       </div>
