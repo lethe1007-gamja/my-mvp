@@ -112,13 +112,9 @@ h1, h2, h3 {
   filter: brightness(0.95);
 }
 
-/* 로딩 : 회색 박스가 천천히 밝아졌다 어두워짐 (design.md 5장 19번) */
+/* 깜빡임 (글자 링크 로딩 .link-loading). 회색 박스 로딩은 components/Loading.tsx Skeleton (12-17 통일) */
 @keyframes skeleton-pulse {
   50% { opacity: 0.5; }
-}
-.skeleton {
-  background: var(--gray-50);
-  animation: skeleton-pulse 1.2s ease-in-out infinite;
 }
 /* 버튼 안 로딩 : 글자 그대로, 흰 빛줄기가 1.1초마다 왼쪽 → 오른쪽으로 지나감 (Btn loading, 12-17) */
 @keyframes btn-sweep {
@@ -145,7 +141,6 @@ h1, h2, h3 {
   animation: skeleton-pulse 1.1s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .skeleton { animation: none; }
   .link-loading { animation: none; opacity: 0.5; }
   .btn-loading::after { animation: none; background: rgb(255 255 255 / 0.2); }
   .press:active:not(:disabled) { transform: none; }

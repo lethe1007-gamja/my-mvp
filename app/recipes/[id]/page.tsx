@@ -5,13 +5,32 @@ import { kstToday, kstWeekStart } from "@/utils/kst";
 import { getViewerOrNull } from "@/utils/supabase/household";
 import { recipeTags } from "@/utils/recipeTags";
 import { BackHeader, Screen, Tags } from "@/components/ui";
+import { Skeleton } from "@/components/Loading";
 import RecipeActions from "./RecipeActions";
 
 export default function Page({ params }: PageProps<"/recipes/[id]">) {
   return (
     <Screen>
-      <Suspense fallback={<BackHeader title="레시피" />}>{params.then(({ id }) => <Recipe id={id} />)}</Suspense>
+      <Suspense fallback={<RecipeLoading />}>{params.then(({ id }) => <Recipe id={id} />)}</Suspense>
     </Screen>
+  );
+}
+
+// 불러오는 동안 : 정사각 사진 · 이름 · 태그 · 카드 자리 (제철 식재료와 같은 회색 박스, 12-17)
+function RecipeLoading() {
+  return (
+    <>
+      <BackHeader title="레시피" />
+      <div role="status" aria-label="불러오는 중이에요" className="min-h-0 flex-1 overflow-hidden px-6">
+        <Skeleton className="aspect-square w-full rounded-card" />
+        <Skeleton className="mt-5 h-7 w-48" />
+        <div className="mt-3 flex gap-1">
+          <Skeleton className="h-7 w-14 rounded-full" />
+          <Skeleton className="h-7 w-20 rounded-full" />
+        </div>
+        <Skeleton className="mt-5 h-20 w-full rounded-card" />
+      </div>
+    </>
   );
 }
 

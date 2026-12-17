@@ -296,10 +296,6 @@ export function Empty({ icon, title, desc, action, tone }: { icon?: ReactNode; t
   );
 }
 
-// 로딩 자리 : gray-50 박스가 천천히 밝아졌다 어두워짐 (design.md 5장 19번)
-export function Skeleton({ className = "h-20" }: { className?: string }) {
-  return <div className={"skeleton rounded-card " + className} aria-hidden="true" />;
-}
 
 // 진행 막대 : 화면 위 짧은 막대, 지난 단계 검정 · 남은 단계 gray-200 (design.md 5장 28번)
 // 진행 막대 : 한 줄 막대(4px, 회색 gray-200) 위에 지금까지 온 만큼 채움 (12-17, 참고 이미지)

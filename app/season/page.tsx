@@ -3,7 +3,6 @@
 // 재료는 "볼 수 있는 레시피가 있는 것만" 보여 줌 (막다른 화면 방지). 내 알레르기 재료·레시피는 뺌
 // 레시피 거르기는 랜덤 메뉴와 같음 (utils/recommend.ts randomPool). 로그인도 비회원도 아니면 거르지 않음
 // 2026-12-11 : 와이어프레임처럼 공공데이터 "이달의 레시피" 이름이 있는 재료도 모두 보여 줌. 실제 레시피가 공개된 것만 눌리고, 나머지는 이름만 흐리게 "준비 중" (막다른 화면 방지)
-import Bell from "@/components/Bell";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -12,7 +11,7 @@ import { getViewerOrNull } from "@/utils/supabase/household";
 import { randomPool, type RandomCard } from "@/utils/recommend";
 import { recipeTags } from "@/utils/recipeTags";
 import { ingredientImg } from "@/utils/thumbs";
-import { BackHeader, BottomNav, Header, Screen, Tags, Thumb } from "@/components/ui";
+import { BackHeader, BottomNav, Screen, Tags, Thumb } from "@/components/ui";
 import { ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/Loading";
 import MonthStrip from "./MonthStrip";
@@ -45,13 +44,12 @@ export default function Page({ searchParams }: PageProps<"/season">) {
   );
 }
 
-// 불러오는 동안 : 실제 화면과 같은 틀(머리말 · 월 탭 자리 · 제목 자리 · 재료 3칸)을 회색 박스로 먼저 보여 줌 (12-17)
+// 불러오는 동안 : 실제 화면과 같은 틀(월 탭 자리 · 제목 자리 · 재료 3칸)을 회색 박스로 먼저 보여 줌 (12-17)
 // 머리말만 있으면 내용 자리가 비어 화면이 덜컹거려서
 function SeasonLoading() {
   return (
     <>
-      <Header title="" right={<Skeleton className="h-11 w-11 rounded-full" />} />
-      <div role="status" aria-label="불러오는 중이에요" className="min-h-0 flex-1 space-y-4 overflow-hidden p-4">
+      <div role="status" aria-label="불러오는 중이에요" className="min-h-0 flex-1 space-y-4 overflow-hidden p-4 pt-6">
         <div className="flex gap-1.5">
           {Array.from({ length: 7 }, (_, i) => (
             <Skeleton key={i} className="h-[60px] w-[56px] shrink-0 rounded-cta" />
@@ -121,8 +119,8 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
 
   return (
     <>
-      <Header title="" right={<Suspense><Bell /></Suspense>} />
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+      {/* 머리말 없음 (12-17 작성자 : 헤더 빼기). 월 탭이 맨 위 */}
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 pt-6">
         <MonthStrip month={month} />
         {/* 제목 (월 탭 아래, 12-17 작성자 요청으로 탭 위 → 아래, 참고 이미지 "Tue • January 09") : 왼쪽 큰 숫자("월" 없이, 12-17) + 숫자 오른쪽 아래 따뜻한 점, 탭과 사이 40px, 오른쪽 짧은 글 두 줄(13px 레귤러 gray-500), 큰 숫자 50px */}
         <div className="flex items-center justify-between pt-6">

@@ -1,4 +1,5 @@
 // S14 : 물어보기 링크로 받은 사람이 답하는 화면 (와이어프레임 askVote). 로그인 없이 열쇠로 그 1건만 봄 (A4)
+import LoadingList from "@/components/Loading";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/utils/supabase/server";
@@ -9,7 +10,7 @@ import AskVote, { type AskRecipe } from "./AskVote";
 export default function Page({ params }: PageProps<"/ask/[token]">) {
   return (
     <Screen>
-      <Suspense fallback={<Header title="불러오는 중…" />}>{params.then(({ token }) => <Ask token={token} />)}</Suspense>
+      <Suspense fallback={<><Header title="" /><LoadingList className="p-6" /></>}>{params.then(({ token }) => <Ask token={token} />)}</Suspense>
     </Screen>
   );
 }

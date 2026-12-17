@@ -1,5 +1,6 @@
 // S23 : 공유 링크로 받은 사람이 보는 화면 (보기 전용). 로그인 없이 열쇠로 그 공유 1건만 (A4)
 // 레시피 카드 + 합친 장보기 목록. 기간이 지나면 "기간이 지난 링크예요"
+import LoadingList from "@/components/Loading";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -12,7 +13,7 @@ import { Arrow, Card, Header, LinkBtn, Screen, Tags, Thumb } from "@/components/
 export default function Page({ params }: PageProps<"/share/[token]">) {
   return (
     <Screen>
-      <Suspense fallback={<Header title="불러오는 중…" />}>{params.then(({ token }) => <Share token={token} />)}</Suspense>
+      <Suspense fallback={<><Header title="" /><LoadingList className="p-6" /></>}>{params.then(({ token }) => <Share token={token} />)}</Suspense>
     </Screen>
   );
 }

@@ -56,7 +56,7 @@ export default function RandomDeck({ first, guest, scrapedIds }: { first: Random
   return (
     <div className="flex min-h-0 flex-1 flex-col pb-[calc(112px+env(safe-area-inset-bottom))]">
       {/* 위 안내 문구 : 이 화면이 뭔지 + 넘겨 보고 싶게 (12-17 Claude 제안 문구, 작성자 확인 전) */}
-      <div className="shrink-0 px-6 pt-4 text-center">
+      <div className="shrink-0 px-6 pt-10 text-center">
         <p className="text-[17px] font-bold tracking-[-0.02em] text-gray-900">오늘 뭐 먹지? 넘기다 보면 보여요</p>
         <p className="mt-1 text-xs text-gray-600">두 사람 다 먹을 수 있는 메뉴만 골라 뒀어요</p>
       </div>
