@@ -1,6 +1,7 @@
 "use client";
 // 레시피 아래 버튼 : [☆](스크랩 S22) [바로 정하기] [물어보기] (와이어프레임 recipe)
 // 정한 뒤 연 주말 레시피·제철 원문 레시피는 [☆] [공유하기] (PRD, S23)
+// [12-17] 떠 있는 버튼 줄 : 선·면 없이 화면 아래 16px에 띄움. 별은 흰 동그라미 48px, 버튼은 캡슐형 M 48px(홈과 같은 [바로 정하기 블랙 | 물어보기 주황]), 모두 옅은 그림자
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
@@ -52,11 +53,13 @@ export default function RecipeActions({
   }
 
   return (
-    <div className="flex shrink-0 gap-2 border-t border-gray-200 p-4">
-      <ScrapButton recipeId={id} on={scraped} guest={guest} onToast={flash} />
+    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 mx-auto flex w-full max-w-md gap-2 px-6 [&>*]:pointer-events-auto">
+      <ScrapButton recipeId={id} on={scraped} guest={guest} onToast={flash} float />
       {shareOnly && (
-        <div className="flex-1">
+        <div className="flex-1 rounded-full shadow-float">
           <Btn
+            pill
+            size="md"
             disabled={busy}
             onClick={() => (guest ? setLoginReason("공유하려면 비회원으로 계속해 주세요") : setShare({ kind: "recipe", recipeId: id, names: [name], weekly: true }))}
           >
@@ -66,19 +69,19 @@ export default function RecipeActions({
       )}
       {!shareOnly && (
         <>
-          <div className="flex-1">
+          <div className="flex-1 rounded-full shadow-float">
             {decided ? (
-              <Btn ghost disabled>
+              <Btn ghost pill size="md" disabled>
                 결정 메뉴 <Tick />
               </Btn>
             ) : (
-              <Btn ghost disabled={busy} onClick={decide}>
+              <Btn secondary pill size="md" disabled={busy} onClick={decide}>
                 바로 정하기
               </Btn>
             )}
           </div>
-          <div className="flex-1">
-            <Btn disabled={busy} onClick={() => (guest ? setLoginReason("상대에게 물어보려면 비회원으로 계속해 주세요") : setSheet(true))}>
+          <div className="flex-1 rounded-full shadow-float">
+            <Btn pill size="md" disabled={busy} onClick={() => (guest ? setLoginReason("상대에게 물어보려면 비회원으로 계속해 주세요") : setSheet(true))}>
               물어보기
             </Btn>
           </div>

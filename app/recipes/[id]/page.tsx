@@ -62,9 +62,10 @@ async function Recipe({ id }: { id: string }) {
   return (
     <>
       <BackHeader title={TITLE[r.kind] ?? "레시피"} />
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+      {/* [12-17] 레이아웃 : 정사각 사진(좌우 24px, 모서리 20px) → 이름 24px Bold + 태그 → 알레르기 안내 흰 띠 → 재료·만드는 법·보관 흰 카드 → 출처 */}
+      <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-28">
         {/* 사진이 없으면 이름 그림 (D6) */}
-        <div className="relative flex h-44 items-center justify-center overflow-hidden rounded-lg bg-gray-200">
+        <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-card bg-gray-200">
           {r.image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={r.image_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -72,21 +73,26 @@ async function Recipe({ id }: { id: string }) {
             <span className="px-4 text-center text-lg font-semibold text-gray-600">{r.name}</span>
           )}
         </div>
-        <div>
-          <p className="text-lg font-semibold">{r.name}</p>
-          <Tags items={recipeTags(r)} />
+        <div className="mt-5">
+          <h1 className="text-[24px] font-bold leading-[1.3] tracking-[-0.02em]">{r.name}</h1>
+          <div className="mt-2">
+            <Tags items={recipeTags(r)} onBg />
+          </div>
         </div>
-        <div className="rounded-lg bg-gray-200 p-2 text-xs text-gray-600">
-          <p className="font-semibold text-gray-900">들어 있는 알레르기 : {allergens.length ? allergens.join(", ") : "없음"}</p>
-          <p className="mt-0.5">알레르기 재료는 확인용 안내예요. 최종 확인은 직접 해 주세요</p>
+        <div className="mt-5 rounded-card bg-white px-5 py-4">
+          <p className="text-[15px] font-semibold">들어 있는 알레르기 : {allergens.length ? allergens.join(", ") : "없음"}</p>
+          <p className="mt-1 text-xs text-gray-500">알레르기 재료는 확인용 안내예요. 최종 확인은 직접 해 주세요</p>
         </div>
-        <section>
-          <p className="mb-1 text-sm font-semibold">재료{r.servings ? ` (${r.servings}번 분량)` : ""}</p>
-          <ul className="divide-y divide-gray-200 text-sm">
+        <section className="mt-3 rounded-card bg-white p-5">
+          <h2 className="flex items-baseline justify-between">
+            <span className="text-[17px] font-bold">재료</span>
+            {r.servings ? <span className="text-xs text-gray-500">{r.servings}번 분량</span> : null}
+          </h2>
+          <ul className="mt-2 divide-y divide-gray-200 text-[15px]">
             {ings.map((i, n) => (
-              <li key={n} className="flex justify-between py-1.5">
+              <li key={n} className="flex justify-between gap-4 py-3">
                 <span>{i.ingredients?.name}</span>
-                <span className="text-gray-600">
+                <span className="text-right text-gray-600">
                   {[i.amount, i.unit].filter((v) => v !== null && v !== "").join("")}
                   {i.note ? ` (${i.note})` : ""}
                 </span>
@@ -94,24 +100,26 @@ async function Recipe({ id }: { id: string }) {
             ))}
           </ul>
         </section>
-        <section>
-          <p className="mb-1 text-sm font-semibold">만드는 법</p>
-          <ol className="space-y-2 text-sm">
-            {steps.map((s, n) => (
-              <li key={n} className="flex gap-2 rounded-lg bg-gray-200 p-2">
-                <span className="w-5 shrink-0 font-semibold text-gray-600">{n + 1}</span>
-                <span>{s}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-        {r.storage && (
-          <section>
-            <p className="mb-1 text-sm font-semibold">보관·해동</p>
-            <p className="rounded-lg bg-gray-200 p-2 text-sm text-gray-900">{r.storage}</p>
+        {steps.length > 0 && (
+          <section className="mt-3 rounded-card bg-white p-5">
+            <h2 className="text-[17px] font-bold">만드는 법</h2>
+            <ol className="mt-4 space-y-4">
+              {steps.map((s, n) => (
+                <li key={n} className="flex gap-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-50 text-xs font-semibold">{n + 1}</span>
+                  <span className="text-[15px] leading-[1.6]">{s}</span>
+                </li>
+              ))}
+            </ol>
           </section>
         )}
-        <p className="text-xs text-gray-500">
+        {r.storage && (
+          <section className="mt-3 rounded-card bg-white p-5">
+            <h2 className="text-[17px] font-bold">보관·해동</h2>
+            <p className="mt-2 text-[15px] leading-[1.6]">{r.storage}</p>
+          </section>
+        )}
+        <p className="mt-5 text-xs text-gray-500">
           출처 :{" "}
           {r.source_url ? (
             <a href={r.source_url} className="underline" target="_blank" rel="noreferrer">
