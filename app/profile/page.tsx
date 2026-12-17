@@ -1,13 +1,12 @@
 // S30 : 프로필 (와이어프레임 profile). 내 이미지·부르는 이름, 우리 집 입맛(나·상대), 상대 초대, 스크랩, 로그아웃
 // [정리 12-17] 순서 : 내 이름(카드 없음) → 우리 집 입맛 → 상대 초대(혼자일 때만) → 스크랩 → 계정. "연결 끊기는 다음 단계" 개발 메모 뺌
 // S31 : 맨 아래 [탈퇴하기]. S22 : 스크랩한 레시피 (내 것만)
-import Bell from "@/components/Bell";
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/server";
 import { getViewer } from "@/utils/supabase/household";
 import { avatarLabel, partnerName } from "@/utils/profile";
-import { Arrow, Avatar, BottomNav, Card, Header, LinkBtn, Screen, Thumb } from "@/components/ui";
+import { Arrow, Avatar, BottomNav, Card, LinkBtn, Screen, Thumb } from "@/components/ui";
 import LogoutButton from "../LogoutButton";
 import LeaveButton from "./LeaveButton";
 import InviteCopyRow from "./InviteCopyRow";
@@ -17,8 +16,8 @@ import { ChevronRight, KeyRound, Star, UserPlus } from "lucide-react";
 export default function Page() {
   return (
     <Screen>
-      <Header title="프로필" right={<Suspense><Bell /></Suspense>} />
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+      {/* 머리말 없음 (12-17 작성자 : 제목 "프로필"·알림 종 빼기, 랜덤·제철·기록과 같음) */}
+      <div className="min-h-0 flex-1 overflow-y-auto p-4 pt-6">
         <Suspense fallback={<LoadingList />}>
           <Body />
         </Suspense>

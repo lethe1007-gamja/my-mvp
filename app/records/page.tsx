@@ -2,13 +2,12 @@
 // [12-17 작성자 참고 이미지 "Important" 일정 목록] 날짜 제목 아래 기록 줄. 12-17 작성자 요청으로 머리말 제목 빼고 위쪽은 박스 없이, 기록 줄은 흰 카드 유지. 위쪽(요약·거르기)은 Claude 제안
 // 기록장(events)을 읽기만 함. 맨 위 최근 2주 요약 : 오늘 저녁 정한 횟수 · 주말 밀프렙 만든 횟수 · 꺼내 먹은 횟수
 // 누가 했는지 : 나 / 상대 호칭 / "떠난 사람"(S31로 자리가 바뀐 사람)
-import Bell from "@/components/Bell";
 import { Suspense } from "react";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/server";
 import { getMyHousehold } from "@/utils/supabase/household";
 import { callName } from "@/utils/profile";
-import { BottomNav, Header, LinkBtn, Screen } from "@/components/ui";
+import { BottomNav, LinkBtn, Screen } from "@/components/ui";
 import LoadingList from "@/components/Loading";
 import { Ban, ChefHat, ChevronRight, Link2, ShoppingCart, SkipForward, Snowflake, ThumbsDown, ThumbsUp, Utensils, type LucideIcon } from "lucide-react";
 
@@ -30,8 +29,8 @@ const DAY = 24 * 60 * 60 * 1000;
 export default function Page({ searchParams }: PageProps<"/records">) {
   return (
     <Screen>
-      <Header title="" right={<Suspense><Bell /></Suspense>} />
-      <div className="min-h-0 flex-1 overflow-y-auto px-4">
+      {/* 머리말 없음 (12-17 작성자 : 알림 종도 빼기, 랜덤·제철과 같음) */}
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-6">
         <Suspense fallback={<LoadingList className="pt-1" />}>
           {searchParams.then((sp) => (
             <Body filter={sp.f === "today" || sp.f === "weekend" ? sp.f : "all"} demo={process.env.NODE_ENV !== "production" && sp.demo === "1"} />
@@ -147,14 +146,12 @@ async function Body({ filter, demo }: { filter: Filter; demo: boolean }) {
 
   return (
     <>
-      {/* [12-17] 위쪽 : 최근 2주 집밥 한 줄 요약(20px) + 숫자 세 칸(박스 없이 세로 구분선) + 거르기 알약. 머리말 제목 없음 */}
+      {/* [12-17] 위쪽 : 최근 2주 집밥 요약(22px, 한 줄) + 숫자 세 칸(박스 없이 세로 구분선) + 거르기 알약. 머리말 제목 없음 */}
       <div className="px-2 pt-1">
         <p className="text-xs text-gray-600">최근 2주 동안 우리 집은</p>
-        <p className="mt-1 text-[20px] font-bold leading-[1.35] tracking-[-0.02em]">
+        <p className="mt-1 text-[22px] font-bold leading-[1.35] tracking-[-0.02em]">
           {homeN > 0 ? (
-            <>
-              저녁 {homeN}번 해 먹었어요
-            </>
+            <>저녁 {homeN}번 해 먹었어요</>
           ) : (
             "첫 저녁을 기다리고 있어요"
           )}
