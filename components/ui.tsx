@@ -4,7 +4,7 @@
 // 디자인 규칙은 docs/design.md, 색·모서리·그림자 값은 app/globals.css 한 곳에 있음
 // 디자인을 고칠 때 : design.md를 먼저 고치고 → 값은 globals.css, 부품 모양은 이 파일만 고침 (화면 파일은 건드리지 않음)
 
-import { useEffect, type InputHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, type InputHTMLAttributes, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, Carrot, Check, ChevronRight, House, Minus, NotebookText, Plus, Shuffle, User, type LucideIcon } from "lucide-react";
@@ -137,10 +137,27 @@ export function Stepper({ value, min, max, onChange }: { value: number; min: num
 // 왼쪽 ← 가는 선 화살표(Lucide ArrowLeft 24px · 선 1.75), 가운데 제목 17px SemiBold, 오른쪽은 글자 버튼 자리(15px SemiBold)
 // 양쪽 칸 폭을 같게(48px) 해서 제목이 늘 가운데. 예전 : 회색 바 48px + ‹ 굵은 꺾쇠
 // 높이 62px : 글자 가운데가 위에서 31px. 홈의 떠 있는 버튼 줄과 높이를 맞춤 (12-17)
+// 스크롤하면 내용과 같이 위로 올라가 사라짐 (고정 아님, 12-17 작성자 결정 : 모든 머리말)
+// 방법 : 바로 뒤에 스크롤 영역(.overflow-y-auto)이 있으면 머리말을 그 위에 겹쳐 띄우고(globals.css [data-header]),
+// 스크롤한 만큼 같이 위로 밀어 올림. 스크롤 영역이 없는 화면(랜덤 메뉴 등)은 그냥 제자리
 export function Header({ title, onBack, backHref, right }: { title: string; onBack?: () => void; backHref?: string; right?: ReactNode }) {
   const back = <ArrowLeft size={24} strokeWidth={1.75} />;
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const h = ref.current;
+    const main = h?.parentElement;
+    if (!h || !main) return;
+    // 스크롤 이벤트는 위로 안 퍼져서 capture로 받음. 나중에 들어오는 스크롤 영역(불러오기 끝난 뒤)도 잡힘
+    const onScroll = (e: Event) => {
+      const t = e.target as HTMLElement;
+      if (t.parentElement !== main || !t.classList?.contains("overflow-y-auto")) return;
+      h.style.transform = `translateY(${-Math.min(t.scrollTop, h.offsetHeight)}px)`;
+    };
+    main.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () => main.removeEventListener("scroll", onScroll, { capture: true });
+  }, []);
   return (
-    <div className="flex h-[62px] shrink-0 items-center px-4">
+    <div ref={ref} data-header className="flex h-[62px] shrink-0 items-center bg-gray-100 px-4">
       <div className="flex w-12 items-center">
         {backHref ? (
           <Link href={backHref} className="press -ml-1 flex h-10 w-10 items-center" aria-label="뒤로">{back}</Link>
