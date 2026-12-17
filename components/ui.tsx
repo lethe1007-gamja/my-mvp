@@ -136,10 +136,11 @@ export function Stepper({ value, min, max, onChange }: { value: number; min: num
 // 머리말(Header) : 바 없이 화면 바탕 그대로, 높이 56px (12-17, 참고 이미지 "Impressions" 머리말)
 // 왼쪽 ← 가는 선 화살표(Lucide ArrowLeft 24px · 선 1.75), 가운데 제목 17px SemiBold, 오른쪽은 글자 버튼 자리(15px SemiBold)
 // 양쪽 칸 폭을 같게(48px) 해서 제목이 늘 가운데. 예전 : 회색 바 48px + ‹ 굵은 꺾쇠
+// 높이 62px : 글자 가운데가 위에서 31px. 홈의 떠 있는 버튼 줄과 높이를 맞춤 (12-17)
 export function Header({ title, onBack, backHref, right }: { title: string; onBack?: () => void; backHref?: string; right?: ReactNode }) {
   const back = <ArrowLeft size={24} strokeWidth={1.75} />;
   return (
-    <div className="flex h-14 shrink-0 items-center px-4">
+    <div className="flex h-[62px] shrink-0 items-center px-4">
       <div className="flex w-12 items-center">
         {backHref ? (
           <Link href={backHref} className="press -ml-1 flex h-10 w-10 items-center" aria-label="뒤로">{back}</Link>
@@ -199,10 +200,11 @@ const NAV: [string | null, string, LucideIcon][] = [
 // 반투명 흰색 + 블러만 (반짝이는 테두리·그라데이션 없음). 폭은 화면의 86% (402px 화면에서 346px)
 // 내용이 탭바에 가리지 않게 스크롤 영역 아래 여백은 globals.css의 [data-bottom-nav] 규칙에서 줌
 // [시안 12-17] 폭 = 내용 폭 (좌우 16px, 카드와 끝 맞춤, 86% → 꽉 참). 회색 글래스 : 회색(#D6DADE) 45% + 블러 + 채도 150% + 안쪽 흰 1px 하이라이트. 고른 칸은 흰 70% 알약, 안 고른 칸 gray-600 (투명해져서 gray-500보다 한 단계 진하게)
+// mt-auto : 위 내용이 아직 짧아도(로딩 중) 탭바는 늘 화면 바닥에 (12-17, 로딩 때 위로 붙었다 내려가던 문제)
 export function BottomNav() {
   const path = usePathname();
   return (
-    <nav data-bottom-nav className="relative z-20 h-0 shrink-0">
+    <nav data-bottom-nav className="relative z-20 mt-auto h-0 shrink-0">
       <div className="absolute inset-x-0 bottom-0 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <div className="grid w-full grid-cols-5 rounded-full bg-[rgba(214,218,222,0.45)] p-1.5 shadow-float ring-1 ring-inset ring-white/50 backdrop-blur-xl backdrop-saturate-150">
         {NAV.map(([href, label, Icon]) => {

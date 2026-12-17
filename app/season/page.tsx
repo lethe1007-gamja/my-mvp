@@ -12,6 +12,8 @@ import { randomPool, type RandomCard } from "@/utils/recommend";
 import { recipeTags } from "@/utils/recipeTags";
 import { BackHeader, BottomNav, Header, Screen, Tags, Thumb } from "@/components/ui";
 import { ChevronRight } from "lucide-react";
+import { Skeleton } from "@/components/Loading";
+import MonthStrip from "./MonthStrip";
 
 type Seasonal = {
   id: number;
@@ -30,13 +32,40 @@ const KIND_LABEL: Record<string, string> = { today: "오늘 저녁", weekend: "�
 export default function Page({ searchParams }: PageProps<"/season">) {
   return (
     <Screen>
-      <Suspense fallback={<Header title="제철 식재료" />}>
+      <Suspense fallback={<SeasonLoading />}>
         {searchParams.then((sp) => (
           <Body month={Number(sp.m)} ing={Number(sp.ing)} />
         ))}
       </Suspense>
       <BottomNav />
     </Screen>
+  );
+}
+
+// 불러오는 동안 : 실제 화면과 같은 틀(머리말 · 월 탭 자리 · 제목 자리 · 재료 3칸)을 회색 박스로 먼저 보여 줌 (12-17)
+// 머리말만 있으면 내용 자리가 비어 화면이 덜컹거려서
+function SeasonLoading() {
+  return (
+    <>
+      <Header title="제철 식재료" />
+      <div role="status" aria-label="불러오는 중이에요" className="min-h-0 flex-1 space-y-4 overflow-hidden p-4">
+        <div className="flex gap-1.5">
+          {Array.from({ length: 7 }, (_, i) => (
+            <Skeleton key={i} className="h-[60px] w-[56px] shrink-0 rounded-cta" />
+          ))}
+        </div>
+        <div className="flex items-center justify-between pt-6">
+          <Skeleton className="h-11 w-16" />
+          <Skeleton className="h-9 w-28" />
+        </div>
+        <Skeleton className="h-4 w-14" />
+        <div className="grid grid-cols-3 gap-2">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} className="aspect-square w-full" />
+          ))}
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -78,31 +107,28 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
   const countOf = (r: Seasonal) => recipesOf(r).length + pendingOf(r).length;
   const shown = rows.filter((r) => countOf(r) > 0);
 
+  // 오른쪽 위 문구 (12-17 작성자 결정) : 이번 달이면 "오늘이", 다른 달이면 "N월이"로 앞말만 바꿈
+  const lead = month === thisMonth() ? "오늘이" : `${month}월이`;
   const picked = shown.find((r) => r.ingredient_id === ing);
   if (picked) return <IngredientRecipes row={picked} month={month} recipes={recipesOf(picked)} pending={pendingOf(picked)} />;
 
   return (
     <>
       <Header title="제철 식재료" />
-      <div className="flex shrink-0 gap-1.5 overflow-x-auto border-b border-gray-200 bg-white px-3 py-2">
-        {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
-          <Link
-            key={n}
-            href={`/season?m=${n}`}
-            replace
-            scroll={false}
-            className={"shrink-0 rounded-full px-3 py-1 text-xs " + (month === n ? "bg-primary font-semibold text-white" : "bg-gray-200 text-gray-600")}
-          >
-            {n}월
-          </Link>
-        ))}
-      </div>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
-        <div>
-          <p className="text-sm font-semibold">{month}월 제철 식재료</p>
-          <p className="text-xs text-gray-500">재료를 누르면 그 재료로 만드는 레시피가 나와요 · 레시피가 있는 재료만 보여요</p>
-          {allergens.size > 0 && <p className="text-xs text-gray-600">고른 알레르기와 관련된 재료·레시피는 빼고 보여 드려요</p>}
+        <MonthStrip month={month} />
+        {/* 제목 (월 탭 아래, 12-17 작성자 요청으로 탭 위 → 아래, 참고 이미지 "Tue • January 09") : 왼쪽 큰 숫자("월" 없이, 12-17) + 숫자 오른쪽 아래 따뜻한 점, 탭과 사이 40px, 오른쪽 짧은 글 두 줄(13px 레귤러 gray-500), 큰 숫자 50px */}
+        <div className="flex items-center justify-between pt-6">
+          <div className="flex items-end gap-1.5" aria-label={`${month}월`}>
+            <span className="text-[50px] font-extrabold leading-none tracking-[-0.03em]">{month}</span>
+            <span className="mb-[6px] h-3 w-3 rounded-full bg-gradient-to-b from-[#D6634A] to-[#E29A5E]" aria-hidden />
+          </div>
+          <div className="text-right leading-tight">
+            <p className="text-xs text-gray-500">{lead} 가장 신선하고</p>
+            <p className="text-xs text-gray-500">맛도 제일 좋아요</p>
+          </div>
         </div>
+        {allergens.size > 0 && <p className="text-xs text-gray-600">고른 알레르기와 관련된 재료·레시피는 빼고 보여 드려요</p>}
         {shown.length === 0 ? (
           <p className="rounded-lg bg-gray-200 p-3 text-xs text-gray-600">{month}월 제철 레시피를 준비하고 있어요 · 다른 달도 둘러보세요</p>
         ) : (
@@ -114,10 +140,10 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
                 <p className="text-xs font-semibold text-gray-600">{c}</p>
                 <div className="grid grid-cols-3 gap-2">
                   {items.map((r) => (
+                    // 재료 칸 : 사진 + 이름만 (레시피 개수는 안 보임, 12-17 작성자 결정)
                     <Link key={r.id} href={`/season?m=${month}&ing=${r.ingredient_id}`} className="text-left">
                       <Thumb name="재료 사진" size="aspect-square w-full" />
                       <p className="mt-1 text-xs text-gray-900">{r.display_name}</p>
-                      <p className="text-[12px] text-gray-500">레시피 {countOf(r)}</p>
                     </Link>
                   ))}
                 </div>

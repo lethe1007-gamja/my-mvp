@@ -1,7 +1,7 @@
 "use client";
 // 가운데 큰 카드 + 좌우에 작게 이전·다음 카드. 좌우로 밀거나 옆 카드를 누르면 넘어감 (따로 버튼 없음, PRD)
 // [12-17 시안] 참고 이미지(식단 앱 Plan 화면) 스타일 : 위 안내 문구 → 큰 제목(메뉴 이름) → 사진만 꽉 찬 카드
-// (12-17 작성자 결정 : 거르기 칩·"랜덤 메뉴" 머리말·아래 "못 먹는 것…" 안내 뺌)
+// (12-17 작성자 결정 : 거르기 칩·아래 "못 먹는 것…" 안내 뺌. 머리말은 다시 넣음)
 // (양옆 카드는 뒤에서 기울어 겹침) → 카드 오른쪽 위 흰 동그라미 스크랩 별 → 아래 캡슐 [레시피 보기]
 // 물어보기는 없음 (12-17 작성자 결정 : 랜덤 메뉴에서는 물어보기 기능 뺌. 레시피 화면에서 물어봄)
 // 한 바퀴 = 받은 목록 전체. 끝까지 보면 다시 섞어 이어 붙임 → 한 바퀴 안에서는 같은 메뉴가 두 번 안 나옴
@@ -56,7 +56,7 @@ export default function RandomDeck({ first, guest, scrapedIds }: { first: Random
   return (
     <div className="flex min-h-0 flex-1 flex-col pb-[calc(112px+env(safe-area-inset-bottom))]">
       {/* 위 안내 문구 : 이 화면이 뭔지 + 넘겨 보고 싶게 (12-17 Claude 제안 문구, 작성자 확인 전) */}
-      <div className="shrink-0 px-6 pt-8 text-center">
+      <div className="shrink-0 px-6 pt-4 text-center">
         <p className="text-[17px] font-bold tracking-[-0.02em] text-gray-900">오늘 뭐 먹지? 넘기다 보면 보여요</p>
         <p className="mt-1 text-xs text-gray-600">두 사람 다 먹을 수 있는 메뉴만 골라 뒀어요</p>
       </div>

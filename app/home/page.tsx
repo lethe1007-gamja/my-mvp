@@ -26,8 +26,8 @@ export default function Page({ searchParams }: PageProps<"/home">) {
   return (
     <Screen>
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
-        {/* [시안 12-17] 바 없는 헤더 : 회색 바탕 위에 흰 알약·동그라미 버튼만 띄움 (참고 : stoic 앱 캡처). 스크롤 영역 안이라 내용과 같이 올라감 (고정 아님) */}
-        <div className="-mt-1 flex items-center justify-between pb-1">
+        {/* [시안 12-17] 바 없는 헤더 : 회색 바탕 위에 흰 알약·동그라미 버튼만 띄움 (참고 : stoic 앱 캡처). 스크롤 영역 안이라 내용과 같이 올라감 (고정 아님). 버튼 가운데가 위에서 31px = 다른 화면 머리말 글자와 같은 높이 (12-17) */}
+        <div className="-mt-[7px] flex items-center justify-between pb-4">
           <div className="flex items-center gap-2">
             <Link href="/profile" className="press flex h-11 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-[15px] font-bold shadow-float"><HouseIcon />우리 집</Link>
             <Suspense>
