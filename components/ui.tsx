@@ -193,15 +193,16 @@ const NAV: [string | null, string, LucideIcon][] = [
 // 자리를 차지하지 않는 높이 0 칸에 붙여서, 내용이 탭바 뒤로 지나가며 흐리게 비침. 바탕 박스 없음
 // 반투명 흰색 + 블러만 (반짝이는 테두리·그라데이션 없음). 폭은 화면의 86% (402px 화면에서 346px)
 // 내용이 탭바에 가리지 않게 스크롤 영역 아래 여백은 globals.css의 [data-bottom-nav] 규칙에서 줌
+// [시안 12-17] 폭 = 내용 폭 (좌우 16px, 카드와 끝 맞춤, 86% → 꽉 참). 회색 글래스 : 회색(#D6DADE) 45% + 블러 + 채도 150% + 안쪽 흰 1px 하이라이트. 고른 칸은 흰 70% 알약, 안 고른 칸 gray-600 (투명해져서 gray-500보다 한 단계 진하게)
 export function BottomNav() {
   const path = usePathname();
   return (
     <nav data-bottom-nav className="relative z-20 h-0 shrink-0">
-      <div className="absolute inset-x-0 bottom-0 flex justify-center pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <div className="grid w-[86%] grid-cols-5 rounded-full bg-white/70 p-1.5 shadow-float backdrop-blur-xl">
+      <div className="absolute inset-x-0 bottom-0 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="grid w-full grid-cols-5 rounded-full bg-[rgba(214,218,222,0.45)] p-1.5 shadow-float ring-1 ring-inset ring-white/50 backdrop-blur-xl backdrop-saturate-150">
         {NAV.map(([href, label, Icon]) => {
           const on = href !== null && path.startsWith(href);
-          const cls = "flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 text-[11px] leading-[1.3] " + (on ? "bg-gray-900/[0.06] font-semibold text-gray-900" : "text-gray-500");
+          const cls = "flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 text-[11px] leading-[1.3] " + (on ? "bg-white/70 font-semibold text-gray-900" : "text-gray-600");
           const icon = <Icon size={20} strokeWidth={on ? 2.5 : 2} aria-hidden="true" />;
           return href ? (
             <Link key={label} href={href} className={"press " + cls}>

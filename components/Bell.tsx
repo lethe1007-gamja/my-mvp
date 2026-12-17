@@ -9,12 +9,12 @@ export default async function Bell() {
   const n = await loadNotifs(await createClient());
   if (!n) return null;
   return (
-    <Link href="/notifications" prefetch={false} aria-label={n.unseen ? "알림 · 새 알림 있음" : "알림"} className="relative flex h-8 w-8 items-center justify-center text-lg">
+    <Link href="/notifications" prefetch={false} aria-label={n.unseen ? "알림 · 새 알림 있음" : "알림"} className="press relative flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-float">
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
         <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" strokeLinejoin="round" />
         <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" strokeLinecap="round" />
       </svg>
-      {n.unseen && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-error" />}
+      {n.unseen && <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-error" />}
     </Link>
   );
 }
