@@ -1,6 +1,7 @@
 // S30 : 프로필 (와이어프레임 profile). 내 이미지·부르는 이름, 우리 집 입맛(나·상대), 상대 초대, 스크랩, 로그아웃
 // [정리 12-17] 순서 : 내 이름(카드 없음) → 우리 집 입맛 → 상대 초대(혼자일 때만) → 스크랩 → 계정. "연결 끊기는 다음 단계" 개발 메모 뺌
 // S31 : 맨 아래 [탈퇴하기]. S22 : 스크랩한 레시피 (내 것만)
+import Bell from "@/components/Bell";
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/server";
@@ -16,7 +17,7 @@ import { ChevronRight, KeyRound, Star, UserPlus } from "lucide-react";
 export default function Page() {
   return (
     <Screen>
-      <Header title="프로필" />
+      <Header title="프로필" right={<Suspense><Bell /></Suspense>} />
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         <Suspense fallback={<LoadingList />}>
           <Body />

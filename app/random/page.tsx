@@ -1,6 +1,7 @@
 // S28 : 랜덤 메뉴 (와이어프레임 shorts, PRD "별도 메뉴 : 랜덤 메뉴"). 비회원도 봄
 // 머리말 "랜덤 메뉴" (12-17 작성자 : 한때 뺐다가 제철 식재료처럼 다시 넣음)
 // 거부권 + "별로예요" 거르기 → 들어올 때마다 섞음. 넘기기는 기록하지 않음
+import Bell from "@/components/Bell";
 import { Suspense } from "react";
 import { createClient } from "@/utils/supabase/server";
 import { getViewer } from "@/utils/supabase/household";
@@ -12,7 +13,7 @@ import LoadingList from "@/components/Loading";
 export default function Page() {
   return (
     <Screen>
-      <Header title="랜덤 메뉴" />
+      <Header title="랜덤 메뉴" right={<Suspense><Bell /></Suspense>} />
       <Suspense fallback={<LoadingList className="flex-1 p-4" />}>
         <Deck />
       </Suspense>

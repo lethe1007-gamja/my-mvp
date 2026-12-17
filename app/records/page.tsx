@@ -2,6 +2,7 @@
 // [12-17 작성자 참고 이미지 "Important" 일정 목록] 날짜 제목 아래 기록마다 카드 한 장. 위쪽(요약·거르기)은 Claude 제안
 // 기록장(events)을 읽기만 함. 맨 위 최근 2주 요약 : 오늘 저녁 정한 횟수 · 주말 밀프렙 만든 횟수 · 꺼내 먹은 횟수
 // 누가 했는지 : 나 / 상대 호칭 / "떠난 사람"(S31로 자리가 바뀐 사람)
+import Bell from "@/components/Bell";
 import { Suspense } from "react";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/server";
@@ -29,7 +30,7 @@ const DAY = 24 * 60 * 60 * 1000;
 export default function Page({ searchParams }: PageProps<"/records">) {
   return (
     <Screen>
-      <Header title="기록" />
+      <Header title="기록" right={<Suspense><Bell /></Suspense>} />
       <div className="min-h-0 flex-1 overflow-y-auto px-4">
         <Suspense fallback={<LoadingList className="pt-1" />}>
           {searchParams.then((sp) => (
