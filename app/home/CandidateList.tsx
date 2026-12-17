@@ -285,7 +285,7 @@ export default function CandidateList({
               <button
                 onClick={() => toggle(r.id)}
                 aria-label={on ? "후보에서 빼기" : "후보로 고르기"}
-                className={"flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs " + (on ? "border-gray-900 bg-primary text-white" : "border-gray-300 text-transparent")}
+                className={"flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs " + (on ? "border-gray-900 bg-primary text-white" : "border-gray-300 bg-white text-gray-300")}
               >
                 <Check size={16} aria-hidden />
               </button>
@@ -575,7 +575,8 @@ function WeekendGrid({ list, picked, toggle, debug }: { list: Candidate[]; picke
               <button
                 onClick={() => toggle(r.id)}
                 aria-label={on ? "후보에서 빼기" : "후보로 고르기"}
-                className={"absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full border " + (on ? "border-gray-900 bg-primary text-white" : "border-white bg-white/80 text-transparent")}
+                // 안 골랐을 때도 고르는 칸인 게 보이게 : 회색 테두리 1px + 흰 면 + 연한 체크 (12-17 작성자)
+                className={"absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full border " + (on ? "border-gray-900 bg-primary text-white" : "border-gray-300 bg-white text-gray-300")}
               >
                 <Check size={16} aria-hidden />
               </button>
