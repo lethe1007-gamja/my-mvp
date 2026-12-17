@@ -1,5 +1,5 @@
 // 홈 : [오늘 저녁 | 주말 밀프렙] 탭 (와이어프레임 home). 처음엔 늘 오늘 저녁 (C3)
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { pendingReviewRound } from "@/utils/review";
 import { createClient } from "@/utils/supabase/server";
@@ -28,20 +28,18 @@ export default function Page({ searchParams }: PageProps<"/home">) {
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
         {/* [시안 12-17] 바 없는 헤더 : 회색 바탕 위에 흰 알약·동그라미 버튼만 띄움 (참고 : stoic 앱 캡처). 스크롤 영역 안이라 내용과 같이 올라감 (고정 아님). 버튼 가운데가 위에서 31px = 다른 화면 머리말 글자와 같은 높이 (12-17) */}
         <div className="-mt-[7px] flex items-center justify-between pb-4">
+          {/* [12-17 작성자] 왼쪽 : 흰 알약 [두 사람 동그라미 겹침 + 우리 집] + 초대하기 › / 오른쪽 끝 : 알림 종(흰 원 없음) */}
           <div className="flex items-center gap-2">
-            <Link href="/profile" className="press flex h-11 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-[15px] font-bold shadow-float"><HouseIcon />우리 집</Link>
+            <Suspense fallback={<HomePill />}>
+              <HomePillWithAvatars />
+            </Suspense>
             <Suspense>
               <InviteMark />
             </Suspense>
           </div>
-          <div className="flex items-center gap-2">
-            <Suspense>
-              <Bell />
-            </Suspense>
-            <Suspense>
-              <Avatars />
-            </Suspense>
-          </div>
+          <Suspense>
+            <Bell />
+          </Suspense>
         </div>
         <Suspense fallback={<LoadingList />}>
           {searchParams.then((sp) => (
@@ -62,20 +60,38 @@ async function InviteMark() {
   if (guest || seats.some((s) => s.slot !== mySlot && s.user_id)) return null;
   return (
     <Link href="/invite" className="press flex items-center py-1 text-xs text-gray-600">
-      혼자 · 초대하기<ChevronRight size={14} aria-hidden />
+      초대하기<ChevronRight size={14} aria-hidden />
     </Link>
   );
 }
 
-// 오른쪽 위 두 사람 동그라미 : 상대가 아직 안 들어왔으면 점선. 누르면 프로필 ("우리 집" 알약도 같음, 12-17)
-async function Avatars() {
+// 왼쪽 위 "우리 집" 알약 : 두 사람 동그라미(겹침) + 글자. 상대가 아직 안 들어왔으면 빈 동그라미. 누르면 프로필 (12-17 작성자 : 집 아이콘 자리에 넣음)
+async function HomePillWithAvatars() {
   const { seats, mySlot } = await getViewer();
   const me = seats.find((s) => s.slot === mySlot);
   const you = seats.find((s) => s.slot !== mySlot);
   return (
-    <Link href="/profile" aria-label="프로필" className="press flex h-11 items-center -space-x-2 rounded-full bg-white px-1.5 shadow-float">
-      <Avatar id={me?.avatar} label={avatarLabel(me?.avatar)} size="h-8 w-8 border-2 border-white" />
-      <Avatar id={you?.avatar} label={avatarLabel(you?.avatar)} size="h-8 w-8" empty={!you?.user_id} />
+    <HomePill>
+      {/* 내 동그라미가 위, 흰 테두리 없이 그림이 원에 꽉 참(12-17 작성자), 오른쪽으로 옅은 그림자(겹친 상대 동그라미 위에 떠 보이게) */}
+      <Avatar id={me?.avatar} label={avatarLabel(me?.avatar)} size="relative z-10 h-[38px] w-[38px] shadow-[2px_0_4px_rgba(0,0,0,0.14)]" />
+      <Avatar id={you?.avatar} label={avatarLabel(you?.avatar)} size="h-[38px] w-[38px] border-2 border-white" empty={!you?.user_id} />
+    </HomePill>
+  );
+}
+
+// 알약 높이 44px 그대로, 왼쪽·위아래 여백 3px로 줄여 동그라미 38px (12-17 작성자). 불러오는 동안엔 동그라미 자리만 회색으로
+function HomePill({ children }: { children?: ReactNode }) {
+  return (
+    <Link href="/profile" className="press flex h-11 items-center gap-2 rounded-full bg-white pl-[3px] pr-4 text-[15px] font-bold shadow-float">
+      <span className="flex -space-x-2">
+        {children ?? (
+          <>
+            <span className="relative z-10 h-[38px] w-[38px] rounded-full bg-gray-50 shadow-[2px_0_4px_rgba(0,0,0,0.14)]" />
+            <span className="h-[38px] w-[38px] rounded-full border-2 border-white bg-gray-50" />
+          </>
+        )}
+      </span>
+      우리 집
     </Link>
   );
 }
@@ -380,23 +396,3 @@ async function askCard(supabase: Supa, open: OpenAsk): Promise<Asked | null> {
 // [시안 12-17] "우리 집" 앞 작은 집 아이콘 : 속 채운 집 + 흰 창문 4칸 (검정 → 흰색, 12-17). 작성자가 준 이미지 스타일
 // 색 : 오렌지 #D9480F가 너무 세서 작성자가 준 불꽃 이미지 색으로 (위 #D6634A → 아래 #E29A5E 세로 그라데이션, 12-17) → 12-17 프라이머리 바꾸며 #EB4136 → #F2A346
 // 크기 22px, 창문 2.6px (20px·2.2px에서 창문이 너무 작아 키움, 12-17)
-// 아이콘은 Lucide 선 아이콘만 쓰는 규칙(design.md)의 예외 : 브랜드 표시라서 직접 그림
-function HouseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] shrink-0" aria-hidden>
-      <defs>
-        <linearGradient id="house-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#EB4136" />
-          <stop offset="1" stopColor="#F2A346" />
-        </linearGradient>
-      </defs>
-      <path d="M12 3.5 21 11H3z M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="url(#house-fill)" stroke="url(#house-fill)" strokeWidth="1.6" strokeLinejoin="round" />
-      <g fill="#FFFFFF">
-        <rect x="8.9" y="11.9" width="2.6" height="2.6" rx="0.4" />
-        <rect x="12.5" y="11.9" width="2.6" height="2.6" rx="0.4" />
-        <rect x="8.9" y="15.5" width="2.6" height="2.6" rx="0.4" />
-        <rect x="12.5" y="15.5" width="2.6" height="2.6" rx="0.4" />
-      </g>
-    </svg>
-  );
-}

@@ -184,10 +184,10 @@ export function BackHeader({ title, fallback = "/home" }: { title: string; fallb
 
 // 작은 정보 태그 줄 (시간 · 냄비 · 분량 · 냉동). 빈 값은 건너뜀. gray-50 알약
 // onBg : 카드 없이 회색 바탕 위에 바로 놓을 때 gray-200 알약 + gray-600 글자, 좌우 12px (12-17, 레시피 화면 : gray-50은 바탕과 거의 같아 안 보이고, 흰 알약은 버튼처럼 보여서)
-// small : 12px 글자 (오늘 저녁 후보 카드, 12-17 작성자)
+// small : 12px Regular 글자 (오늘 저녁 후보 카드, 12-17 작성자)
 export function Tags({ items, onBg, small }: { items: (string | false | null | undefined)[]; onBg?: boolean; small?: boolean }) {
   return (
-    <div className={"mt-1 flex flex-wrap gap-1 font-semibold text-gray-600 " + (small ? "text-[12px]" : "text-[14px]")}>
+    <div className={"mt-1 flex flex-wrap gap-1 text-gray-600 " + (small ? "text-[12px] font-normal" : "text-[14px] font-semibold")}>
       {items.filter((t): t is string => !!t).map((t) => (
         <span key={t} className={"rounded-full " + (onBg ? "bg-gray-200 px-3 py-1" : "bg-gray-50 px-2 py-0.5")}>{t}</span>
       ))}
