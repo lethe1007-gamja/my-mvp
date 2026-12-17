@@ -27,7 +27,7 @@ export default function Page() {
   );
 }
 
-// [정리 12-17] 섹션 제목(13px SemiBold gray-600)은 카드 밖, 카드 안은 줄 목록 (선 없이 간격만, design.md "카드에 선 없음")
+// [정리 12-17] 섹션 제목(13px SemiBold gray-600)은 카드 밖, 카드 안은 줄 목록. 줄 사이 1px gray-200 구분선, 좌우 20px 들여서 (12-17 작성자)
 // 줄 : 왼쪽 그림 + 제목 15px SemiBold + 설명 13px gray-600 + 오른쪽 ›. 줄 전체를 누름
 function Section({ title, right, children }: { title: string; right?: string; children: ReactNode }) {
   return (
@@ -36,7 +36,7 @@ function Section({ title, right, children }: { title: string; right?: string; ch
         <p className="text-xs font-semibold text-gray-600">{title}</p>
         {right && <p className="text-xs text-gray-500">{right}</p>}
       </div>
-      <div className="rounded-card bg-white py-1.5">{children}</div>
+      <div className="rounded-card bg-white py-1.5 [&>*+*]:relative [&>*+*]:before:absolute [&>*+*]:before:inset-x-5 [&>*+*]:before:top-0 [&>*+*]:before:h-px [&>*+*]:before:bg-gray-200">{children}</div>
     </section>
   );
 }
@@ -77,7 +77,8 @@ async function Body() {
     <div className="space-y-6">
       {/* 내 이름 : 카드 없이 바탕 위에. 누르면 이미지·부르는 이름 고르기 */}
       <Link href="/profile/edit" className="press flex items-center gap-4 px-1 pt-1">
-        <Avatar id={me?.avatar} label={avatarLabel(me?.avatar)} size="h-16 w-16" />
+        {/* 연한 테두리 1px gray-200 (12-17 작성자) */}
+        <Avatar id={me?.avatar} label={avatarLabel(me?.avatar)} size="h-16 w-16 border border-gray-200" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[20px] font-bold tracking-[-0.02em]">{me?.name || "부르는 이름 없음"}</p>
           <p className="text-xs text-gray-600">이미지·부르는 이름 바꾸기<Arrow /></p>
@@ -144,7 +145,12 @@ async function Scraps() {
   return (
     <Section title="스크랩한 레시피" right={list.length ? `${list.length}개` : undefined}>
       {list.length === 0 ? (
-        <p className="px-5 py-3 text-xs text-gray-600">레시피 화면이나 랜덤 메뉴에서 <Star size="1em" aria-label="별" className="inline-block align-[-0.15em]" />를 누르면 여기에 쌓여요</p>
+        // 빈 안내 : 두 줄로 끊고 위아래 여백 키움 (12-17 작성자)
+        <p className="px-5 py-5 text-xs leading-[1.6] text-gray-600">
+          레시피 화면이나 랜덤 메뉴에서
+          <br />
+          <Star size="1em" aria-label="별" className="inline-block align-[-0.15em]" />를 누르면 여기에 쌓여요
+        </p>
       ) : (
         list.map((s) => <Row key={s.recipe_id} href={`/recipes/${s.recipe_id}`} lead={<Thumb src={s.recipes?.image_url} name="" size="h-10 w-10" />} title={s.recipes?.name ?? ""} />)
       )}
