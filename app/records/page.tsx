@@ -1,4 +1,5 @@
-// S27 : 기록 (와이어프레임 records). 금융 앱 거래내역처럼 날짜별 타임라인 (PRD 홈 구조 · C1)
+// S27 : 기록 (와이어프레임 records). 날짜별 타임라인 (PRD 홈 구조 · C1)
+// [12-17 작성자 참고 이미지 "Important" 일정 목록] 날짜 제목 아래 기록마다 카드 한 장. 위쪽(요약·거르기)은 Claude 제안
 // 기록장(events)을 읽기만 함. 맨 위 최근 2주 요약 : 오늘 저녁 정한 횟수 · 주말 밀프렙 만든 횟수 · 꺼내 먹은 횟수
 // 누가 했는지 : 나 / 상대 호칭 / "떠난 사람"(S31로 자리가 바뀐 사람)
 import { Suspense } from "react";
@@ -8,8 +9,7 @@ import { getMyHousehold } from "@/utils/supabase/household";
 import { callName } from "@/utils/profile";
 import { BottomNav, Header, LinkBtn, Screen } from "@/components/ui";
 import LoadingList from "@/components/Loading";
-import { Ban, Check, Link2, ThumbsDown, ThumbsUp } from "lucide-react";
-import type { ReactNode } from "react";
+import { Ban, ChefHat, ChevronRight, Link2, ShoppingCart, SkipForward, Snowflake, ThumbsDown, ThumbsUp, Utensils, type LucideIcon } from "lucide-react";
 
 type Filter = "all" | "today" | "weekend";
 type Ev = {
@@ -18,6 +18,7 @@ type Ev = {
   type: string;
   tab: "today" | "weekend" | null;
   amount: number | null;
+  recipe_id: number | null;
   recipes: { name: string } | null;
   seats: { name: string | null; user_id: string | null; left_at: string | null } | null;
 };
@@ -29,10 +30,10 @@ export default function Page({ searchParams }: PageProps<"/records">) {
   return (
     <Screen>
       <Header title="기록" />
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <Suspense fallback={<LoadingList className="p-4" />}>
+      <div className="min-h-0 flex-1 overflow-y-auto px-4">
+        <Suspense fallback={<LoadingList className="pt-1" />}>
           {searchParams.then((sp) => (
-            <Body filter={sp.f === "today" || sp.f === "weekend" ? sp.f : "all"} />
+            <Body filter={sp.f === "today" || sp.f === "weekend" ? sp.f : "all"} demo={process.env.NODE_ENV !== "production" && sp.demo === "1"} />
           ))}
         </Suspense>
       </div>
@@ -51,51 +52,65 @@ function kst(iso: string) {
   const d = new Date(new Date(iso).getTime() + 9 * 60 * 60 * 1000);
   const day = d.toISOString().slice(0, 10);
   const time = d.toISOString().slice(11, 16);
-  const label = `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 (${"일월화수목금토"[d.getUTCDay()]})`;
+  const label = `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${"일월화수목금토"[d.getUTCDay()]}요일`;
   return { day, time, label };
 }
 
-// 기록 한 줄 : 무슨 일 · 오른쪽 결과
-function describe(e: Ev): { label: string; right: ReactNode } {
+// 기록 한 줄 : 무슨 일(값까지 글로) + 왼쪽 칸 아이콘 (12-17 : 오른쪽 결과 칸을 없애고 글에 합침)
+function describe(e: Ev): { label: string; Icon: LucideIcon } {
   const n = e.amount ?? 0;
   switch (e.type) {
     case "tonight_decided":
-      return { label: "오늘 저녁 결정", right: "결정" };
+      return { label: "오늘 저녁으로 정함", Icon: Utensils };
     case "weekend_decided":
-      return { label: "주말 메뉴 결정", right: "결정" };
+      return { label: "주말 메뉴로 정함", Icon: Utensils };
     case "shopping_done":
-      return { label: "장보기 끝", right: <Check size={18} aria-label="끝" /> };
+      return { label: "장보기 끝", Icon: ShoppingCart };
     case "prep_done":
-      return { label: "다 만듦", right: `${n}번 담음` };
+      return { label: `${n}번 먹을 양 만듦`, Icon: ChefHat };
     case "prep_count_changed":
-      return { label: "담은 번 수 고침", right: `${n}번` };
+      return { label: `담은 양 ${n}번으로 고침`, Icon: ChefHat };
     case "ate":
-      if (e.tab === "weekend") return { label: "평가하며 다 먹음으로", right: `+${n}` };
-      return n < 0 ? { label: "꺼내 먹음 되돌림", right: `${n}` } : { label: "꺼내 먹음", right: `+${n}` };
+      if (e.tab === "weekend") return { label: "평가하며 다 먹음 처리", Icon: Snowflake };
+      return n < 0 ? { label: "꺼내 먹음 취소", Icon: Snowflake } : { label: n > 1 ? `${n}번 꺼내 먹음` : "꺼내 먹음", Icon: Snowflake };
     case "rated_like":
-      return { label: "평가 · 좋아요", right: <ThumbsUp size={18} aria-label="좋아요" /> };
+      return { label: "좋아요 남김", Icon: ThumbsUp };
     case "rated_dislike":
-      return { label: "평가 · 별로예요", right: <ThumbsDown size={18} aria-label="별로예요" /> };
+      return { label: "별로예요 남김", Icon: ThumbsDown };
     case "rated_cant":
-      return { label: "평가 · 못 먹어요", right: <Ban size={18} aria-label="못 먹어요" /> };
+      return { label: "못 먹어요 남김", Icon: Ban };
     case "shared":
-      return { label: e.tab === "today" ? "오늘 저녁 공유" : e.tab === "weekend" ? "주말 메뉴 공유" : "레시피 공유", right: <Link2 size={18} aria-label="공유" /> };
+      return { label: e.tab === "today" ? "오늘 저녁 공유" : e.tab === "weekend" ? "주말 메뉴 공유" : "레시피 공유", Icon: Link2 };
     case "review_skipped":
-      return { label: "평가 건너뜀", right: "—" };
+      return { label: "평가 건너뜀", Icon: SkipForward };
     default:
-      return { label: e.type, right: "" };
+      return { label: e.type, Icon: Utensils };
   }
 }
 
-async function Body({ filter }: { filter: Filter }) {
+// 화면 확인용 예시 기록 (개발 서버에서 ?demo=1 일 때만, 배포에서는 안 씀)
+function demoEvents(): Ev[] {
+  const at = (dayAgo: number, h: number, m: number) => new Date(Date.now() - dayAgo * DAY - (new Date().getUTCHours() + 9 - h) * 3600000 - m * 60000).toISOString();
+  const me = { name: null, user_id: "me", left_at: null };
+  const you = { name: "지민", user_id: "you", left_at: null };
+  return [
+    { id: 1, at: at(0, 19, 10), type: "ate", tab: "today", amount: 1, recipe_id: 43, recipes: { name: "알밤 카레" }, seats: me },
+    { id: 2, at: at(0, 18, 40), type: "tonight_decided", tab: "today", amount: null, recipe_id: 23, recipes: { name: "팥스프" }, seats: you },
+    { id: 3, at: at(1, 20, 5), type: "rated_like", tab: "weekend", amount: null, recipe_id: 43, recipes: { name: "알밤 카레" }, seats: me },
+    { id: 4, at: at(3, 15, 30), type: "prep_done", tab: "weekend", amount: 4, recipe_id: 43, recipes: { name: "알밤 카레" }, seats: you },
+    { id: 5, at: at(3, 11, 0), type: "shopping_done", tab: "weekend", amount: null, recipe_id: null, recipes: null, seats: me },
+  ];
+}
+
+async function Body({ filter, demo }: { filter: Filter; demo: boolean }) {
   const { user } = await getMyHousehold();
   const supabase = await createClient();
   const { data } = await supabase
     .from("events")
-    .select("id, at, type, tab, amount, recipes(name), seats(name, user_id, left_at)")
+    .select("id, at, type, tab, amount, recipe_id, recipes(name), seats(name, user_id, left_at)")
     .order("at", { ascending: false })
     .limit(LIMIT);
-  const all = (data ?? []) as unknown as Ev[];
+  const all = demo ? demoEvents() : ((data ?? []) as unknown as Ev[]);
 
   // 최근 2주 요약 (거르기와 상관없이 우리 집 전체)
   const since = twoWeeksAgo();
@@ -103,11 +118,12 @@ async function Body({ filter }: { filter: Filter }) {
   const todayN = recent.filter((e) => e.type === "tonight_decided").length;
   const prepN = recent.filter((e) => e.type === "prep_done").length;
   const eatN = recent.filter((e) => e.type === "ate" && e.tab === "today").reduce((s, e) => s + (e.amount ?? 0), 0);
+  const homeN = todayN + eatN; // 집에서 해 먹은 저녁 (정한 저녁 + 꺼내 먹은 저녁)
 
   const list = all.filter((e) => filter === "all" || e.tab === filter);
   const who = (e: Ev) => {
     if (!e.seats) return null;
-    if (e.seats.user_id === user.id) return "나";
+    if (e.seats.user_id === user.id || e.seats.user_id === "me") return "나";
     if (e.seats.left_at) return "떠난 사람";
     return callName(e.seats.name);
   };
@@ -120,24 +136,41 @@ async function Body({ filter }: { filter: Filter }) {
     if (last && kst(last.rows[0].at).day === day) last.rows.push(e);
     else days.push({ label, rows: [e] });
   }
+  // 가까운 날은 "오늘" · "어제"를 앞에 (12-17)
+  const todayKey = kst(new Date().toISOString()).day;
+  const yestKey = kst(new Date(Date.now() - DAY).toISOString()).day;
+  const dayName = (d: { label: string; rows: Ev[] }) => {
+    const k = kst(d.rows[0].at).day;
+    return k === todayKey ? `오늘 · ${d.label}` : k === yestKey ? `어제 · ${d.label}` : d.label;
+  };
 
   return (
     <>
-      <div className="p-4 pb-2">
-        <p className="text-xs text-gray-500">최근 2주 · 우리 집</p>
-        <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+      {/* [12-17] 위쪽 : 최근 2주 집밥 한 줄 요약(큰 숫자) + 세 칸 숫자 카드 + 거르기 알약 */}
+      <div className="pt-1">
+        <p className="text-xs text-gray-600">최근 2주 동안 우리 집은</p>
+        <p className="mt-1 text-[24px] font-bold tracking-[-0.02em]">
+          {homeN > 0 ? (
+            <>
+              저녁 {homeN}번 해 먹었어요
+            </>
+          ) : (
+            "첫 저녁을 기다리고 있어요"
+          )}
+        </p>
+        <div className="mt-4 grid grid-cols-3 rounded-card bg-white py-4">
           {[
-            ["오늘 저녁", `${todayN}번 정함`],
-            ["주말 밀프렙", `${prepN}번 만듦`],
-            ["꺼내 먹음", `${eatN}번`],
-          ].map(([k, v]) => (
-            <div key={k} className="rounded-xl bg-gray-200 py-2.5">
-              <p className="text-xs text-gray-600">{k}</p>
-              <p className="text-sm font-semibold">{v}</p>
+            [todayN, "저녁 정함"],
+            [prepN, "밀프렙 만듦"],
+            [eatN, "꺼내 먹음"],
+          ].map(([n, k]) => (
+            <div key={k} className="text-center">
+              <p className="text-[22px] font-bold leading-none">{n}</p>
+              <p className="mt-1.5 text-xs text-gray-600">{k}</p>
             </div>
           ))}
         </div>
-        <div className="mt-3 flex gap-1.5">
+        <div className="mt-6 flex gap-1.5">
           {(
             [
               ["all", "전체"],
@@ -147,9 +180,10 @@ async function Body({ filter }: { filter: Filter }) {
           ).map(([k, l]) => (
             <Link
               key={k}
-              href={k === "all" ? "/records" : `/records?f=${k}`}
+              href={(k === "all" ? "/records" : `/records?f=${k}`) + (demo ? (k === "all" ? "?demo=1" : "&demo=1") : "")}
               replace
-              className={"rounded-full px-3 py-1 text-xs " + (filter === k ? "bg-primary text-white" : "border border-gray-300 text-gray-600")}
+              scroll={false}
+              className={"press rounded-full px-3.5 py-2 text-xs font-semibold " + (filter === k ? "bg-primary text-white" : "bg-white text-gray-600")}
             >
               {l}
             </Link>
@@ -158,43 +192,48 @@ async function Body({ filter }: { filter: Filter }) {
       </div>
 
       {days.length === 0 ? (
-        <div className="space-y-3 p-6 text-center">
+        <div className="space-y-3 py-10 text-center">
           <p className="text-sm text-gray-600">아직 기록이 없어요</p>
           <p className="text-xs text-gray-500">메뉴를 정하고, 장보고, 만들고, 꺼내 먹으면 여기에 쌓여요</p>
-          <LinkBtn href="/home" ghost>
-            홈으로
-          </LinkBtn>
+          <div className="flex justify-center pt-1">
+            <LinkBtn href="/home" secondary pill fit size="md">
+              홈으로
+            </LinkBtn>
+          </div>
         </div>
       ) : (
+        /* [12-17] 목록 : 날짜 제목(15px SemiBold) 아래 기록마다 흰 카드 한 장. 왼쪽 회색 네모 칸 아이콘 + 메뉴 이름 + "시각 · 한 일 · 누가" + 오른쪽 › (레시피가 있으면 누름) */
         days.map((d) => (
-          <div key={d.label}>
-            <p className="sticky top-0 bg-gray-50 px-4 py-1.5 text-xs font-semibold text-gray-600">{d.label}</p>
-            {d.rows.map((e) => {
-              const { label, right } = describe(e);
-              const by = who(e);
-              return (
-                <div key={e.id} className="flex items-center gap-3 border-b border-gray-200 px-4 py-3">
-                  <span className="w-9 shrink-0 text-xs text-gray-500">{kst(e.at).time}</span>
-                  <span
-                    className={
-                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] " +
-                      (e.tab === "today" ? "bg-gray-200 text-gray-600" : "bg-primary text-white")
-                    }
-                  >
-                    {e.tab === "today" ? "저녁" : "주말"}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">{e.recipes?.name ?? (e.type === "shopping_done" ? "이번 주말 장보기" : "주말 밀프렙")}</p>
-                    <p className="truncate text-xs text-gray-600">
-                      {label}
-                      {by && ` · ${by}`}
-                    </p>
-                  </div>
-                  <span className="shrink-0 text-sm font-semibold">{right}</span>
-                </div>
-              );
-            })}
-          </div>
+          <section key={d.label} className="mt-7">
+            <p className="mb-2.5 px-1 text-[15px] font-semibold">{dayName(d)}</p>
+            <div className="space-y-2">
+              {d.rows.map((e) => {
+                const { label, Icon } = describe(e);
+                const by = who(e);
+                const inner = (
+                  <>
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-gray-100 text-gray-900" aria-hidden>
+                      <Icon size={22} strokeWidth={1.75} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold">{e.recipes?.name ?? (e.type === "shopping_done" ? "이번 주말 장보기" : "주말 밀프렙")}</p>
+                      <p className="mt-0.5 truncate text-xs text-gray-500">
+                        {kst(e.at).time} · {label}
+                        {by && <span className="text-gray-600"> · {by}</span>}
+                      </p>
+                    </div>
+                    {e.recipe_id && <ChevronRight size={18} className="shrink-0 text-gray-500" aria-hidden />}
+                  </>
+                );
+                const cls = "flex items-center gap-3.5 rounded-card bg-white p-3";
+                return e.recipe_id ? (
+                  <Link key={e.id} href={`/recipes/${e.recipe_id}`} className={"press " + cls}>{inner}</Link>
+                ) : (
+                  <div key={e.id} className={cls}>{inner}</div>
+                );
+              })}
+            </div>
+          </section>
         ))
       )}
       {all.length === LIMIT && <p className="py-4 text-center text-xs text-gray-500">최근 {LIMIT}개까지 보여요</p>}
