@@ -72,7 +72,7 @@ export default function RandomDeck({ first, guest, scrapedIds }: { first: Random
       </div>
 
       <div
-        className="relative min-h-0 max-h-[360px] flex-1 touch-pan-y select-none overflow-hidden"
+        className="relative min-h-0 max-h-[346px] flex-1 touch-pan-y select-none overflow-hidden"
         onPointerDown={(e) => {
           dragX.current = e.clientX;
           swiped.current = false;
@@ -101,11 +101,11 @@ export default function RandomDeck({ first, guest, scrapedIds }: { first: Random
           if (!r) return null;
           const center = off === 0;
           return (
-            // 카드 : 칸 높이에서 위아래 8px씩 뺀 만큼(기울인 옆 카드가 안 잘리게) · 4 : 5, 모서리 20px. 양옆은 뒤로(작게·기울게) 겹쳐서 가장자리만 보임
+            // 카드 : 칸 높이에서 위아래 8px씩 뺀 만큼(기울인 옆 카드가 안 잘리게) · 정사각 최대 330px(12-17 작성자 : 4 : 5 → 정사각, 너비 275 → 330px로 1.2배), 모서리 20px. 양옆은 뒤로(작게·기울게) 겹쳐서 가장자리만 보임
             <div
               key={`${idx + off}-${r.id}`}
               onClick={() => !center && move(off)}
-              className={"absolute left-1/2 top-1/2 aspect-[4/5] h-[calc(100%-16px)] overflow-hidden rounded-card shadow-float transition-all duration-300 " + (center ? "bg-gray-200" : "bg-gray-300")}
+              className={"absolute left-1/2 top-1/2 aspect-square h-[calc(100%-16px)] overflow-hidden rounded-card shadow-float transition-all duration-300 " + (center ? "bg-gray-200" : "bg-gray-300")}
               style={{
                 transform: `translate(calc(-50% + ${off * 42}%), -50%) rotate(${off * 6}deg) scale(${center ? 1 : 0.88})`,
                 zIndex: center ? 2 : 1,

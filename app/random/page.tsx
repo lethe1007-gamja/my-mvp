@@ -20,7 +20,7 @@ export default function Page() {
   );
 }
 
-// 불러오는 동안 : 안내 문구 두 줄 · 메뉴 이름 · 4 : 5 카드 · 버튼 자리 (제철 식재료와 같은 회색 박스, 12-17)
+// 불러오는 동안 : 안내 문구 두 줄 · 메뉴 이름 · 정사각 카드 · 버튼 자리 (제철 식재료와 같은 회색 박스, 12-17)
 function RandomLoading() {
   return (
     <div role="status" aria-label="불러오는 중이에요" className="flex min-h-0 flex-1 flex-col items-center gap-3 px-6 pb-[calc(112px+env(safe-area-inset-bottom))] pt-10">
@@ -29,7 +29,7 @@ function RandomLoading() {
       <div className="flex w-full flex-1 flex-col items-center justify-center gap-3">
         <Skeleton className="h-7 w-40" />
         <Skeleton className="h-3.5 w-32" />
-        <Skeleton className="mt-2 aspect-[4/5] max-h-[344px] w-[70%] rounded-card" />
+        <Skeleton className="mt-2 aspect-square max-h-[330px] w-[88%] rounded-card" />
         <Skeleton className="mt-2 h-12 w-32 rounded-full" />
       </div>
     </div>
