@@ -17,13 +17,13 @@ export function Screen({ children }: { children: ReactNode }) {
 // 큰 버튼(CTA) : 모양 3가지 × 크기 2가지 (2026-12-16 작성자 결정, design.md 컴포넌트)
 // 모양 : 프라이머리 = 번트 오렌지 + 흰 글자 Bold / 세컨더리(secondary) = 블랙 + 흰 글자 Bold / 터셔리(ghost) = 흰 면 + 검정 글자 SemiBold
 // 터셔리 테두리 : 회색 바탕 위에서는 없음, 흰 카드·시트 안에서만 회색 1px (globals.css의 .btn-tertiary, 12-16)
-// 크기 : 기본 52px / size="md" 48px. 모양과 상관없이 같은 크기면 높이가 같음 (나란히 놓아도 맞음)
+// 크기 : 기본 50px / size="md" 44px (12-18 52·48 → 50·44). 모양과 상관없이 같은 크기면 높이가 같음 (나란히 놓아도 맞음)
 // 캡슐형(pill) : 모서리를 완전히 둥글게. line : 터셔리에 바탕과 상관없이 회색 라인 (12-16, 홈 [바로 정하기 | 물어보기])
 // disabled = gray-300 면 + gray-500 글자. 글자 15px, 모서리 12px, 누르면 살짝 작아짐(.press)
 // fit : 폭을 글자에 맞춤 (좌우 28px, 위아래 여백과 비율 맞게. 랜덤 메뉴 캡슐 버튼, 12-17). 없으면 가득 참
 type BtnLook = { ghost?: boolean; secondary?: boolean; size?: "lg" | "md"; pill?: boolean; line?: boolean; fit?: boolean };
 const BTN = "press flex items-center justify-center text-center "; // 글자는 가운데 맞춤 (테두리 있어도 같은 높이) // 버튼 글자 15px (12-16 작성자 결정, 16 → 15)
-const SIZE = { lg: "h-[52px] text-[15px] ", md: "h-12 text-[13px] " }; // 글자 : L 15px / M 13px (12-16 시험 중)
+const SIZE = { lg: "h-[50px] text-[15px] ", md: "h-11 text-[13px] " }; // 글자 : L 15px / M 13px (12-16 시험 중)
 const LOOK = {
   primary: "bg-brand bg-cta font-bold text-white", // 면 : 그라데이션 #EB4336 → #ED6B3B (12-17), 그라데이션이 안 될 때 단색 #EC5F3A
   secondary: "bg-primary font-bold text-white",
@@ -271,7 +271,7 @@ export function BottomNav() {
   );
 }
 
-// 입력칸 : 높이 52px, 모서리 12px, 테두리 없는 면. 쓰는 중엔 검정 1.5px 테두리, 오류면 빨강 테두리 + 안내 글자
+// 입력칸 : 높이 50px (12-18 52 → 50, L 버튼과 맞춤), 모서리 12px, 테두리 없는 면. 쓰는 중엔 검정 1.5px 테두리, 오류면 빨강 테두리 + 안내 글자
 // onCard : 흰 카드·시트 위에서는 gray-50 면, 아니면(바탕 위) 흰 면 (design.md 5장 16번)
 export function Input({ error, onCard, className = "", ...rest }: InputHTMLAttributes<HTMLInputElement> & { error?: string | null; onCard?: boolean }) {
   return (
@@ -280,7 +280,7 @@ export function Input({ error, onCard, className = "", ...rest }: InputHTMLAttri
         {...rest}
         aria-invalid={!!error}
         className={
-          "h-[52px] w-full rounded-cta px-4 text-[15px] text-gray-900 outline-none placeholder:text-gray-500 disabled:bg-gray-300 disabled:text-gray-500 " +
+          "h-[50px] w-full rounded-cta px-4 text-[15px] text-gray-900 outline-none placeholder:text-gray-500 disabled:bg-gray-300 disabled:text-gray-500 " +
           (onCard ? "bg-gray-50 " : "bg-white ") +
           (error ? "ring-[1.5px] ring-error " : "focus:ring-[1.5px] focus:ring-gray-900 ") +
           className

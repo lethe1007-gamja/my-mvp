@@ -30,7 +30,7 @@ function RandomLoading() {
         <Skeleton className="h-7 w-40" />
         <Skeleton className="h-3.5 w-32" />
         <Skeleton className="mt-2 aspect-square max-h-[330px] w-[88%] rounded-card" />
-        <Skeleton className="mt-2 h-12 w-32 rounded-full" />
+        <Skeleton className="mt-2 h-11 w-32 rounded-full" />
       </div>
     </div>
   );

@@ -55,7 +55,7 @@ export default function RecipeActions({
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 mx-auto flex w-full max-w-md gap-2 px-6 [&>*]:pointer-events-auto">
-      <ScrapButton recipeId={id} on={scraped} guest={guest} onToast={flash} float />
+      <ScrapButton recipeId={id} on={scraped} guest={guest} onToast={flash} size="h-11 w-11" float />
       {shareOnly && (
         <div className="flex-1 rounded-full shadow-float">
           <Btn
