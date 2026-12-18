@@ -206,7 +206,9 @@ async function TodayTab({ guest, seats, partner, me, debug, homeP }: TabProps) {
     weekHint = wh;
   }
 
-  const hint = weekHint ? <WeekendHint names={weekHint.names} asking={weekHint.asking} partner={partner} /> : null;
+  // 오늘 저녁 메뉴를 정했으면 "주말에 넉넉히 만들어 둘까요?" 권유 띠는 숨김 (12-18 작성자). 주말 메뉴를 정했거나 물어보는 중이면 그 안내는 그대로
+  const invite = weekHint && weekHint.names.length === 0 && !weekHint.asking;
+  const hint = weekHint && !(invite && decided.length > 0) ? <WeekendHint names={weekHint.names} asking={weekHint.asking} partner={partner} /> : null;
   return (
     <>
       {frozen.length > 0 ? <FrozenCards items={frozen} /> : hint}

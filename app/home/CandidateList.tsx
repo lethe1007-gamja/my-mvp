@@ -13,7 +13,7 @@ import LoginSheet from "@/components/LoginSheet";
 import ShareSheet, { type ShareTarget } from "@/components/ShareSheet";
 import ShoppingSheet from "@/components/ShoppingSheet";
 import { Arrow, Btn, Card, Popup, Sheet, Stepper, Tags, Thumb, Tick, Toast } from "@/components/ui";
-import { Check, ThumbsUp, X, BookOpen } from "lucide-react";
+import { Check, ThumbsUp, X, BookOpen, ChevronRight, Share, ShoppingBasket } from "lucide-react";
 import { smallImg } from "@/utils/thumbs";
 
 const MAX = 3;
@@ -337,38 +337,55 @@ export default function CandidateList({
   return (
     <div className="space-y-3">
       {/* 오늘 저녁 결정 메뉴 (그날만, B1) */}
+      {/* 12-18 정리 (작성자 : 더 좋게) : 검정 테두리 없이 흰 카드, 위 "12/18(금) 오늘 저녁" 13px + "정한 메뉴 N개" 17px Bold, 오른쪽 공유(동그라미 아이콘)·장보기(검정 알약 + 바구니 아이콘)
+          줄은 회색 칸 대신 구분선 목록(장보기 시트와 같은 결) : 사진 48px · 이름 15px · 태그 13px · › (줄 누르면 레시피), 오른쪽 × 빼기. 아래 안내는 한 줄로 줄임 */}
       {tab === "today" && decided.length > 0 && (
-        <Card selected>
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-gray-500">
-              {dateLabel && <b className="mr-1 font-semibold text-gray-900">{dateLabel}</b>}오늘 저녁 · 결정 메뉴 {decided.length}개
-            </p>
-            <div className="flex gap-1.5">
-              <button onClick={() => setShare({ kind: "today", names: decided.map((d) => d.name), weekly: false })} className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs">
-                공유
+        // 검은 카드 확정 (12-18 작성자) : 검정 바탕 위 메뉴 줄은 흰 카드, 장보기는 흰 알약
+        // 밑 "오늘은 간단하게"와 사이 28px (12-18 작성자 : 여백 더). 위아래 margin은 겹쳐서 큰 쪽만 남으니 mb-7 = 28px
+        <div className="mb-7 rounded-card bg-primary px-5 pb-4 pt-4 text-white">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[13px] text-white/60">{dateLabel ? `${dateLabel} 오늘 저녁` : "오늘 저녁"}</p>
+              <h2 className="text-[17px] font-bold tracking-[-0.02em]">정한 메뉴 {decided.length}개</h2>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                onClick={() => setShare({ kind: "today", names: decided.map((d) => d.name), weekly: false })}
+                aria-label="정한 메뉴 공유"
+                className="press flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white"
+              >
+                <Share size={17} strokeWidth={2} aria-hidden />
               </button>
-              <button onClick={() => setShop("today")} className="rounded-lg bg-primary px-3 py-1.5 text-xs text-white">
+              <button
+                onClick={() => setShop("today")}
+                className="press flex h-9 items-center gap-1.5 rounded-full bg-white pl-3 pr-3.5 text-[13px] font-semibold text-gray-900"
+              >
+                <ShoppingBasket size={16} strokeWidth={2} aria-hidden />
                 장보기
               </button>
             </div>
           </div>
-          <div className="mt-2 space-y-1.5">
+          <ul className="mt-3 space-y-2">
             {decided.map((d) => (
-              <div key={d.itemId} className="flex items-center gap-1 rounded-lg bg-gray-200 p-2">
-                <Link href={`/recipes/${d.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                  <Thumb src={d.image_url} name={d.name} size="h-10 w-10" />
+              <li key={d.itemId} className="flex items-center gap-2 rounded-xl bg-white pl-3 pr-2 text-gray-900">
+                <Link href={`/recipes/${d.id}`} className="press flex min-w-0 flex-1 items-center gap-3 py-3">
+                  <Thumb src={d.image_url} name={d.name} size="h-12 w-12" />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold">{d.name}</span>
-                    <span className="block text-xs text-gray-600">{recipeTags(d).slice(0, 2).filter(Boolean).join(" · ")}</span>
+                    <span className="block truncate text-[15px] font-semibold">{d.name}</span>
+                    <span className="block text-[13px] text-gray-500">{recipeTags(d).slice(0, 2).filter(Boolean).join(" · ")}</span>
                   </span>
-                  <span className="text-xs text-gray-600">레시피<Arrow /></span>
+                  {/* "레시피 ›" (12-18 작성자 : 글자 다시 넣고, › 와 × 사이 4px 더) */}
+                  <span className="flex shrink-0 items-center text-[13px] text-gray-500">
+                    레시피
+                    <ChevronRight size={16} className="text-gray-400" aria-hidden />
+                  </span>
                 </Link>
                 <XBtn name={d.name} disabled={busy} onClick={() => remove(d)} />
-              </div>
+              </li>
             ))}
-          </div>
-          <p className="mt-2 text-xs text-gray-500">오늘 하루만 여기 보여요 · 내일은 새로 골라요{room > 0 ? ` · 아래에서 ${room}개 더 정할 수 있어요` : ""}</p>
-        </Card>
+          </ul>
+          <p className="mt-3 text-[12px] text-white/60">오늘만 보여요{room > 0 ? ` · 아래에서 ${room}개 더 정할 수 있어요` : ""}</p>
+        </div>
       )}
 
       {/* 주말 결정 메뉴 : 좌우로 넘기는 카드 */}
@@ -571,9 +588,10 @@ function XBtn({ name, disabled, onClick }: { name: string; disabled: boolean; on
       disabled={disabled}
       onClick={onClick}
       aria-label={`${name} 빼기`}
-      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-500 hover:bg-gray-200 disabled:opacity-50"
+      // 연한 회색 원 (12-18 작성자). 누르는 영역은 보이지 않는 after로 44px까지
+      className="press relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600 after:absolute after:-inset-2 after:content-[''] disabled:opacity-50"
     >
-      <X size={16} aria-hidden />
+      <X size={14} strokeWidth={2.25} aria-hidden />
     </button>
   );
 }
