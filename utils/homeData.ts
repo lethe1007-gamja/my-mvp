@@ -12,7 +12,7 @@ export type HomeAsk = {
   answer_liked: number[] | null;
   answer_all_bad: boolean;
   answered_at: string | null;
-  names: { id: number; name: string }[];
+  names: { id: number; name: string; image_url?: string | null }[]; // image_url은 SQL에 아직 없음 (12-19, 넣으면 바로 씀)
 };
 
 type RecipeBits = { name: string; minutes: number | null; servings: number | null; cookware: string | null; cookware_count: number | null; freezable: boolean; image_url: string | null };

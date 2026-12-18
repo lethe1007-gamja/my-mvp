@@ -362,7 +362,10 @@ function askFromHome(open: HomeAsk | null): Asked | null {
   if (!open) return null;
   return {
     token: open.token,
-    items: open.recipe_ids.map((id) => ({ id, name: open.names.find((r) => r.id === id)?.name ?? "메뉴" })),
+    items: open.recipe_ids.map((id) => {
+      const r = open.names.find((x) => x.id === id);
+      return { id, name: r?.name ?? "메뉴", image_url: r?.image_url ?? null };
+    }),
     likedIds: open.answer_liked ?? [],
     answer: open.answered_at ? { allBad: open.answer_all_bad } : null,
   };
@@ -387,10 +390,13 @@ function openAsk(supabase: Supa, tab: Tab) {
 // 물어본 후보 이름 (목록에서 빠진 메뉴일 수도 있어서 따로 읽음)
 async function askCard(supabase: Supa, open: OpenAsk): Promise<Asked | null> {
   if (!open) return null;
-  const { data: rs } = await supabase.from("recipes").select("id, name").in("id", open.recipe_ids);
+  const { data: rs } = await supabase.from("recipes").select("id, name, image_url").in("id", open.recipe_ids);
   return {
     token: open.token,
-    items: open.recipe_ids.map((id) => ({ id, name: rs?.find((r) => r.id === id)?.name ?? "메뉴" })),
+    items: open.recipe_ids.map((id) => {
+      const r = rs?.find((x) => x.id === id);
+      return { id, name: r?.name ?? "메뉴", image_url: r?.image_url ?? null };
+    }),
     likedIds: open.answer_liked ?? [],
     answer: open.answered_at ? { allBad: open.answer_all_bad } : null,
   };
