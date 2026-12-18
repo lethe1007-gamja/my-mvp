@@ -108,7 +108,8 @@ async function Body() {
 
       <Scraps />
 
-      <div className="space-y-2 pt-2 text-center">
+      {/* 계정 줄 : 이메일 · [로그아웃 · 탈퇴하기] · 탈퇴 안내 사이 12px (12-19 작성자 : 8 → 12) */}
+      <div className="space-y-3 pt-2 text-center">
         {user?.isAnon ? (
           <p className="text-xs text-gray-500">비회원으로 쓰는 중이에요 · 기록은 이 기기(브라우저)에서만 열려요. 짝꿍을 초대할 때 가입하면 그대로 이어져요</p>
         ) : (
@@ -119,7 +120,12 @@ async function Body() {
           {!user?.isAnon && <LogoutButton />}
           <LeaveButton partner={joined ? youName : null} />
         </div>
-        <p className="text-xs text-gray-500">탈퇴하면 내 입맛·스크랩이 지워져요 · 우리 집 기록은 “떠난 사람”으로 짝꿍에게 남아요</p>
+        {/* 12-19 작성자 : 한 줄로 길게 넘치던 걸 두 줄로 */}
+        <p className="text-xs leading-[1.5] text-gray-500">
+          탈퇴하면 내 입맛·스크랩이 지워져요
+          <br />
+          우리 집 기록은 “떠난 사람”으로 짝꿍에게 남아요
+        </p>
       </div>
     </div>
   );
@@ -145,8 +151,8 @@ async function Scraps() {
   return (
     <Section title="스크랩한 레시피" right={list.length ? `${list.length}개` : undefined}>
       {list.length === 0 ? (
-        // 빈 안내 : 두 줄로 끊고 위아래 여백 키움 (12-17 작성자)
-        <p className="px-5 py-5 text-xs leading-[1.6] text-gray-600">
+        // 빈 안내 : 두 줄로 끊고 위아래 여백 키움 (12-17 작성자). 12-19 작성자 : 가운데 정렬, 위아래 20 → 32
+        <p className="px-5 py-8 text-center text-xs leading-[1.6] text-gray-600">
           레시피 화면이나 랜덤 메뉴에서
           <br />
           <Star size="1em" aria-label="별" className="inline-block align-[-0.15em]" />를 누르면 여기에 쌓여요
