@@ -41,6 +41,8 @@ async function Recipe({ id }: { id: string }) {
   // 로그인 안 한 사람도 볼 수 있음 (비회원·링크로 받은 사람)
   // 로그인 확인과 레시피 읽기를 동시에 (12-18 속도)
   if (!/^\d+$/.test(id)) return <NotFound />;
+  // 요청 때 그린다고 맨 앞에서 알림 : 로그인 확인(Supabase)도 지금 시각을 써서, 아래에 두면 "Date.now() while prerendering" 오류가 남 (12-19, 12-18엔 로그인 분기 안에 있었음)
+  await connection();
   const supabase = await createClient();
   const [viewer, { data: r }] = await Promise.all([
     getViewerOrNull(),
@@ -65,8 +67,6 @@ async function Recipe({ id }: { id: string }) {
   let scraped = false;
   // 스크랩·정한 메뉴는 동시에 읽음 (12-18 속도)
   if (viewer && !viewer.guest) {
-    // 오늘 날짜(kstToday·kstWeekStart)는 지금 시각을 씀 → 요청 때 그린다고 먼저 알림 (12-18 : 개발 서버 "Date.now() while prerendering" 오류)
-    await connection();
     const [{ data: s }, ids] = await Promise.all([
       supabase.from("scraps").select("recipe_id").eq("recipe_id", r.id).maybeSingle(),
       r.kind === "today"
