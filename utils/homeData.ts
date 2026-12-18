@@ -12,7 +12,7 @@ export type HomeAsk = {
   answer_liked: number[] | null;
   answer_all_bad: boolean;
   answered_at: string | null;
-  names: { id: number; name: string; image_url?: string | null }[]; // image_url은 SQL에 아직 없음 (12-19, 넣으면 바로 씀)
+  names: { id: number; name: string; image_url?: string | null }[]; // image_url : 20261219 migration부터 (없으면 후보 목록에서 찾음)
 };
 
 type RecipeBits = { name: string; minutes: number | null; servings: number | null; cookware: string | null; cookware_count: number | null; freezable: boolean; image_url: string | null };
@@ -39,7 +39,7 @@ export type HomeData = {
   ate: { prep_item_id: string; amount: number | null; at: string }[];
   open_ask: HomeAsk | null;
   picks: { id: string; recipe_id: number; created_at: string; recipes: RecipeBits | null }[];
-  frozen: { id: string; recipe_id: number; stored_count: number | null; done_at: string; recipes: { name: string } | null }[];
+  frozen: { id: string; recipe_id: number; stored_count: number | null; done_at: string; recipes: { name: string; image_url?: string | null } | null }[]; // image_url : 20261219 migration부터
   weekend_ask: { answered_at: string | null } | null;
 };
 
