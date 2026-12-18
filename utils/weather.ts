@@ -12,17 +12,28 @@ const NY = 127;
 type Item = { category: string; fcstDate: string; fcstTime: string; fcstValue: string };
 
 // day = "하루"(새벽 4시 기준, B1)의 날짜 "2026-12-10". 그날 02시 발표 예보에서 18시 값을 읽음 (02시 발표는 02:10쯤 나와서 새벽 4시엔 늘 있음)
-async function fetchEvening(day: string): Promise<{ temp: number; pty: number }> {
+// 못 받았을 때도 null을 잠깐(minutes : 약 1분 뒤 뒤에서 다시 받음) 기억해 둠 → 기상청이 느리거나 막혀도 홈을 열 때마다 기다리지 않음 (12-18 속도)
+// 예전엔 실패하면 기억하지 않아서 요청마다 최대 4초씩 기다렸음
+async function fetchEvening(day: string): Promise<{ temp: number; pty: number } | null> {
   "use cache";
-  cacheLife("days");
+  try {
+    const v = await fetchEveningRaw(day);
+    cacheLife("days");
+    return v;
+  } catch {
+    cacheLife("minutes");
+    return null;
+  }
+}
 
+async function fetchEveningRaw(day: string): Promise<{ temp: number; pty: number }> {
   const key = process.env.KMA_SERVICE_KEY;
   if (!key) throw new Error("KMA_SERVICE_KEY 없음");
   const ymd = day.replaceAll("-", "");
   const url =
     "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst" +
     `?serviceKey=${encodeURIComponent(key)}&pageNo=1&numOfRows=1000&dataType=JSON&base_date=${ymd}&base_time=0200&nx=${NX}&ny=${NY}`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
+  const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
   if (!res.ok) throw new Error(`기상청 응답 ${res.status}`);
   const json = await res.json(); // 키가 틀리면 XML이 와서 여기서 실패
   const items: Item[] = json?.response?.body?.items?.item ?? [];
@@ -36,7 +47,9 @@ async function fetchEvening(day: string): Promise<{ temp: number; pty: number }>
 // 강수 형태(PTY) : 0 없음, 1 비, 2 비/눈, 3 눈, 4 소나기. 비·눈이 먼저, 없으면 기온 (27도 이상 / 5도 이하, C1)
 export async function eveningWeather(day: string): Promise<Weather | null> {
   try {
-    const { temp, pty } = await fetchEvening(day);
+    const w = await fetchEvening(day);
+    if (!w) return null;
+    const { temp, pty } = w;
     if (pty === 3) return "snow";
     if (pty === 1 || pty === 2 || pty === 4) return "rain";
     if (temp >= 27) return "hot";
