@@ -16,14 +16,15 @@ export default function ReviewForm({ roundId, meSeat, partnerSeat, partnerName =
   const router = useRouter();
   const [vals, setVals] = useState<Record<string, Val>>({});
   const [counts, setCounts] = useState<Record<string, number>>(Object.fromEntries(items.map((i) => [i.id, i.eaten])));
-  const [busy, setBusy] = useState(false);
+  // busy : 누른 버튼을 기억 → 그 버튼만 빛줄기 로딩, 다른 버튼은 회색 없이 모양 그대로 두고 누르는 것만 막음 (12-18)
+  const [busy, setBusy] = useState<false | "submit" | "skip">(false);
   const [error, setError] = useState("");
 
   const key = (item: string, seat: string) => `${item}:${seat}`;
   const set = (item: string, seat: string, v: Val) => setVals({ ...vals, [key(item, seat)]: vals[key(item, seat)] === v ? undefined : v });
 
   async function submit() {
-    setBusy(true);
+    setBusy("submit");
     setError("");
     const ratings = Object.entries(vals)
       .filter(([, v]) => v)
@@ -38,7 +39,7 @@ export default function ReviewForm({ roundId, meSeat, partnerSeat, partnerName =
   }
 
   async function skip() {
-    setBusy(true);
+    setBusy("skip");
     await createClient().rpc("skip_review", { p_round: roundId });
     setFlash("이번 평가는 건너뛰었어요 · 다시 묻지 않아요");
     router.replace("/home");
@@ -82,10 +83,10 @@ export default function ReviewForm({ roundId, meSeat, partnerSeat, partnerName =
         {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
       </div>
       <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-gray-200 p-4">
-        <Btn ghost disabled={busy} onClick={skip}>
+        <Btn ghost loading={busy === "skip"} onClick={() => !busy && skip()}>
           건너뛰기
         </Btn>
-        <Btn disabled={busy} onClick={submit}>
+        <Btn loading={busy === "submit"} onClick={() => !busy && submit()}>
           완료
         </Btn>
       </div>

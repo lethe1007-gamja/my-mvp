@@ -10,12 +10,13 @@ export type AskRecipe = { id: number; name: string; minutes: number | null; serv
 
 export default function AskVote({ token, lead, until, recipes }: { token: string; lead: string; until: string; recipes: AskRecipe[] }) {
   const [liked, setLiked] = useState<number[]>([]);
-  const [busy, setBusy] = useState(false);
+  // busy : 누른 버튼을 기억 → 그 버튼만 빛줄기 로딩, 다른 버튼은 회색 없이 모양 그대로 두고 누르는 것만 막음 (12-18)
+  const [busy, setBusy] = useState<false | "bad" | "send">(false);
   const [done, setDone] = useState<"" | "liked" | "bad">("");
   const [error, setError] = useState("");
 
   async function send(allBad: boolean) {
-    setBusy(true);
+    setBusy(allBad ? "bad" : "send");
     setError("");
     const { error } = await createClient().rpc("answer_ask", { p_token: token, p_liked: allBad ? [] : liked, p_all_bad: allBad });
     setBusy(false);
@@ -58,10 +59,10 @@ export default function AskVote({ token, lead, until, recipes }: { token: string
         {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
       </div>
       <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-gray-200 p-4">
-        <Btn ghost disabled={busy} onClick={() => send(true)}>
+        <Btn ghost loading={busy === "bad"} onClick={() => !busy && send(true)}>
           다 별로예요
         </Btn>
-        <Btn disabled={busy || liked.length === 0} onClick={() => send(false)}>
+        <Btn disabled={liked.length === 0} loading={busy === "send"} onClick={() => !busy && send(false)}>
           답 보내기
         </Btn>
       </div>

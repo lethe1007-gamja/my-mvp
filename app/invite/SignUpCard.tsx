@@ -9,11 +9,12 @@ import { Btn, Card } from "@/components/ui";
 import { GoogleLogo, KakaoLogo, WithLogo } from "@/components/BrandLogos";
 
 export default function SignUpCard({ failed }: { failed: boolean }) {
-  const [busy, setBusy] = useState(false);
+  // busy : 누른 버튼을 기억 → 그 버튼만 빛줄기 로딩, 다른 버튼은 회색 없이 모양 그대로 두고 누르는 것만 막음 (12-18)
+  const [busy, setBusy] = useState<false | "google" | "kakao">(false);
   const [error, setError] = useState(failed ? "연결하지 못했어요. 이미 가입한 계정이면 다른 구글·카카오 계정으로 해 주세요" : "");
 
   async function link(provider: "google" | "kakao") {
-    setBusy(true);
+    setBusy(provider);
     setError("");
     document.cookie = `${NEXT_COOKIE}=/invite; path=/; max-age=300; samesite=lax`;
     const { error: e } = await createClient().auth.linkIdentity({
@@ -38,10 +39,10 @@ export default function SignUpCard({ failed }: { failed: boolean }) {
       </p>
       {error && <p className="mt-3 rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
       <div className="mt-4 space-y-2">
-        <Btn ghost onClick={() => link("google")} disabled={busy}>
+        <Btn ghost loading={busy === "google"} onClick={() => !busy && link("google")}>
           <WithLogo logo={<GoogleLogo />}>Google로 가입하기</WithLogo>
         </Btn>
-        <Btn ghost onClick={() => link("kakao")} disabled={busy}>
+        <Btn ghost loading={busy === "kakao"} onClick={() => !busy && link("kakao")}>
           <WithLogo logo={<KakaoLogo />}>카카오로 가입하기</WithLogo>
         </Btn>
       </div>

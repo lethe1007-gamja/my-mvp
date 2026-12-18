@@ -18,11 +18,12 @@ const FAIL: Record<string, string> = {
 
 export default function JoinActions({ code, move = false }: { code: string; move?: boolean }) {
   const router = useRouter();
-  const [busy, setBusy] = useState(false);
+  // busy : 누른 버튼을 기억 → 그 버튼만 빛줄기 로딩, 다른 버튼은 회색 없이 모양 그대로 두고 누르는 것만 막음 (12-18)
+  const [busy, setBusy] = useState<false | "join" | "cancel">(false);
   const [error, setError] = useState("");
 
   async function join() {
-    setBusy(true);
+    setBusy("join");
     setError("");
     const supabase = createClient();
     const { data, error: e } = await supabase.rpc("join_household", { p_code: code, p_move: move });
@@ -45,7 +46,7 @@ export default function JoinActions({ code, move = false }: { code: string; move
   }
 
   async function cancel() {
-    setBusy(true);
+    setBusy("cancel");
     if (move) {
       router.push("/home");
       router.refresh();
@@ -59,10 +60,10 @@ export default function JoinActions({ code, move = false }: { code: string; move
   return (
     <div className="space-y-2">
       {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
-      <Btn onClick={join} loading={busy}>
+      <Btn onClick={() => !busy && join()} loading={busy === "join"}>
         들어가기
       </Btn>
-      <Btn ghost onClick={cancel} disabled={busy}>
+      <Btn ghost onClick={() => !busy && cancel()} loading={busy === "cancel"}>
         {move ? "취소" : "취소하고 혼자 시작하기"}
       </Btn>
     </div>
