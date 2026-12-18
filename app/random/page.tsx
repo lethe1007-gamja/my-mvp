@@ -49,7 +49,11 @@ function shuffle(list: RandomCard[]) {
 async function Deck() {
   const { guest, seats } = await getViewer();
   const supabase = await createClient();
-  const pool = await randomPool(supabase, seats, guest);
+  // 후보와 스크랩을 동시에 읽음 (12-18 속도)
+  const [pool, { data: scraps }] = await Promise.all([
+    randomPool(supabase, seats, guest),
+    guest ? Promise.resolve({ data: [] as { recipe_id: number }[] }) : supabase.from("scraps").select("recipe_id"),
+  ]);
   if (pool.length === 0)
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
@@ -62,6 +66,5 @@ async function Deck() {
         </div>
       </div>
     );
-  const { data: scraps } = guest ? { data: [] } : await supabase.from("scraps").select("recipe_id");
   return <RandomDeck first={shuffle(pool)} guest={guest} scrapedIds={(scraps ?? []).map((s) => s.recipe_id as number)} />;
 }

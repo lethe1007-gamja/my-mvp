@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type InputHTMLAttributes, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { smallImg } from "@/utils/thumbs";
 import { ArrowLeft, Carrot, Check, ChevronRight, House, Minus, NotebookText, Plus, Shuffle, User, type LucideIcon } from "lucide-react";
 
 // 화면 틀 : 휴대폰 폭 가운데, 위아래 꽉 채움, 바탕 gray-100 (실제 화면용)
@@ -91,7 +92,7 @@ export function Thumb({ src, name, size = "h-16 w-16" }: { src?: string | null; 
     <div className={size + " flex shrink-0 items-center justify-center overflow-hidden rounded-mid bg-gray-200 text-[12px] font-semibold text-gray-500"}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" className="h-full w-full object-cover" />
+        <img src={smallImg(src) ?? undefined} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
       ) : (
         <span className="px-1 text-center leading-tight">{name}</span>
       )}

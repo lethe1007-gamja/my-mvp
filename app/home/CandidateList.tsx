@@ -13,6 +13,7 @@ import LoginSheet from "@/components/LoginSheet";
 import ShareSheet, { type ShareTarget } from "@/components/ShareSheet";
 import { Arrow, Btn, Card, Popup, Sheet, Stepper, Tags, Thumb, Tick, Toast } from "@/components/ui";
 import { Check, ThumbsUp, X } from "lucide-react";
+import { smallImg } from "@/utils/thumbs";
 
 const MAX = 3;
 type Tab = "weekend" | "today";
@@ -579,7 +580,7 @@ function WeekendGrid({ list, picked, toggle, debug }: { list: Candidate[]; picke
             <div className="relative">
               <Link href={`/recipes/${r.id}`} className="flex aspect-square w-full items-center justify-center overflow-hidden bg-gray-200 text-sm font-semibold text-gray-500">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {r.image_url ? <img src={r.image_url} alt="" className="h-full w-full object-cover" /> : <span className="px-2 text-center">{r.name}</span>}
+                {r.image_url ? <img src={smallImg(r.image_url) ?? undefined} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <span className="px-2 text-center">{r.name}</span>}
               </Link>
               {r.recommended && <span className="absolute left-2 top-2 rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-ink">추천</span>}
               <button

@@ -40,16 +40,19 @@ type Ing = { amount: number | null; unit: string | null; note: string | null; so
 
 async function Recipe({ id }: { id: string }) {
   // 로그인 안 한 사람도 볼 수 있음 (비회원·링크로 받은 사람)
-  const viewer = await getViewerOrNull();
+  // 로그인 확인과 레시피 읽기를 동시에 (12-18 속도)
   if (!/^\d+$/.test(id)) return <NotFound />;
   const supabase = await createClient();
-  const { data: r } = await supabase
+  const [viewer, { data: r }] = await Promise.all([
+    getViewerOrNull(),
+    supabase
     .from("recipes")
     .select(
       "id, name, kind, minutes, cookware, cookware_count, servings, freezable, storage, steps, image_url, source, source_url, recipe_ingredients(amount, unit, note, sort, ingredients(name, ingredient_allergens(allergen)))",
     )
     .eq("id", Number(id))
-    .maybeSingle();
+    .maybeSingle(),
+  ]);
   if (!r) return <NotFound />;
 
   const ings = ((r.recipe_ingredients ?? []) as unknown as Ing[]).sort((a, b) => a.sort - b.sort);
@@ -61,20 +64,20 @@ async function Recipe({ id }: { id: string }) {
   let room = 3;
   // S22 : 내가 스크랩했는지 (스크랩은 개인 것, 내 것만 읽힘)
   let scraped = false;
+  // 스크랩·정한 메뉴는 동시에 읽음 (12-18 속도)
   if (viewer && !viewer.guest) {
-    const { data: s } = await supabase.from("scraps").select("recipe_id").eq("recipe_id", r.id).maybeSingle();
+    const [{ data: s }, ids] = await Promise.all([
+      supabase.from("scraps").select("recipe_id").eq("recipe_id", r.id).maybeSingle(),
+      r.kind === "today"
+        ? supabase.from("tonight_picks").select("recipe_id").eq("day", kstToday()).is("removed_at", null).then(({ data }) => (data ?? []) as { recipe_id: number }[])
+        : r.kind === "weekend"
+          ? supabase.from("prep_rounds").select("prep_items(recipe_id)").eq("week_start", kstWeekStart()).maybeSingle().then(({ data }) => (data?.prep_items ?? []) as unknown as { recipe_id: number }[])
+          : Promise.resolve(null),
+    ]);
     scraped = Boolean(s);
-  }
-  if (viewer && !viewer.guest && (r.kind === "today" || r.kind === "weekend")) {
-    if (r.kind === "today") {
-      const { data: picks } = await supabase.from("tonight_picks").select("recipe_id").eq("day", kstToday()).is("removed_at", null);
-      decided = (picks ?? []).some((p) => p.recipe_id === r.id);
-      room = 3 - (picks ?? []).length;
-    } else {
-      const { data: round } = await supabase.from("prep_rounds").select("prep_items(recipe_id)").eq("week_start", kstWeekStart()).maybeSingle();
-      const items = (round?.prep_items ?? []) as unknown as { recipe_id: number }[];
-      decided = items.some((p) => p.recipe_id === r.id);
-      room = 3 - items.length;
+    if (ids) {
+      decided = ids.some((p) => p.recipe_id === r.id);
+      room = 3 - ids.length;
     }
   }
 

@@ -7,6 +7,7 @@ import { createClient } from "@/utils/supabase/client";
 import { Btn, Progress } from "@/components/ui";
 import { emptyGuest, readGuest, writeGuest } from "@/utils/guest";
 import { josa } from "@/utils/profile";
+import { smallImg } from "@/utils/thumbs";
 import { Check } from "lucide-react";
 import { STEP_TOTAL, finishUrl, stepNo, stepUrl, type Flow, type Who } from "../steps";
 
@@ -101,7 +102,7 @@ export default function LikesPicker({
                 <div className={"relative flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-white " + (on ? "ring-2 ring-gray-900" : "")}>
                   {k.image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={k.image_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                    <img src={smallImg(k.image_url) ?? undefined} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
                   ) : (
                     <span className="px-1 text-center text-xs text-gray-600">{k.name}</span>
                   )}

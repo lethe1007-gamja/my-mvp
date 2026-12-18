@@ -75,7 +75,7 @@
   - 카드마다 왼쪽은 참고 사진, 오른쪽은 300×300 빈 칸. **오른쪽 칸 이름이 DB와 잇는 열쇠** : `recipe-{recipes.id}`, `ing-{ingredients.id}`, `kind-{menu_kinds.id}`, `avatar-m1`~`m5`·`avatar-f1`~`f5` (`utils/profile.ts` AVATARS id)
   - 참고 사진 200장은 농식품 올바로 「이달의 식재료」에서 받음. 국립식량과학원 워터마크가 있어서 참고용으로만 씀 (앱에 쓰지 않음). 수산물 10개(김·멍게·전복·새우·장어류·갈치·멸치·삼치·가리비류·굴)와 온보딩 메뉴·프로필은 참고 사진 없음
 - 다음 할 일 후보
-  - 썸네일 (12-17 넣음, DB 연결 끝남) : 제품 228장 600px WebP `public/thumbs/{칸 이름}.webp`(회색 바탕·Multiply 뺀 흰 바탕 그림), 프로필 `public/avatars/{id}.webp`. 재료는 `utils/thumbs.ts`, 레시피·메뉴는 `supabase/seed/thumbs_image_url.sql`로 DB에 넣음(대시보드 실행 완료). 그림을 고치면 Figma에서 다시 내보내 같은 이름으로 덮어씀 (방법 : 칸을 임시 10열 판에 복제 → png 2배 내보내기 → 600px로 잘라 WebP 품질 72)
+  - 썸네일 (12-17 넣음, DB 연결 끝남) : 제품 228장 600px WebP `public/thumbs/{칸 이름}.webp`(회색 바탕·Multiply 뺀 흰 바탕 그림), 프로필 `public/avatars/{id}.webp`. 재료는 `utils/thumbs.ts`, 레시피·메뉴는 `supabase/seed/thumbs_image_url.sql`로 DB에 넣음(대시보드 실행 완료). 그림을 고치면 Figma에서 다시 내보내 같은 이름으로 덮어씀 (방법 : 칸을 임시 10열 판에 복제 → png 2배 내보내기 → 600px로 잘라 WebP 품질 72). 다시 내보낸 뒤엔 `node scripts/thumbs-small.mjs public/thumbs public/thumbs/sm`으로 작은 썸네일(320px)도 같이 만듦 — 120px 이하 칸(Thumb·홈 주말 칸·온보딩 메뉴)은 `utils/thumbs.ts` smallImg로 sm을 씀 (12-18 속도)
   - 그림을 안 고른 실제 계정으로 기본 프로필 그림 확인
   - 휴대폰에서 바텀시트 끌기 느낌 확인 (너무 쉽게 닫히거나 무거우면 `components/ui.tsx` Sheet의 `project` 감속값 0.99·닫는 기준 "창 높이 절반" 조절)
   - 낮은 화면에서 로그인 화면 다시 보기
