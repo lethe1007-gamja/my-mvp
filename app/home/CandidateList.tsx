@@ -84,7 +84,6 @@ export default function CandidateList({
   const [swap, setSwap] = useState<Decided | null>(null); // S16 : 다른 메뉴로 바꿀 주말 결정 메뉴
   const [full, setFull] = useState<number | null>(null); // S16 : 오늘 저녁 3개가 찼을 때 더 고른 메뉴 → 교체 팝업
   const [loginReason, setLoginReason] = useState<string | null>(null); // 비회원(S3) : 로그인 필요 시트
-  const [showList, setShowList] = useState(false); // 주말 : "내가 대신 고르기" / "+ 하나 더 만들기"를 누르면 후보 목록을 보여 줌
 
   // 토스트 (B8) : 보통 2.5초, 되돌리기가 있으면 5초
   function flash(text: string, undo?: () => void) {
@@ -166,7 +165,6 @@ export default function CandidateList({
     setSending(null);
     setSheet(false);
     setPicked([]);
-    setShowList(false);
     flash(askedToast(how === "copy" || !navigator.share, asked !== null)); // asked : 이 탭에 열려 있던 물어보기 (새로 물으면 닫힘, B3)
     router.refresh();
   }
@@ -185,7 +183,6 @@ export default function CandidateList({
       return;
     }
     setPicked([]);
-    setShowList(false);
     // 이번 주 첫 결정이면 지난 회차 장보기 체크는 새 목록에서 안 보임 (B6·B8)
     const cleared = tab === "weekend" && decided.length === 0 && (await hadLastRoundChecks(supabase));
     // 와이어프레임 문구 : 이미 정한 메뉴가 있으면 "더했어요", 주말에 여러 개를 한꺼번에 정하면 "N개로 정했어요 · 각각 적은 양"
@@ -208,14 +205,13 @@ export default function CandidateList({
 
   const weekendDecided = tab === "weekend" && decided.length > 0;
   const allDone = weekendDecided && decided.every((d) => d.done);
-  const waiting = asked !== null && asked.answer === null;
-  // 후보 목록을 보여 줄 때 : 오늘 저녁은 늘, 주말은 정하기 전(물어보는 중이면 "대신 고르기"를 누른 뒤), 정한 뒤엔 다 만든 뒤에도 늘 (12-18 작성자)
-  const listVisible = tab === "today" || weekendDecided || !(waiting && !showList);
+  // 후보 목록은 두 탭 모두 늘 보임. 짝꿍이 고르는 중에도 (12-19 작성자, 예전엔 주말만 [답 받았어요 · 내가 고르기]를 눌러야 보였음)
 
   // ---------- 조각 ----------
   // 물어본 메뉴 카드 (12-18 정리 : 정한 메뉴 카드와 같은 머리 13px 회색 + 17px Bold, 줄은 구분선 목록, 짝꿍이 고른 메뉴는 브랜드 알약)
   const askedCard = asked && (
-    <div className="mb-7 rounded-card bg-white px-5 pb-4 pt-4">
+    // 짝꿍이 고르는 중(답 전)이면 옅은 점선 테두리 : 아직 안 정해진 기다리는 상태를 아래 후보 카드와 구분 (12-19 작성자)
+    <div className={"mb-7 rounded-card bg-white px-5 pb-4 pt-4" + (asked.answer ? "" : " border-[1.5px] border-dashed border-gray-300")}>
       <p className="text-[13px] text-gray-500">{T.asked.replace("짝꿍", partner)}</p>
       {asked.answer ? (
         <>
@@ -262,18 +258,13 @@ export default function CandidateList({
               <Copy size={15} strokeWidth={2} aria-hidden />
               링크 다시 복사
             </button>
-            {tab === "weekend" && !showList && (
-              <button className="press flex h-9 items-center rounded-full bg-primary px-3.5 text-[13px] font-semibold text-white" onClick={() => setShowList(true)}>
-                답 받았어요 · 내가 고르기
-              </button>
-            )}
           </div>
         </>
       )}
     </div>
   );
 
-  const listBlock = listVisible && (
+  const listBlock = (
     <>
       <div>
         <div className="flex items-baseline justify-between">
