@@ -71,6 +71,8 @@ export default function CandidateList({
   const [picked, setPicked] = useState<number[]>([]);
   const [sheet, setSheet] = useState(false);
   const [busy, setBusy] = useState(false);
+  // 물어보기 창에서 누른 버튼("share"·"copy") : 그 버튼만 빛줄기 로딩, 다른 버튼은 모양 그대로 두고 누르는 것만 막음 (12-18)
+  const [sending, setSending] = useState<"share" | "copy" | null>(null);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
   const [share, setShare] = useState<ShareTarget | null>(null); // S23 : 결정 메뉴 공유
   const [swap, setSwap] = useState<Decided | null>(null); // S16 : 다른 메뉴로 바꿀 주말 결정 메뉴
@@ -138,9 +140,11 @@ export default function CandidateList({
   // 물어보기 만들고 보내기 (how : 휴대폰 공유 창 또는 링크 복사)
   async function send(how: "share" | "copy") {
     setBusy(true);
+    setSending(how);
     const { data: token, error } = await createClient().rpc("create_ask", { p_tab: tab, p_recipe_ids: picked });
     if (error || !token) {
       setBusy(false);
+      setSending(null);
       flash("보내지 못했어요. 다시 시도해 주세요");
       return;
     }
@@ -154,6 +158,7 @@ export default function CandidateList({
       // 공유 창을 닫은 경우 : 물어보기는 이미 만들어짐
     }
     setBusy(false);
+    setSending(null);
     setSheet(false);
     setPicked([]);
     setShowList(false);
@@ -458,10 +463,10 @@ export default function CandidateList({
           {T.label} 후보 {picked.length}개 물어보기
         </p>
         <p className="text-xs text-gray-600">{list.filter((r) => picked.includes(r.id)).map((r) => r.name).join(" · ")}</p>
-        <Btn disabled={busy} onClick={() => send("share")}>
+        <Btn loading={sending === "share"} onClick={() => !busy && send("share")}>
           카카오톡·메신저로 물어보기
         </Btn>
-        <Btn ghost disabled={busy} onClick={() => send("copy")}>
+        <Btn ghost loading={sending === "copy"} onClick={() => !busy && send("copy")}>
           링크 복사
         </Btn>
         <p className="pt-1 text-xs text-gray-500">링크를 받은 사람은 로그인 없이 마음에 드는 걸 고를 수 있어요</p>

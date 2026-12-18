@@ -135,6 +135,10 @@ h1, h2, h3 {
   animation-delay: -0.4s; /* 누르자마자 빛줄기가 버튼 안에 보이게 (화면 넘어가는 게 0.3초쯤이라 처음부터 보여야 함, 12-17) */
   pointer-events: none;
 }
+/* 흰 버튼(터셔리)은 흰 빛줄기가 안 보여서 옅은 회색 빛줄기 (12-18) */
+.btn-tertiary.btn-loading::after {
+  background: linear-gradient(90deg, transparent 0%, rgb(22 22 22 / 0.07) 50%, transparent 100%);
+}
 /* 글자 링크 버튼 로딩 : 글자 그대로, 천천히 흐려졌다 돌아옴 (로그인 "비회원으로 시작하기", 12-17) */
 .link-loading {
   cursor: progress;

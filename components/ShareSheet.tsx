@@ -11,11 +11,12 @@ export type ShareTarget = { kind: "today" | "weekend" | "recipe"; recipeId?: num
 const LEAD = { today: "오늘 저녁은", weekend: "이번 주말엔", recipe: "이 레시피 어때?" } as const;
 
 export default function ShareSheet({ target, onClose, onDone }: { target: ShareTarget | null; onClose: () => void; onDone: (message: string) => void }) {
-  const [busy, setBusy] = useState(false);
+  // busy : 누른 버튼("share"·"copy")을 기억 → 그 버튼만 빛줄기 로딩, 다른 버튼은 모양 그대로 두고 누르는 것만 막음 (12-18)
+  const [busy, setBusy] = useState<false | "share" | "copy">(false);
 
   async function send(how: "share" | "copy") {
     if (!target) return;
-    setBusy(true);
+    setBusy(how);
     const { data: token, error } = await createClient().rpc("create_share", { p_kind: target.kind, p_recipe_id: target.recipeId ?? null });
     if (error || !token) {
       setBusy(false);
@@ -40,10 +41,10 @@ export default function ShareSheet({ target, onClose, onDone }: { target: ShareT
     <Sheet open={target !== null} onClose={() => !busy && onClose()}>
       <p className="text-sm font-semibold">{title}</p>
       <p className="text-xs text-gray-600">{target?.kind === "recipe" ? "레시피와 장보기 목록을 보내요" : `${target?.names.join(" · ")} · 레시피와 장보기 목록을 보내요`}</p>
-      <Btn disabled={busy} onClick={() => send("share")}>
+      <Btn loading={busy === "share"} onClick={() => !busy && send("share")}>
         카카오톡·메신저로 보내기
       </Btn>
-      <Btn ghost disabled={busy} onClick={() => send("copy")}>
+      <Btn ghost loading={busy === "copy"} onClick={() => !busy && send("copy")}>
         링크 복사
       </Btn>
       <p className="pt-1 text-xs text-gray-500">링크를 받은 사람은 로그인 없이 볼 수 있어요 · {target?.weekly ? "이번 주 일요일까지" : "오늘 하루만"}</p>

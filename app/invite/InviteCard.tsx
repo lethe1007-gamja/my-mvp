@@ -93,15 +93,16 @@ export default function InviteCard({ full, code: code0, expiresAt: exp0 }: { ful
       <p className="text-xs text-gray-500">만든 날부터 7일 동안 쓸 수 있어요 · 새로 만들면 이전 코드와 링크는 안 돼요</p>
       {code && !expired && (
         <>
-          <Btn disabled={busy} onClick={copy}>
+          {/* 코드를 만드는 동안 [새 코드 만들기]만 빛줄기 로딩, 다른 버튼은 모양 그대로 두고 누르는 것만 막음 (12-18) */}
+          <Btn onClick={() => !busy && copy()}>
             링크 복사
           </Btn>
-          <Btn ghost disabled={busy} onClick={share}>
+          <Btn ghost onClick={() => !busy && share()}>
             카카오톡으로 보내기
           </Btn>
         </>
       )}
-      <Btn ghost={Boolean(code) && !expired} disabled={busy} onClick={() => make()}>
+      <Btn ghost={Boolean(code) && !expired} loading={busy} onClick={() => make()}>
         새 코드 만들기
       </Btn>
       <Toast message={toast} />
