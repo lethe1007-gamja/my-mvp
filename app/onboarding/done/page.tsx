@@ -4,36 +4,46 @@
 // 12-17 : 일러스트 자리 뺌. 입맛 화면과 같은 틀(왼쪽 정렬 제목 20px·설명 13px, 12-18 진행 막대 뺌)에
 // 같이 쓰면 좋은 점 3줄(흰 동그라미 아이콘 + 15px), 아래에 버튼 두 개 + "나중에 할게요" 글자 링크
 // 설명 "짝꿍은 저녁을 같이 먹는 한 사람이에요" : "짝꿍"이 처음 나오는 두 곳(여기·초대 화면)에만 (12-18 A안)
+// 12-19 작성자 요청 : 참고 이미지(Joi 구독 화면)처럼 좋은 점 3줄을 낱말 사이에 아이콘이 낀 큰 문장 하나로 바꿈.
+// 위는 비우고 아래로 모음 : 머리말 15px → 큰 문장 28px Bold(아이콘은 글자 높이, 굵기 2.5) → 설명 13px → 버튼
 import Link from "next/link";
-import { ClipboardList, UserRound, UsersRound } from "lucide-react";
+import { ClipboardList, CookingPot, ShoppingBasket, UsersRound, type LucideIcon } from "lucide-react";
 import { LinkBtn, Screen } from "@/components/ui";
 import { stepUrl } from "../steps";
 
-const POINTS = [
-  { icon: UsersRound, text: "두 사람 입맛을 함께 걸러요" },
-  { icon: ClipboardList, text: "같은 기록을 같이 봐요" },
-  { icon: UserRound, text: "혼자서도 다 쓸 수 있어요" },
+// 문장 사이에 끼는 아이콘 : 글자와 같은 높이·굵기로 보이게
+function Inline({ icon: Icon }: { icon: LucideIcon }) {
+  return (
+    <Icon
+      aria-hidden
+      strokeWidth={2.5}
+      className="mx-[0.12em] inline-block h-[0.95em] w-[0.95em] -translate-y-[0.08em] align-middle"
+    />
+  );
+}
+
+// 한 줄에 한 장면씩 4줄 (12-19 작성자 요청) : 입맛 → 오늘 저녁 → 장보기 → 기록
+const LINES = [
+  <>짝꿍과 <Inline icon={UsersRound} /> 입맛을 맞추고,</>,
+  <><Inline icon={CookingPot} /> 오늘 저녁을 같이 정하고,</>,
+  <>장보기 <Inline icon={ShoppingBasket} /> 목록을 나눠 보고,</>,
+  <>먹은 <Inline icon={ClipboardList} /> 기록도 함께 봐요.</>,
 ];
 
 export default function Page() {
   return (
     <Screen>
       <div className="h-[62px] shrink-0" />
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4 pt-1">
-        <div className="px-2 pt-3">
-          <h2 className="text-[20px] font-bold leading-[1.35] tracking-[-0.02em]">짝꿍 입맛은 어떻게 할까요?</h2>
-          <p className="mt-1 text-xs text-gray-600">짝꿍은 저녁을 같이 먹는 한 사람이에요</p>
-        </div>
-        <ul className="space-y-3 px-2 pt-4">
-          {POINTS.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white">
-                <Icon size={20} strokeWidth={2} aria-hidden />
-              </span>
-              <span className="text-[15px] font-semibold">{text}</span>
-            </li>
+      <div className="flex min-h-0 flex-1 flex-col justify-end overflow-y-auto px-6 pb-6">
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em]">짝꿍 입맛은 어떻게 할까요?</h2>
+        <p className="mt-3 text-[min(28px,7.5vw)] font-bold leading-[1.4] tracking-[-0.03em] break-keep">
+          {LINES.map((line, i) => (
+            <span key={i} className="block whitespace-nowrap">
+              {line}
+            </span>
           ))}
-        </ul>
+        </p>
+        <p className="mt-4 text-[13px] text-gray-600">짝꿍은 저녁을 같이 먹는 한 사람이에요 · 혼자서도 다 쓸 수 있어요</p>
       </div>
       <div className="space-y-3 p-4 pt-2">
         <LinkBtn href="/invite">초대하기</LinkBtn>
