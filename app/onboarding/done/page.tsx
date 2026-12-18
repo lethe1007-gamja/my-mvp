@@ -5,7 +5,7 @@
 // 같이 쓰면 좋은 점 3줄(흰 동그라미 아이콘 + 15px), 아래에 버튼 두 개 + "나중에 할게요" 글자 링크
 // 설명 "짝꿍은 저녁을 같이 먹는 한 사람이에요" : "짝꿍"이 처음 나오는 두 곳(여기·초대 화면)에만 (12-18 A안)
 // 12-19 작성자 요청 : 참고 이미지(Joi 구독 화면)처럼 좋은 점 3줄을 낱말 사이에 아이콘이 낀 큰 문장 하나로 바꿈.
-// 위는 비우고 아래로 모음 : 머리말 15px → 큰 문장 28px Bold(아이콘은 글자 높이, 굵기 2.5) → 설명 13px → 버튼
+// 글 묶음은 위쪽과 버튼 사이 세로 가운데 (12-19) : 머리말 15px → 큰 문장 28px Bold(아이콘은 글자 높이, 굵기 2.5) → 설명 13px → 버튼
 import Link from "next/link";
 import { ClipboardList, CookingPot, ShoppingBasket, UsersRound, type LucideIcon } from "lucide-react";
 import { LinkBtn, Screen } from "@/components/ui";
@@ -34,7 +34,7 @@ export default function Page() {
   return (
     <Screen>
       <div className="h-[62px] shrink-0" />
-      <div className="flex min-h-0 flex-1 flex-col justify-end overflow-y-auto px-6 pb-6">
+      <div className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto px-6 py-6">
         <h2 className="text-[15px] font-semibold tracking-[-0.01em]">짝꿍 입맛은 어떻게 할까요?</h2>
         <p className="mt-3 text-[min(28px,7.5vw)] font-bold leading-[1.4] tracking-[-0.03em] break-keep">
           {LINES.map((line, i) => (
@@ -43,7 +43,11 @@ export default function Page() {
             </span>
           ))}
         </p>
-        <p className="mt-4 text-[13px] text-gray-600">짝꿍은 저녁을 같이 먹는 한 사람이에요 · 혼자서도 다 쓸 수 있어요</p>
+        <p className="mt-4 text-[13px] leading-[1.5] text-gray-600">
+          짝꿍은 저녁을 같이 먹는 한 사람이에요
+          <br />
+          혼자서도 다 쓸 수 있어요
+        </p>
       </div>
       <div className="space-y-3 p-4 pt-2">
         <LinkBtn href="/invite">초대하기</LinkBtn>
