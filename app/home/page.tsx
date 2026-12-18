@@ -206,9 +206,10 @@ async function TodayTab({ guest, seats, partner, me, debug, homeP }: TabProps) {
     weekHint = wh;
   }
 
-  // 오늘 저녁 메뉴를 정했으면 "주말에 넉넉히 만들어 둘까요?" 권유 띠는 숨김 (12-18 작성자). 주말 메뉴를 정했거나 물어보는 중이면 그 안내는 그대로
+  // 오늘 저녁 탭의 주말 띠 (12-18 작성자) : 주말 메뉴를 정했거나 물어보는 중이면 안 보임 — 주말 일은 주말 밀프렙 탭에서.
+  // 오늘 저녁 탭에는 만들어 얼려 둔 뒤에만(FrozenCards) "꺼내 먹기"로 나옴. 아무것도 없을 때 "주말에 넉넉히 만들어 둘까요?" 권유만 남기고, 오늘 저녁 메뉴를 정했으면 그것도 숨김
   const invite = weekHint && weekHint.names.length === 0 && !weekHint.asking;
-  const hint = weekHint && !(invite && decided.length > 0) ? <WeekendHint names={weekHint.names} asking={weekHint.asking} partner={partner} /> : null;
+  const hint = invite && decided.length === 0 ? <WeekendHint names={[]} asking={false} partner={partner} /> : null;
   return (
     <>
       {frozen.length > 0 ? <FrozenCards items={frozen} /> : hint}
