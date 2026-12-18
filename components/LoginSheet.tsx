@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { startGuest } from "@/utils/startGuest";
-import { Btn, Popup } from "@/components/ui";
+import { Btn, Sheet, SheetHeader } from "@/components/ui";
 
 export default function LoginSheet({ reason, onClose }: { reason: string | null; onClose: () => void }) {
   const router = useRouter();
@@ -22,12 +22,11 @@ export default function LoginSheet({ reason, onClose }: { reason: string | null;
     router.refresh();
   };
   return (
-    <Popup open={reason !== null} onClose={onClose}>
-      <p className="text-sm font-semibold">{reason}</p>
-      <p className="pb-1 text-xs text-gray-600">가입 없이 이 기기에 저장하며 쓸 수 있어요. 고른 입맛도 그대로 가져가요</p>
+    // 12-18 : 시트 머리를 장보기 시트와 같게(SheetHeader + X)
+    <Sheet open={reason !== null} onClose={onClose} noDrag header={<SheetHeader title={reason} sub="가입 없이 이 기기에 저장하며 쓸 수 있어요. 고른 입맛도 그대로 가져가요" onClose={onClose} />}>
       {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
       <Btn onClick={start} loading={busy}>비회원으로 계속하기</Btn>
       <Btn ghost onClick={onClose}>나중에</Btn>
-    </Popup>
+    </Sheet>
   );
 }

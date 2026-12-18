@@ -247,8 +247,8 @@ function WeekendHint({ names, asking, partner }: { names: string[]; asking: bool
         <Icon size={18} aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold">{title}</span>
-        <span className="block text-xs text-gray-500">{sub}</span>
+        <span className="block truncate text-[15px] font-semibold">{title}</span>
+        <span className="block text-[13px] text-gray-500">{sub}</span>
       </span>
       <ChevronRight size={20} className="shrink-0 text-gray-500" aria-hidden />
     </Link>

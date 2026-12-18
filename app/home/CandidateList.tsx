@@ -12,8 +12,8 @@ import { recipeTags, type RecipeInfo } from "@/utils/recipeTags";
 import LoginSheet from "@/components/LoginSheet";
 import ShareSheet, { type ShareTarget } from "@/components/ShareSheet";
 import ShoppingSheet from "@/components/ShoppingSheet";
-import { Arrow, Btn, Card, Popup, Sheet, Stepper, Tags, Thumb, Tick, Toast } from "@/components/ui";
-import { Check, ThumbsUp, X, BookOpen, ChevronRight, Share, ShoppingBasket } from "lucide-react";
+import { Arrow, Btn, Card, Sheet, Stepper, Tags, Thumb, Tick, Toast, SheetHeader } from "@/components/ui";
+import { Check, ThumbsUp, X, BookOpen, ChevronRight, Share, ShoppingBasket, Copy } from "lucide-react";
 import { smallImg } from "@/utils/thumbs";
 
 const MAX = 3;
@@ -85,7 +85,6 @@ export default function CandidateList({
   const [full, setFull] = useState<number | null>(null); // S16 : 오늘 저녁 3개가 찼을 때 더 고른 메뉴 → 교체 팝업
   const [loginReason, setLoginReason] = useState<string | null>(null); // 비회원(S3) : 로그인 필요 시트
   const [showList, setShowList] = useState(false); // 주말 : "내가 대신 고르기" / "+ 하나 더 만들기"를 누르면 후보 목록을 보여 줌
-  const [active, setActive] = useState(0); // 주말 결정 카드 : 보고 있는 카드
 
   // 토스트 (B8) : 보통 2.5초, 되돌리기가 있으면 5초
   function flash(text: string, undo?: () => void) {
@@ -209,37 +208,43 @@ export default function CandidateList({
 
   const weekendDecided = tab === "weekend" && decided.length > 0;
   const allDone = weekendDecided && decided.every((d) => d.done);
-  const canAdd = weekendDecided && !allDone && room > 0;
   const waiting = asked !== null && asked.answer === null;
-  // 후보 목록을 보여 줄 때 : 오늘 저녁은 늘, 주말은 정하기 전(물어보는 중이면 "대신 고르기"를 누른 뒤) 또는 "+ 하나 더"를 누른 뒤
-  const listVisible = tab === "today" || (weekendDecided ? canAdd && showList : !(waiting && !showList));
+  // 후보 목록을 보여 줄 때 : 오늘 저녁은 늘, 주말은 정하기 전(물어보는 중이면 "대신 고르기"를 누른 뒤), 정한 뒤엔 다 만든 뒤에도 늘 (12-18 작성자)
+  const listVisible = tab === "today" || weekendDecided || !(waiting && !showList);
 
   // ---------- 조각 ----------
+  // 물어본 메뉴 카드 (12-18 정리 : 정한 메뉴 카드와 같은 머리 13px 회색 + 17px Bold, 줄은 구분선 목록, 짝꿍이 고른 메뉴는 브랜드 알약)
   const askedCard = asked && (
-    <Card>
-      <p className="text-xs text-gray-500">{T.asked.replace("짝꿍", partner)}</p>
+    <div className="mb-7 rounded-card bg-white px-5 pb-4 pt-4">
+      <p className="text-[13px] text-gray-500">{T.asked.replace("짝꿍", partner)}</p>
       {asked.answer ? (
         <>
-          <p className="mt-1 text-sm font-semibold">
-            {asked.answer.allBad
-              ? `${josa(partner, "은", "는")} 다 별로래요 · 다른 걸 골라 볼까요?`
-              : `${josa(partner, "이", "가")} 고른 메뉴 : ${asked.items.filter((i) => asked.likedIds.includes(i.id)).map((i) => i.name).join(", ")}`}
-          </p>
-          <div className="mt-2 space-y-1.5">
+          <h2 className="text-[17px] font-bold tracking-[-0.02em]">
+            {asked.answer.allBad ? `${josa(partner, "은", "는")} 다 별로래요` : `${josa(partner, "이", "가")} ${asked.likedIds.length}개 골랐어요`}
+          </h2>
+          {asked.answer.allBad && <p className="mt-0.5 text-[13px] text-gray-500">아래에서 다른 걸 골라 볼까요?</p>}
+          <ul className="mt-2 divide-y divide-gray-100">
             {asked.items.map((it) => {
               const ok = asked.likedIds.includes(it.id);
               return (
-                <Link
-                  key={it.id}
-                  href={`/recipes/${it.id}`}
-                  className={"flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs " + (ok ? "bg-primary text-white" : "bg-gray-200 text-gray-500")}
-                >
-                  <span>{it.name}</span>
-                  <span className="flex items-center gap-1">{ok ? <><ThumbsUp size={14} aria-hidden /> {partner} · 레시피 보기<Arrow /></> : "—"}</span>
-                </Link>
+                <li key={it.id}>
+                  <Link href={`/recipes/${it.id}`} className="press flex items-center gap-2 py-3">
+                    <span className={"min-w-0 flex-1 truncate text-[15px] " + (ok ? "font-semibold text-gray-900" : "text-gray-400")}>{it.name}</span>
+                    {ok && (
+                      <span className="flex shrink-0 items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-ink">
+                        <ThumbsUp size={12} aria-hidden />
+                        {partner}
+                      </span>
+                    )}
+                    <span className="flex shrink-0 items-center text-[13px] text-gray-500">
+                      레시피
+                      <ChevronRight size={16} className="text-gray-400" aria-hidden />
+                    </span>
+                  </Link>
+                </li>
               );
             })}
-          </div>
+          </ul>
           {!asked.answer.allBad && asked.likedIds.length > 0 && (
             <div className="mt-2">
               <Btn loading={deciding} onClick={() => !busy && decide(asked.likedIds)}>
@@ -250,33 +255,34 @@ export default function CandidateList({
         </>
       ) : (
         <>
-          <p className="mt-1 text-sm font-semibold">{tab === "weekend" ? `${josa(partner, "이", "가")} 고르는 중이에요` : `답 기다리는 중 · ${asked.items.length}개`}</p>
-          <p className="mt-0.5 text-xs text-gray-600">{asked.items.map((i) => i.name).join(" · ")}</p>
-          <button className="mt-2 text-xs text-gray-600 underline" onClick={() => copyAgain(asked.token)}>
-            링크 다시 복사
-          </button>
-          {tab === "weekend" && !showList && (
-            <div className="mt-3">
-              <Btn ghost onClick={() => setShowList(true)}>
-                메신저로 답 받았어요 · 내가 대신 고르기
-              </Btn>
-            </div>
-          )}
+          <h2 className="text-[17px] font-bold tracking-[-0.02em]">{tab === "weekend" ? `${josa(partner, "이", "가")} 고르는 중이에요` : `답 기다리는 중 · ${asked.items.length}개`}</h2>
+          <p className="mt-0.5 text-[13px] text-gray-500">{asked.items.map((i) => i.name).join(" · ")}</p>
+          <div className="mt-3 flex items-center gap-2">
+            <button className="press flex h-9 items-center gap-1.5 rounded-full bg-gray-100 px-3.5 text-[13px] font-semibold text-gray-900" onClick={() => copyAgain(asked.token)}>
+              <Copy size={15} strokeWidth={2} aria-hidden />
+              링크 다시 복사
+            </button>
+            {tab === "weekend" && !showList && (
+              <button className="press flex h-9 items-center rounded-full bg-primary px-3.5 text-[13px] font-semibold text-white" onClick={() => setShowList(true)}>
+                답 받았어요 · 내가 고르기
+              </button>
+            )}
+          </div>
         </>
       )}
-    </Card>
+    </div>
   );
 
   const listBlock = listVisible && (
     <>
       <div>
         <div className="flex items-baseline justify-between">
-          <p className="text-sm font-semibold">{weekendDecided ? "하나 더 고르기" : tab === "today" && hasFrozen ? "아니면 간단하게" : T.title}</p>
+          <p className="text-sm font-semibold">{tab === "today" && hasFrozen ? "아니면 간단하게" : T.title}</p>
           <p className="text-xs text-gray-500">{list.length}개</p>
         </div>
-        <p className="mt-0.5 text-xs text-gray-500">{weekendDecided ? `${room}개 더 정할 수 있어요 · 여러 개면 각각 적은 양` : T.sub}</p>
+        <p className="mt-0.5 text-xs text-gray-500">{T.sub}</p>
       </div>
-      {list.length === 0 && <p className="rounded-lg bg-gray-200 p-3 text-xs text-gray-600">{T.empty}</p>}
+      {list.length === 0 && <p className="rounded-card bg-white px-5 py-6 text-center text-[13px] text-gray-500">{T.empty}</p>}
       {tab === "weekend" && <WeekendGrid list={list} picked={picked} toggle={toggle} debug={debug} />}
       {tab === "today" && list.map((r) => {
         const on = picked.includes(r.id);
@@ -388,159 +394,149 @@ export default function CandidateList({
         </div>
       )}
 
-      {/* 주말 결정 메뉴 : 좌우로 넘기는 카드 */}
+      {/* 주말 결정 메뉴 (12-18 작성자 : 오늘 저녁 정한 메뉴 카드와 같은 검은 카드) : 정한 메뉴는 흰 줄 카드, 그 안에서 레시피·빼기·바꾸기·담아 둔 번 수까지 처리
+          아래 후보 목록은 다 만들기 전까지 계속 보임(예전 : 좌우로 넘기는 카드 + "+ 하나 더 만들기"를 눌러야 목록) */}
       {weekendDecided && (
-        <>
-          <div className="flex items-end justify-between">
-            <div>
-              <p className="text-xs text-gray-500">
-                주말 밀프렙 · 결정 메뉴 {decided.length}개 · {allDone ? "다 만들었어요" : `${decided.filter((d) => d.done).length}/${decided.length} 완료`}
+        <div className="mb-7 rounded-card bg-primary px-5 pb-4 pt-4 text-white">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[13px] text-white/60">
+                이번 주말 밀프렙{allDone ? "" : ` · ${decided.filter((d) => d.done).length}/${decided.length} 완료`}
               </p>
-              <p className="text-sm font-semibold">이번 주말에 만들어요</p>
+              <h2 className="text-[17px] font-bold tracking-[-0.02em]">{allDone ? "이번 주 밀프렙 끝" : `만들 메뉴 ${decided.length}개`}</h2>
             </div>
-            <div className="flex gap-1.5">
-              <button onClick={() => setShare({ kind: "weekend", names: decided.map((d) => d.name), weekly: true })} className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs">
-                공유
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                onClick={() => setShare({ kind: "weekend", names: decided.map((d) => d.name), weekly: true })}
+                aria-label="주말 메뉴 공유"
+                className="press flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white"
+              >
+                <Share size={17} strokeWidth={2} aria-hidden />
               </button>
-              <button onClick={() => setShop("weekend")} className="rounded-lg bg-primary px-3 py-1.5 text-xs text-white">
+              <button onClick={() => setShop("weekend")} className="press flex h-9 items-center gap-1.5 rounded-full bg-white pl-3 pr-3.5 text-[13px] font-semibold text-gray-900">
+                <ShoppingBasket size={16} strokeWidth={2} aria-hidden />
                 장보기
               </button>
             </div>
           </div>
-          <div
-            onScroll={(e) => {
-              const el = e.currentTarget;
-              const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? 1;
-              setActive(Math.round(el.scrollLeft / (w + 8)));
-            }}
-            className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-1"
-          >
-            {decided.map((d, i) => (
-              <div
-                key={d.itemId}
-                className={"relative w-[85%] shrink-0 snap-center rounded-xl border bg-white p-3 " + (active === i ? "border-gray-900" : "border-gray-200")}
-              >
-                {/* 이미 다 만든 메뉴엔 [×]·바꾸기 없음 (S16) */}
-                {!d.done && (
-                  <span className="absolute right-2 top-2">
-                    <XBtn name={d.name} disabled={busy} onClick={() => remove(d)} />
-                  </span>
-                )}
-                <Link href={`/recipes/${d.id}`} className="block pr-8">
-                  <p className="text-xs text-gray-500">
-                    {i + 1} / {decided.length} · 정했어요
-                  </p>
-                  <p className="font-semibold">{d.name}<Arrow /></p>
-                  <Tags items={recipeTags(d)} />
-                </Link>
-                <div className="mt-2 flex items-center justify-between">
-                  <p className="text-xs text-gray-600">{d.done ? <>다 만들었어요 <Tick /> · 담아 둔 {d.stored ?? 0}번 · 꺼내 먹은 {d.eaten}번</> : "아직 안 만들었어요"}</p>
-                  {!d.done && (
-                    <button disabled={busy} onClick={() => setSwap(d)} className="shrink-0 text-xs text-gray-600 underline">
-                      다른 메뉴로 바꾸기
-                    </button>
-                  )}
+          <ul className="mt-3 space-y-2">
+            {decided.map((d) => (
+              <li key={d.itemId} className="rounded-xl bg-white pl-3 pr-2 text-gray-900">
+                <div className="flex items-center gap-2">
+                  <Link href={`/recipes/${d.id}`} className="press flex min-w-0 flex-1 items-center gap-3 py-3">
+                    <Thumb src={d.image_url} name={d.name} size="h-12 w-12" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-semibold">{d.name}</span>
+                      <span className="block text-[13px] text-gray-500">{recipeTags(d).slice(0, 2).filter(Boolean).join(" · ")}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center text-[13px] text-gray-500">
+                      레시피
+                      <ChevronRight size={16} className="text-gray-400" aria-hidden />
+                    </span>
+                  </Link>
+                  {/* 이미 다 만든 메뉴엔 [×]·바꾸기 없음 (S16) */}
+                  {!d.done && <XBtn name={d.name} disabled={busy} onClick={() => remove(d)} />}
                 </div>
-              </div>
+                <PrepRow
+                  d={d}
+                  lastOne={decided.every((x) => x.itemId === d.itemId || x.done)}
+                  onSwap={() => setSwap(d)}
+                  swapDisabled={busy}
+                  onSaved={(t) => {
+                    flash(t);
+                    router.refresh();
+                  }}
+                />
+              </li>
             ))}
-            {canAdd && (
-              <button
-                onClick={() => {
-                  setShowList(true);
-                  setActive(decided.length);
-                }}
-                className={"flex w-[85%] shrink-0 snap-center flex-col items-center justify-center rounded-xl border border-dashed p-3 text-sm text-gray-600 " + (active === decided.length ? "border-gray-900" : "border-gray-300")}
-              >
-                + 하나 더 만들기
-                <span className="mt-1 text-xs text-gray-500">최대 3개 · 여러 개면 각각 적은 양 · 아래에서 골라요</span>
-              </button>
-            )}
-          </div>
-          <div className="flex justify-center gap-1">
-            {Array.from({ length: decided.length + (canAdd ? 1 : 0) }, (_, i) => (
-              <span key={i} className={"h-1.5 w-1.5 rounded-full " + (active === i ? "bg-primary" : "bg-gray-300")} />
-            ))}
-          </div>
-        </>
+          </ul>
+          <p className="mt-3 text-[12px] text-white/60">
+            {/* 안내 한 줄 (12-18 작성자 : 문구 줄임). 다 만든 뒤에도 3개가 안 찼으면 아래에서 더 고를 수 있음(decide_weekend는 회차 합계 3개까지만 막음) */}
+            {room > 0 ? `아래에서 ${room}개 더 정할 수 있어요` : allDone ? "다음 주 후보는 월요일에 열려요" : "만들고 나면 보관한 번 수를 적어 주세요"}
+          </p>
+        </div>
       )}
 
       {!weekendDecided && askedCard}
       {listBlock}
 
-      {/* S18 : 다 만들고 담아 둔 번 수 */}
-      {weekendDecided && !allDone && (
-        <>
-          <div>
-            <p className="text-sm font-semibold">다 만들었다면, 몇 번 먹을 만큼 담아 뒀어요?</p>
-            <p className="text-xs text-gray-500">두 사람이 함께 한 번 먹는 양이 1번이에요 · 냉장·냉동 모두 세요</p>
-          </div>
-          {decided.map((d) => (
-            <PrepRow key={d.itemId} d={d} lastOne={decided.every((x) => x.itemId === d.itemId || x.done)} onSaved={(t) => { flash(t); router.refresh(); }} />
-          ))}
-        </>
-      )}
-      {allDone && (
-        <Card>
-          <p className="text-sm font-semibold">이번 주 밀프렙 끝</p>
-          <p className="text-xs text-gray-600">
-            담아 둔 {decided.reduce((a, d) => a + (d.stored ?? 0), 0)}번 중 {decided.reduce((a, d) => a + d.eaten, 0)}번 꺼내 먹었어요 · 오늘 저녁 탭 맨 위에서 기록해요
-          </p>
-          <p className="mt-2 text-xs text-gray-500">다음 주 후보는 월요일 새벽 4시에 열려요</p>
-        </Card>
-      )}
-
-      <Sheet open={sheet} onClose={() => !busy && setSheet(false)}>
-        <p className="text-sm font-semibold">
-          {T.label} 후보 {picked.length}개 물어보기
-        </p>
-        <p className="text-xs text-gray-600">{list.filter((r) => picked.includes(r.id)).map((r) => r.name).join(" · ")}</p>
+      {/* 물어보기 시트 (12-18 : 머리를 장보기 시트와 같게) */}
+      <Sheet
+        open={sheet}
+        onClose={() => !busy && setSheet(false)}
+        noDrag
+        header={<SheetHeader title={`${T.label} 후보 ${picked.length}개 물어보기`} sub={list.filter((r) => picked.includes(r.id)).map((r) => r.name).join(" · ")} onClose={() => !busy && setSheet(false)} />}
+      >
         <Btn loading={sending === "share"} onClick={() => !busy && send("share")}>
           카카오톡·메신저로 물어보기
         </Btn>
         <Btn ghost loading={sending === "copy"} onClick={() => !busy && send("copy")}>
           링크 복사
         </Btn>
-        <p className="pt-1 text-xs text-gray-500">링크를 받은 사람은 로그인 없이 마음에 드는 걸 고를 수 있어요</p>
+        <p className="pt-1 text-center text-[12px] text-gray-500">링크를 받은 사람은 로그인 없이 마음에 드는 걸 고를 수 있어요</p>
       </Sheet>
       <LoginSheet reason={loginReason} onClose={() => setLoginReason(null)} />
       <ShareSheet target={share} onClose={() => setShare(null)} onDone={(m) => flash(m)} />
       <ShoppingSheet tab={shop} onClose={() => setShop(null)} />
-      {/* S16 : 다른 메뉴로 바꾸기 목록 */}
-      <Sheet open={swap !== null} onClose={() => !busy && setSwap(null)}>
-        <p className="text-sm font-semibold">{swap?.name} 대신 만들 메뉴</p>
-        <p className="text-xs text-gray-600">겹치는 재료의 장보기 체크는 그대로 남아요</p>
-        <div className="max-h-72 space-y-1.5 overflow-y-auto">
-          {list.length === 0 && <p className="rounded-lg bg-gray-200 p-3 text-xs text-gray-600">바꿀 수 있는 메뉴가 없어요</p>}
+      {/* S16 : 다른 메뉴로 바꾸기 목록 (12-18 : 머리 SheetHeader, 줄은 사진 48 · 이름 15 · 태그 13 구분선 목록) */}
+      <Sheet
+        open={swap !== null}
+        onClose={() => !busy && setSwap(null)}
+        noDrag
+        header={<SheetHeader title={`${swap?.name ?? ""} 대신 만들 메뉴`} sub="겹치는 재료의 장보기 체크는 그대로 남아요" onClose={() => !busy && setSwap(null)} />}
+      >
+        {list.length === 0 && <p className="py-6 text-center text-[13px] text-gray-500">바꿀 수 있는 메뉴가 없어요</p>}
+        <ul className="divide-y divide-gray-100">
           {list.map((r) => (
-            <button key={r.id} disabled={busy} onClick={() => swap && swapTo(swap, r)} className="flex w-full items-center gap-3 rounded-lg bg-gray-200 p-2 text-left">
-              <Thumb src={r.image_url} name={r.name} size="h-10 w-10" />
-              <span className="min-w-0 flex-1 text-sm font-semibold">{r.name}</span>
-              <span className="text-xs text-gray-600">바꾸기</span>
-            </button>
+            <li key={r.id}>
+              <button disabled={busy} onClick={() => swap && swapTo(swap, r)} className="press flex w-full items-center gap-3 py-3 text-left disabled:opacity-50">
+                <Thumb src={r.image_url} name={r.name} size="h-12 w-12" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-semibold">{r.name}</span>
+                  <span className="block text-[13px] text-gray-500">{recipeTags(r).slice(0, 2).filter(Boolean).join(" · ")}</span>
+                </span>
+                <span className="flex h-8 shrink-0 items-center rounded-full bg-gray-100 px-3 text-[13px] font-semibold">바꾸기</span>
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
       </Sheet>
-      {/* S16 : 오늘 저녁 3개가 찼을 때 교체 팝업 */}
-      <Popup open={full !== null} onClose={() => !busy && setFull(null)}>
-        <p className="text-sm font-semibold">오늘 저녁 메뉴는 3개까지예요</p>
-        <p className="text-xs text-gray-600">{josa(list.find((r) => r.id === full)?.name ?? "메뉴", "으로", "로")} 바꾸려면 하나를 빼 주세요</p>
-        {decided.map((d) => (
-          <button key={d.itemId} disabled={busy} onClick={() => full !== null && replaceWith(d, full)} className="flex w-full items-center justify-between rounded-lg bg-gray-200 p-3 text-left text-sm">
-            <span className="font-semibold">{d.name}</span>
-            <span className="text-xs text-gray-600">빼고 교체</span>
-          </button>
-        ))}
+      {/* S16 : 오늘 저녁 3개가 찼을 때 교체 시트 (12-18 : 머리 SheetHeader, 줄은 정한 메뉴 줄과 같은 모양) */}
+      <Sheet
+        open={full !== null}
+        onClose={() => !busy && setFull(null)}
+        noDrag
+        header={
+          <SheetHeader
+            title="오늘 저녁 메뉴는 3개까지예요"
+            sub={`${josa(list.find((r) => r.id === full)?.name ?? "메뉴", "으로", "로")} 바꾸려면 하나를 빼 주세요`}
+            onClose={() => !busy && setFull(null)}
+          />
+        }
+      >
+        <ul className="divide-y divide-gray-100">
+          {decided.map((d) => (
+            <li key={d.itemId}>
+              <button disabled={busy} onClick={() => full !== null && replaceWith(d, full)} className="press flex w-full items-center gap-3 py-3 text-left disabled:opacity-50">
+                <Thumb src={d.image_url} name={d.name} size="h-12 w-12" />
+                <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{d.name}</span>
+                <span className="flex h-8 shrink-0 items-center rounded-full bg-gray-100 px-3 text-[13px] font-semibold">빼고 바꾸기</span>
+              </button>
+            </li>
+          ))}
+        </ul>
         <Btn ghost onClick={() => !busy && setFull(null)}>
           지금대로 두기
         </Btn>
-      </Popup>
+      </Sheet>
       <Toast message={toast?.text ?? null} onUndo={toast?.undo ?? null} aboveBar={picked.length > 0} />
     </div>
   );
 }
 
-// S18 : 결정 메뉴마다 "몇 번 먹을 만큼 담아 뒀어요?" −/+ [완료], 완료했으면 담아 둔 번 수와 [고치기]
-function PrepRow({ d, lastOne, onSaved }: { d: Decided; lastOne: boolean; onSaved: (msg: string) => void }) {
+// S18 : 결정 메뉴 흰 줄 카드 아래칸 (12-18 작성자 : 검은 카드 안에서 처리)
+// 안 만들었으면 "다른 메뉴로 바꾸기" + 보관한 번 수 −/+ [완료], 다 만들었으면 "남은 N/M번"과 [편집] (12-18 작성자 : 단어를 보관 중인 주말 메뉴 카드와 맞춤)
+function PrepRow({ d, lastOne, onSaved, onSwap, swapDisabled }: { d: Decided; lastOne: boolean; onSaved: (msg: string) => void; onSwap: () => void; swapDisabled: boolean }) {
   const [editing, setEditing] = useState(false);
   const [count, setCount] = useState(d.stored ?? d.servings ?? 3);
   const [busy, setBusy] = useState(false);
@@ -551,31 +547,40 @@ function PrepRow({ d, lastOne, onSaved }: { d: Decided; lastOne: boolean; onSave
     setBusy(false);
     if (error) return onSaved("저장하지 못했어요. 다시 시도해 주세요");
     setEditing(false);
-    onSaved(d.done ? "담아 둔 번 수를 고쳤어요" : lastOne ? "다 만들었어요! 오늘 저녁 탭에서 꺼내 먹을 때 눌러요" : `${d.name} 완료 · ${count}번 먹을 만큼 담아 뒀어요`);
+    onSaved(d.done ? "보관한 번 수를 고쳤어요" : lastOne ? "다 만들었어요! 오늘 저녁 탭에서 꺼내 먹을 때 눌러요" : `${d.name} 완료 · ${count}번 먹을 만큼 보관했어요`);
   }
 
   if (d.done && !editing)
     return (
-      <div className="flex items-center justify-between rounded-lg border border-gray-200 p-2 text-xs">
-        <span>
-          <b>{d.name}</b> · 다 만들었어요 <Tick /> {d.stored ?? 0}번
+      <div className="flex items-center justify-between gap-2 border-t border-gray-100 py-2.5 pr-1 text-[13px]">
+        <span className="min-w-0 text-gray-600">
+          다 만들었어요 <Tick /> · 남은 {Math.max((d.stored ?? 0) - d.eaten, 0)}/{d.stored ?? 0}번
         </span>
-        <button className="text-xs text-gray-600 underline" onClick={() => setEditing(true)}>
-          고치기
+        <button className="shrink-0 py-1 text-[13px] font-semibold text-gray-600" onClick={() => setEditing(true)}>
+          편집
         </button>
       </div>
     );
   return (
-    <div className="flex items-center gap-2 rounded-lg bg-gray-200 p-2 text-xs">
-      <span className="flex-1">{d.name}</span>
-      <Stepper value={count} min={0} max={20} onChange={setCount} />
-      <button
-        disabled={count === 0 || busy}
-        onClick={save}
-        className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-white disabled:bg-gray-200 disabled:text-gray-500"
-      >
-        {d.done ? "저장" : "완료"}
-      </button>
+    <div className="border-t border-gray-100 py-2.5">
+      <p className="text-[12px] text-gray-500">다 만들었다면, 몇 번 먹을 만큼 보관했어요?</p>
+      <div className="mt-1.5 flex items-center gap-2">
+        {!d.done ? (
+          <button disabled={swapDisabled} onClick={onSwap} className="flex-1 py-1 text-left text-[13px] text-gray-600 underline underline-offset-2">
+            다른 메뉴로 바꾸기
+          </button>
+        ) : (
+          <span className="flex-1" />
+        )}
+        <Stepper value={count} min={0} max={20} onChange={setCount} />
+        <button
+          disabled={count === 0 || busy}
+          onClick={save}
+          className="press h-8 shrink-0 rounded-full bg-primary px-3.5 text-[13px] font-semibold text-white disabled:bg-gray-200 disabled:text-gray-500"
+        >
+          {d.done ? "저장" : "완료"}
+        </button>
+      </div>
     </div>
   );
 }

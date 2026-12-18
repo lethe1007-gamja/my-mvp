@@ -3,7 +3,7 @@
 // 받은 사람은 로그인 없이 그 공유 1건만 봄 (A4). 결정 메뉴 머리글·레시피 화면이 같이 씀
 import { useState } from "react";
 import { createClient } from "@/utils/supabase/client";
-import { Btn, Sheet } from "@/components/ui";
+import { Btn, Sheet, SheetHeader } from "@/components/ui";
 
 // weekly : 링크가 그 주 일요일까지 (주말 결정 메뉴, 주말·제철 레시피). 아니면 그날 끝까지
 export type ShareTarget = { kind: "today" | "weekend" | "recipe"; recipeId?: number; names: string[]; weekly: boolean };
@@ -38,16 +38,26 @@ export default function ShareSheet({ target, onClose, onDone }: { target: ShareT
 
   const title = target?.kind === "today" ? "오늘 저녁 결정 메뉴 공유" : target?.kind === "weekend" ? "주말 결정 메뉴 공유" : `${target?.names[0] ?? ""} 공유`;
   return (
-    <Sheet open={target !== null} onClose={() => !busy && onClose()}>
-      <p className="text-sm font-semibold">{title}</p>
-      <p className="text-xs text-gray-600">{target?.kind === "recipe" ? "레시피와 장보기 목록을 보내요" : `${target?.names.join(" · ")} · 레시피와 장보기 목록을 보내요`}</p>
+    // 12-18 : 시트 머리를 장보기 시트와 같게(SheetHeader 20px 제목 + X, 끌어서 닫기 없음)
+    <Sheet
+      open={target !== null}
+      onClose={() => !busy && onClose()}
+      noDrag
+      header={
+        <SheetHeader
+          title={title}
+          sub={target?.kind === "recipe" ? "레시피와 장보기 목록을 보내요" : `${target?.names.join(" · ")} · 레시피와 장보기 목록을 보내요`}
+          onClose={() => !busy && onClose()}
+        />
+      }
+    >
       <Btn loading={busy === "share"} onClick={() => !busy && send("share")}>
         카카오톡·메신저로 보내기
       </Btn>
       <Btn ghost loading={busy === "copy"} onClick={() => !busy && send("copy")}>
         링크 복사
       </Btn>
-      <p className="pt-1 text-xs text-gray-500">링크를 받은 사람은 로그인 없이 볼 수 있어요 · {target?.weekly ? "이번 주 일요일까지" : "오늘 하루만"}</p>
+      <p className="pt-1 text-center text-[12px] text-gray-500">링크를 받은 사람은 로그인 없이 볼 수 있어요 · {target?.weekly ? "이번 주 일요일까지" : "오늘 하루만"}</p>
     </Sheet>
   );
 }

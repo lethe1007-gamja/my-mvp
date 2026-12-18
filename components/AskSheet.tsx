@@ -2,7 +2,7 @@
 // 메뉴 하나 물어보기 창 : [카카오톡·메신저로 물어보기] [링크 복사] (S13). 레시피 화면·랜덤 메뉴가 같이 씀
 import { useState } from "react";
 import { createClient } from "@/utils/supabase/client";
-import { Btn, Sheet } from "@/components/ui";
+import { Btn, Sheet, SheetHeader } from "@/components/ui";
 import { askedToast, hasOpenAsk } from "@/utils/toasts";
 
 const ASK = { today: "오늘 저녁 뭐 먹을까?", weekend: "이번 주말 뭐 만들까?" } as const;
@@ -42,16 +42,26 @@ export default function AskSheet({
   }
 
   return (
-    <Sheet open={recipe !== null} onClose={() => !busy && onClose()}>
-      <p className="text-sm font-semibold">{recipe?.name} 물어보기</p>
-      <p className="text-xs text-gray-600">{recipe?.tab === "weekend" ? "짝꿍이 고르면 주말 밀프렙 맨 위에 보여요" : "짝꿍이 답하면 홈 맨 위에 보여요"}</p>
+    // 12-18 : 시트 머리를 장보기 시트와 같게(SheetHeader + X, 끌어서 닫기 없음)
+    <Sheet
+      open={recipe !== null}
+      onClose={() => !busy && onClose()}
+      noDrag
+      header={
+        <SheetHeader
+          title={`${recipe?.name ?? ""} 물어보기`}
+          sub={recipe?.tab === "weekend" ? "짝꿍이 고르면 주말 밀프렙 맨 위에 보여요" : "짝꿍이 답하면 홈 맨 위에 보여요"}
+          onClose={() => !busy && onClose()}
+        />
+      }
+    >
       <Btn loading={busy === "share"} onClick={() => !busy && send("share")}>
         카카오톡·메신저로 물어보기
       </Btn>
       <Btn ghost loading={busy === "copy"} onClick={() => !busy && send("copy")}>
         링크 복사
       </Btn>
-      <p className="pt-1 text-xs text-gray-500">링크를 받은 사람은 로그인 없이 마음에 드는 걸 고를 수 있어요</p>
+      <p className="pt-1 text-center text-[12px] text-gray-500">링크를 받은 사람은 로그인 없이 마음에 드는 걸 고를 수 있어요</p>
     </Sheet>
   );
 }
