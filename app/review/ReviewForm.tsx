@@ -12,7 +12,7 @@ type Item = { id: string; name: string; stored: number; eaten: number };
 type Val = "like" | "dislike" | "cant" | undefined;
 const LABEL = { like: "좋아요", dislike: "별로예요", cant: "못 먹어요" } as const;
 
-export default function ReviewForm({ roundId, meSeat, partnerSeat, partnerName = "상대", items }: { roundId: string; meSeat: string; partnerSeat: string; partnerName?: string; items: Item[] }) {
+export default function ReviewForm({ roundId, meSeat, partnerSeat, partnerName = "짝꿍", items }: { roundId: string; meSeat: string; partnerSeat: string; partnerName?: string; items: Item[] }) {
   const router = useRouter();
   const [vals, setVals] = useState<Record<string, Val>>({});
   const [counts, setCounts] = useState<Record<string, number>>(Object.fromEntries(items.map((i) => [i.id, i.eaten])));

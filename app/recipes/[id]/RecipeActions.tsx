@@ -81,7 +81,7 @@ export default function RecipeActions({
             )}
           </div>
           <div className="flex-1 rounded-full shadow-float">
-            <Btn pill size="md" onClick={() => !busy && (guest ? setLoginReason("상대에게 물어보려면 비회원으로 계속해 주세요") : setSheet(true))}>
+            <Btn pill size="md" onClick={() => !busy && (guest ? setLoginReason("짝꿍에게 물어보려면 비회원으로 계속해 주세요") : setSheet(true))}>
               물어보기
             </Btn>
           </div>

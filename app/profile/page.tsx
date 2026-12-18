@@ -95,10 +95,10 @@ async function Body() {
       </div>
 
       {!joined && (
-        <Section title="상대 초대">
+        <Section title="짝꿍 초대">
           {/* 가입한 사람 : 누르면 바로 링크 복사. 비회원(익명)은 가입부터라 초대 화면으로 (12-17) */}
           {user?.isAnon ? (
-            <Row href="/invite" lead={<IconDot><UserPlus size={18} /></IconDot>} title="가입하고 상대 초대하기" sub="상대가 들어오면 두 사람 입맛으로 추천해요" />
+            <Row href="/invite" lead={<IconDot><UserPlus size={18} /></IconDot>} title="가입하고 짝꿍 초대하기" sub="짝꿍이 들어오면 두 사람 입맛으로 추천해요" />
           ) : (
             <InviteCopy />
           )}
@@ -110,7 +110,7 @@ async function Body() {
 
       <div className="space-y-2 pt-2 text-center">
         {user?.isAnon ? (
-          <p className="text-xs text-gray-500">비회원으로 쓰는 중이에요 · 기록은 이 기기(브라우저)에서만 열려요. 상대를 초대할 때 가입하면 그대로 이어져요</p>
+          <p className="text-xs text-gray-500">비회원으로 쓰는 중이에요 · 기록은 이 기기(브라우저)에서만 열려요. 짝꿍을 초대할 때 가입하면 그대로 이어져요</p>
         ) : (
           <p className="text-xs text-gray-500">{user?.email}</p>
         )}
@@ -119,7 +119,7 @@ async function Body() {
           {!user?.isAnon && <LogoutButton />}
           <LeaveButton partner={joined ? youName : null} />
         </div>
-        <p className="text-xs text-gray-500">탈퇴하면 내 입맛·스크랩이 지워져요 · 우리 집 기록은 “떠난 사람”으로 상대에게 남아요</p>
+        <p className="text-xs text-gray-500">탈퇴하면 내 입맛·스크랩이 지워져요 · 우리 집 기록은 “떠난 사람”으로 짝꿍에게 남아요</p>
       </div>
     </div>
   );

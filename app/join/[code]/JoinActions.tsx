@@ -10,10 +10,10 @@ import { GUEST_COOKIE, readGuest } from "@/utils/guest";
 
 const FAIL: Record<string, string> = {
   wrong: "코드를 다시 확인해 주세요",
-  expired: "기간이 지난 코드예요 · 상대에게 새 코드를 받아 주세요",
+  expired: "기간이 지난 코드예요 · 짝꿍에게 새 코드를 받아 주세요",
   full: "이 우리 집은 이미 2명이에요",
   has_home: "이미 내 우리 집이 있어요",
-  has_partner: "지금 우리 집에 상대가 있어서 옮길 수 없어요",
+  has_partner: "지금 우리 집에 짝꿍이 있어서 옮길 수 없어요",
 };
 
 export default function JoinActions({ code, move = false }: { code: string; move?: boolean }) {

@@ -80,6 +80,11 @@ export default function InviteCard({ full, code: code0, expiresAt: exp0 }: { ful
   const off = expired ? "text-gray-500 line-through" : "";
   return (
     <>
+      {/* 짝꿍 설명 : "짝꿍"이 처음 나오는 두 곳(입맛 갈림길·여기)에만 (12-18 작성자 결정, A안) */}
+      <div>
+        <h2 className="text-[20px] font-bold leading-[1.35] tracking-[-0.02em]">짝꿍을 초대해요</h2>
+        <p className="mt-1 text-xs text-gray-600">짝꿍은 저녁을 같이 먹는 한 사람이에요</p>
+      </div>
       <p className="text-sm text-gray-600">링크를 메신저로 보내 주세요. 링크가 안 되면 코드를 불러 줘도 돼요</p>
       <Card>
         <p className="text-xs text-gray-500">초대 링크</p>

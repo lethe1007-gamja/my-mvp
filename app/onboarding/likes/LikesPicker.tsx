@@ -1,6 +1,6 @@
 "use client";
 // S4 : 한 사람의 좋아하는 메뉴 카드 여러 개 선택 → [다음]에서 그 사람 자리에 저장하고 다음 단계로
-// 2026-12-16 순서를 "나 좋아요 → 나 못 먹어요 → 상대 좋아요 → 상대 못 먹어요"로 바꿈 (app/onboarding/steps.ts)
+// 2026-12-18 나 2단계 → 갈림길 → (대신 고르기) 짝꿍 2단계 (app/onboarding/steps.ts)
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
@@ -17,7 +17,7 @@ export default function LikesPicker({
   guest,
   who,
   flow,
-  partnerName: pn = "상대",
+  partnerName: pn = "짝꿍",
   kinds,
   seat,
   locked,
@@ -69,14 +69,14 @@ export default function LikesPicker({
     });
   }
 
-  // 상대 칸 건너뛰기 : 저장하지 않고 마무리로
+  // 짝꿍 칸(대신 고르기) 건너뛰기 : 저장하지 않고 홈으로
   function skip() {
     if (guest) {
       const g = readGuest() ?? emptyGuest();
       writeGuest({ ...g, you: { liked: [], avoid: [], allergens: [] }, skipPartner: true });
     }
     startMove(() => {
-      router.push(finishUrl(flow, { partnerJoined, guest }));
+      router.push(finishUrl(flow, { partnerJoined, guest, who }));
       router.refresh();
     });
   }
@@ -86,7 +86,7 @@ export default function LikesPicker({
   return (
     <>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4 pt-1">
-        <Progress step={stepNo("likes", who)} total={STEP_TOTAL} />
+        <Progress step={stepNo("likes")} total={STEP_TOTAL} />
         <div className="px-2 pt-3">
           <h2 className="text-[20px] font-bold leading-[1.35] tracking-[-0.02em]">{onMe ? "나는 어떤 메뉴를 자주 먹나요?" : `${josa(pn, "은", "는")} 어떤 메뉴를 자주 먹나요?`}</h2>
           <p className="mt-1 text-xs text-gray-600">5개 안팎으로 골라 주세요{picked.size > 0 && ` · ${picked.size}개 골랐어요`}</p>
@@ -119,7 +119,7 @@ export default function LikesPicker({
         <Btn onClick={next} loading={saving || moving} disabled={onMe && picked.size === 0}>
           다음 : 못 먹는 것
         </Btn>
-        {/* ③ 상대 차례 : 건너뛰고 바로 마무리 (상대가 들어와서 직접 적어도 됨) */}
+        {/* 짝꿍 차례 : 건너뛰고 바로 홈 (짝꿍이 들어와서 직접 적어도 됨) */}
         {!onMe && !locked && (
           <button type="button" onClick={skip} disabled={saving || moving} className="w-full text-center text-xs text-gray-600 underline disabled:opacity-40">
             {pn} 칸은 나중에 채울게요

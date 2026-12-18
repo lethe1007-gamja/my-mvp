@@ -21,7 +21,7 @@ export default function AskVote({ token, lead, until, recipes }: { token: string
     const { error } = await createClient().rpc("answer_ask", { p_token: token, p_liked: allBad ? [] : liked, p_all_bad: allBad });
     setBusy(false);
     if (error) {
-      setError(error.message.includes("내가 보낸") ? "내가 보낸 질문이에요 · 상대가 답하면 홈 맨 위 카드에 보여요" : "답을 보내지 못했어요. 링크가 닫혔거나 이미 답했을 수 있어요");
+      setError(error.message.includes("내가 보낸") ? "내가 보낸 질문이에요 · 짝꿍이 답하면 홈 맨 위 카드에 보여요" : "답을 보내지 못했어요. 링크가 닫혔거나 이미 답했을 수 있어요");
       return;
     }
     setDone(allBad ? "bad" : "liked");

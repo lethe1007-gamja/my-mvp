@@ -21,9 +21,9 @@ export default function Page({ params }: PageProps<"/join/[code]">) {
 
 const PROBLEM: Record<string, string> = {
   wrong: "코드를 다시 확인해 주세요",
-  expired: "기간이 지난 코드예요 · 상대에게 새 코드를 받아 주세요",
+  expired: "기간이 지난 코드예요 · 짝꿍에게 새 코드를 받아 주세요",
   full: "이 우리 집은 이미 2명이에요",
-  has_partner: "지금 우리 집에 상대가 있어서 옮길 수 없어요 · 상대와 먼저 정리해 주세요",
+  has_partner: "지금 우리 집에 짝꿍이 있어서 옮길 수 없어요 · 짝꿍과 먼저 정리해 주세요",
 };
 
 async function Join({ code }: { code: string }) {
@@ -31,7 +31,7 @@ async function Join({ code }: { code: string }) {
   const supabase = await createClient();
   const [{ data: peek }, { data: { user } }] = await Promise.all([supabase.rpc("peek_invite", { p_code: code }), supabase.auth.getUser()]);
   const { status, inviter } = (peek?.[0] ?? { status: "wrong", inviter: null }) as { status: string; inviter: string | null };
-  const who = inviter ? `${inviter}님` : "상대";
+  const who = inviter ? `${inviter}님` : "짝꿍";
 
   // 로그인했으면 내 자리부터 확인 : 이미 이 집이면 홈, 다른 집이 있으면 옮길지 묻고(S8), 그 집에 상대가 있으면 막음
   let mine: string | null = null;
@@ -61,7 +61,7 @@ async function Join({ code }: { code: string }) {
 
   return (
     <div className="flex flex-1 flex-col justify-center gap-4 p-6 text-center">
-      <Box label="상대 프로필 이미지" h="h-20" />
+      <Box label="짝꿍 프로필 이미지" h="h-20" />
       <p className="font-semibold">{who}의 우리 집에 들어갈까요?</p>
       {mine && <p className="rounded-lg bg-gray-200 p-2 text-xs text-gray-600">지금 기록은 지워지고 입맛·스크랩만 옮겨져요</p>}
       {user ? (

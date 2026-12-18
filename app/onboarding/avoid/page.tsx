@@ -1,4 +1,4 @@
-// S5 : 못 먹는 것·알레르기 고르기. 4단계 중 ②(나) · ④(상대) (app/onboarding/steps.ts)
+// S5 : 못 먹는 것·알레르기 고르기. 나·짝꿍 각각 2단계 중 ② (app/onboarding/steps.ts)
 // 칩 목록과 그 사람 자리의 값을 읽어서 고르는 화면에 넘김
 import { Suspense } from "react";
 import { Header, Screen } from "@/components/ui";
@@ -24,7 +24,7 @@ export default function Page({ searchParams }: PageProps<"/onboarding/avoid">) {
         const flow: Flow = { joined: sp.joined === "1", fromProfile: sp.from === "profile" };
         return (
           <Screen>
-            <Header title={stepTitle("avoid", who)} backHref={prevUrl("avoid", who, flow)} />
+            <Header title={stepTitle("avoid")} backHref={prevUrl("avoid", who, flow)} />
             <Picker who={who} flow={flow} />
           </Screen>
         );
@@ -47,7 +47,7 @@ async function Picker({ who, flow }: { who: "me" | "you"; flow: Flow }) {
   const seat = who === "me" ? mine : theirs;
   return (
     <>
-      {flow.joined && who === "me" && <p className="mx-4 mt-4 rounded-lg bg-gray-200 p-2 text-xs text-gray-600">상대가 적어 둔 내 칸이에요. 알레르기는 꼭 직접 확인해 주세요</p>}
+      {flow.joined && who === "me" && <p className="mx-4 mt-4 rounded-lg bg-gray-200 p-2 text-xs text-gray-600">짝꿍이 적어 둔 내 칸이에요. 알레르기는 꼭 직접 확인해 주세요</p>}
       <AvoidPicker
         key={who}
         guest={guest}
@@ -61,8 +61,6 @@ async function Picker({ who, flow }: { who: "me" | "you"; flow: Flow }) {
         avoidLocked={who === "you" && joined && theirs.avoid_self}
         allergenLocked={who === "you" && joined && theirs.allergen_self}
         partnerJoined={joined}
-        // 상대가 세 칸 모두 직접 고쳤으면 ③④를 건너뜀 (볼 수만 있어서)
-        partnerAllLocked={joined && theirs.liked_self && theirs.avoid_self && theirs.allergen_self}
       />
     </>
   );

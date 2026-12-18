@@ -33,7 +33,7 @@ export default function SignUpCard({ failed }: { failed: boolean }) {
 
   return (
     <Card>
-      <p className="text-lg font-semibold">상대를 초대하려면 가입이 필요해요</p>
+      <p className="text-lg font-semibold">짝꿍을 초대하려면 가입이 필요해요</p>
       <p className="mt-1 text-sm text-gray-600">
         지금까지 고른 입맛·메뉴·기록은 그대로 이어져요. 가입하면 초대 링크와 6자리 코드를 바로 만들어요
       </p>

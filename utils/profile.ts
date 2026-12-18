@@ -12,7 +12,7 @@ export const avatarLabel = (id: string | null | undefined) => AVATARS.find((a) =
 
 // 사람을 부르는 말 : 한글로 끝나면 그대로("남편"), 아니면 "님"을 붙임("sun" → "sun님"). 영어 이름은 받침을 알 수 없어서 (2026-12-11)
 export function callName(name: string | null | undefined) {
-  const n = name?.trim() || "상대";
+  const n = name?.trim() || "짝꿍";
   return isHangul(n.charCodeAt(n.length - 1)) ? n : `${n}님`;
 }
 

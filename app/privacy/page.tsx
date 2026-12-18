@@ -40,7 +40,7 @@ export default function Page() {
 
       <section className="space-y-2">
         <h2 className="font-semibold">4. 보관과 삭제</h2>
-        <p>탈퇴할 때까지 보관하고, 탈퇴하면 지워요. 함께 쓰던 상대가 있으면 함께 남긴 기록은 “떠난 사람”으로 표시되어 남아요.</p>
+        <p>탈퇴할 때까지 보관하고, 탈퇴하면 지워요. 함께 쓰던 짝꿍이 있으면 함께 남긴 기록은 “떠난 사람”으로 표시되어 남아요.</p>
       </section>
 
       <section className="space-y-2">

@@ -11,7 +11,7 @@ import LoadingList from "@/components/Loading";
 export default function Page({ searchParams }: PageProps<"/invite">) {
   return (
     <Screen>
-      <BackHeader title="상대 초대" />
+      <BackHeader title="짝꿍 초대" />
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6">
         <Suspense fallback={<LoadingList />}>
           {searchParams.then((sp) => <Invite linkError={sp.linkError === "1"} />)}

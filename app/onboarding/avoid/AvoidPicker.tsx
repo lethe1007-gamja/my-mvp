@@ -1,14 +1,14 @@
 "use client";
 // S5 : 한 사람의 못 먹는 것 칩(묶음별, 카드 없이 바탕 위)·알레르기 칩(맨 아래) → [다음]에서 그 사람 자리에 저장하고 다음 단계로
-// 2026-12-16 [나 | 상대] 탭을 없애고 4단계 순서로 바꿈 (app/onboarding/steps.ts)
-// ② 나 다음 → ③ 상대 좋아하는 메뉴 (상대가 세 칸 모두 직접 고쳤으면 건너뛰고 마무리) / ④ 상대 다음 → 마무리
+// 2026-12-18 나 2단계 → 갈림길(/onboarding/done) → (대신 고르기) 짝꿍 2단계 → 홈 (app/onboarding/steps.ts)
+// [다음]은 늘 그 사람의 마지막 단계 → finishUrl
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { Btn, Chip, Progress } from "@/components/ui";
 import { emptyGuest, readGuest, writeGuest } from "@/utils/guest";
 import { josa } from "@/utils/profile";
-import { STEP_TOTAL, finishUrl, stepNo, stepUrl, type Flow, type Who } from "../steps";
+import { STEP_TOTAL, finishUrl, stepNo, type Flow, type Who } from "../steps";
 
 type Item = { id: number; grp: string; name: string };
 
@@ -19,14 +19,13 @@ export default function AvoidPicker({
   guest,
   who,
   flow,
-  partnerName: pn = "상대",
+  partnerName: pn = "짝꿍",
   items,
   allergens,
   seat,
   avoidLocked,
   allergenLocked,
   partnerJoined,
-  partnerAllLocked,
 }: {
   guest: boolean;
   who: Who;
@@ -38,7 +37,6 @@ export default function AvoidPicker({
   avoidLocked: boolean;
   allergenLocked: boolean;
   partnerJoined: boolean;
-  partnerAllLocked: boolean;
 }) {
   const router = useRouter();
   const [avoid, setAvoid] = useState(new Set(seat.avoid));
@@ -49,7 +47,7 @@ export default function AvoidPicker({
   const [error, setError] = useState("");
   const onMe = who === "me";
   const groups = [...new Set(items.map((i) => i.grp))];
-  const done = finishUrl(flow, { partnerJoined, guest });
+  const done = finishUrl(flow, { partnerJoined, guest, who });
 
   function toggleAvoid(id: number) {
     if (avoidLocked) return;
@@ -87,33 +85,14 @@ export default function AvoidPicker({
   async function next() {
     if (!(await save())) return;
     startMove(() => {
-      router.push(onMe && !partnerAllLocked ? stepUrl("likes", "you", flow) : done);
-      router.refresh();
-    });
-  }
-
-  // ② 내 칸만 저장하고 상대 칸은 건너뛰기
-  async function skipPartner() {
-    if (!(await save())) return;
-    if (guest) {
-      const g = readGuest() ?? emptyGuest();
-      writeGuest({ ...g, you: { liked: [], avoid: [], allergens: [] }, skipPartner: true });
-    }
-    startMove(() => {
       router.push(done);
       router.refresh();
     });
   }
 
   const chip = (label: string, on: boolean, onClick: () => void, ro: boolean) => <Chip key={label} label={label} on={on} onClick={onClick} disabled={ro} onBg />;
-  const last = !onMe || partnerAllLocked;
-  const cta = last ? (done === "/onboarding/done" ? "다음" : "시작하기") : `다음 : ${pn} 차례`;
+  const cta = done === "/onboarding/done" ? "다음" : "시작하기";
   const lockNote = (what: string) => <p className="rounded-xl bg-white px-3 py-2 text-xs text-gray-600">{josa(what, "은", "는")} {josa(pn, "이", "가")} 직접 고른 칸이라 보기만 할 수 있어요</p>;
-  const skipLink = onMe && !partnerAllLocked && (
-    <button type="button" onClick={skipPartner} disabled={saving || moving} className="w-full text-center text-xs text-gray-600 underline disabled:opacity-40">
-      {pn} 칸은 나중에 채울게요
-    </button>
-  );
   const head = (
     <div className="px-2 pt-3">
       <h2 className="text-[20px] font-bold leading-[1.35] tracking-[-0.02em]">{onMe ? "나는 무엇을 못 먹나요?" : `${josa(pn, "은", "는")} 무엇을 못 먹나요?`}</h2>
@@ -124,7 +103,6 @@ export default function AvoidPicker({
     <div className="space-y-3 p-4 pt-2">
       {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
       <Btn onClick={next} loading={saving || moving}>{cta}</Btn>
-      {skipLink}
     </div>
   );
 
@@ -133,7 +111,7 @@ export default function AvoidPicker({
     <>
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 pb-4 pt-1">
         <div className="space-y-4">
-          <Progress step={stepNo("avoid", who)} total={STEP_TOTAL} />
+          <Progress step={stepNo("avoid")} total={STEP_TOTAL} />
           {head}
         </div>
         {avoidLocked && lockNote("못 먹는 것")}

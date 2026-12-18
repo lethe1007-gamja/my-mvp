@@ -19,7 +19,7 @@ export default function CodeInput() {
       <Card>
         <p className="text-lg font-semibold">받은 초대 코드를 넣어 주세요</p>
         <p className="mt-1 text-sm text-gray-600">
-          상대에게 받은 6자리 코드를 넣으면 같은 우리 집으로 이어져요
+          짝꿍에게 받은 6자리 코드를 넣으면 같은 우리 집으로 이어져요
         </p>
         <input
           value={code}

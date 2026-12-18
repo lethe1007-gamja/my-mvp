@@ -1,4 +1,4 @@
-// S4 : 좋아하는 메뉴 고르기. 4단계 중 ①(나) · ③(상대) (app/onboarding/steps.ts)
+// S4 : 좋아하는 메뉴 고르기. 나·짝꿍 각각 2단계 중 ① (app/onboarding/steps.ts)
 // 메뉴 카드와 그 사람 자리의 입맛을 읽어서 고르는 화면에 넘김
 import { Suspense } from "react";
 import { Header, Screen } from "@/components/ui";
@@ -25,7 +25,7 @@ export default function Page({ searchParams }: PageProps<"/onboarding/likes">) {
         const flow: Flow = { joined: sp.joined === "1", fromProfile: sp.from === "profile" };
         return (
           <Screen>
-            <Header title={stepTitle("likes", who)} backHref={prevUrl("likes", who, flow)} />
+            <Header title={stepTitle("likes")} backHref={prevUrl("likes", who, flow)} />
             <Picker who={who} flow={flow} />
           </Screen>
         );

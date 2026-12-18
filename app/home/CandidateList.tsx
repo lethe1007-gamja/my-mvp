@@ -24,7 +24,7 @@ const TEXT = {
   weekend: {
     label: "주말 밀프렙",
     top: "이번 주말 추천",
-    asked: "상대에게 물어본 주말 메뉴",
+    asked: "짝꿍에게 물어본 주말 메뉴",
     ask: "이번 주말 뭐 만들까?",
     done: "이번 주말 메뉴를 정했어요",
     max: "주말 메뉴는 3개까지 정할 수 있어요",
@@ -35,7 +35,7 @@ const TEXT = {
   today: {
     label: "오늘 저녁",
     top: "오늘의 추천",
-    asked: "상대에게 물어본 오늘 저녁",
+    asked: "짝꿍에게 물어본 오늘 저녁",
     ask: "오늘 저녁 뭐 먹을까?",
     done: "오늘 저녁 메뉴를 정했어요",
     max: "오늘 저녁 메뉴는 3개까지 정할 수 있어요",
@@ -54,7 +54,7 @@ export default function CandidateList({
   guest = false,
   dateLabel = "",
   hasFrozen = false,
-  partner = "상대",
+  partner = "짝꿍",
   debug = false,
 }: {
   tab: Tab;
@@ -214,7 +214,7 @@ export default function CandidateList({
   // ---------- 조각 ----------
   const askedCard = asked && (
     <Card>
-      <p className="text-xs text-gray-500">{T.asked.replace("상대", partner)}</p>
+      <p className="text-xs text-gray-500">{T.asked.replace("짝꿍", partner)}</p>
       {asked.answer ? (
         <>
           <p className="mt-1 text-sm font-semibold">
@@ -317,7 +317,7 @@ export default function CandidateList({
           <Btn secondary pill size="md" loading={deciding} onClick={() => !busy && decide(picked)}>
             바로 정하기
           </Btn>
-          <Btn pill size="md" onClick={() => !busy && (guest ? setLoginReason("상대에게 물어보려면 비회원으로 계속해 주세요") : setSheet(true))}>
+          <Btn pill size="md" onClick={() => !busy && (guest ? setLoginReason("짝꿍에게 물어보려면 비회원으로 계속해 주세요") : setSheet(true))}>
             {picked.length}개 물어보기
           </Btn>
         </div>

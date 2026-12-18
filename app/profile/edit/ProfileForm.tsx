@@ -46,7 +46,7 @@ export default function ProfileForm({ avatar: a0, name: n0 }: { avatar: string |
           </div>
         ))}
         <div>
-          <p className="mb-2 text-xs text-gray-600">부르는 이름 (상대 화면에 이렇게 보여요)</p>
+          <p className="mb-2 text-xs text-gray-600">부르는 이름 (짝꿍 화면에 이렇게 보여요)</p>
           <div className="flex flex-wrap gap-2">
             {NICKNAMES.map((n) => (
               <Chip key={n} label={n} on={name === n} onClick={() => setName(n)} />

@@ -59,7 +59,7 @@ async function Body() {
             seenAt={n.seenAt}
           />
           <List
-            title="상대가 한 일 · 최근 2주"
+            title="짝꿍이 한 일 · 최근 2주"
             items={n.items.filter((i) => !i.care)}
             seenAt={n.seenAt}
           />
