@@ -4,7 +4,7 @@
 // 디자인 규칙은 docs/design.md, 색·모서리·그림자 값은 app/globals.css 한 곳에 있음
 // 디자인을 고칠 때 : design.md를 먼저 고치고 → 값은 globals.css, 부품 모양은 이 파일만 고침 (화면 파일은 건드리지 않음)
 
-import { useEffect, useRef, type InputHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type InputHTMLAttributes, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, Carrot, Check, ChevronRight, House, Minus, NotebookText, Plus, Shuffle, User, type LucideIcon } from "lucide-react";
@@ -199,11 +199,29 @@ export function Tags({ items, onBg, small }: { items: (string | false | null | u
 // inFrame : 와이어프레임 휴대폰 틀 안에 띄울 때 (실제 화면은 화면 기준으로 고정)
 // aboveBar : 홈에서 [바로 정하기 | 물어보기]가 떠 있을 때 그 위로 올림 (12-16). 글자 13px (12-16 작성자 결정, 15 → 13)
 export function Toast({ message, onUndo, inFrame, aboveBar }: { message: string | null; onUndo?: (() => void) | null; inFrame?: boolean; aboveBar?: boolean }) {
-  if (!message) return null;
+  // 나타날 때 아래에서 12px 올라오며 또렷해지고, 사라질 때 같은 길로 내려가며 흐려짐 (12-18, apple-design). 움직임은 globals.css .toast-in/.toast-out
+  const [shown, setShown] = useState<{ text: string; undo: (() => void) | null } | null>(message ? { text: message, undo: onUndo ?? null } : null);
+  const [leaving, setLeaving] = useState(false);
+  if (message && (message !== shown?.text || leaving)) {
+    setShown({ text: message, undo: onUndo ?? null });
+    setLeaving(false);
+  } else if (!message && shown && !leaving) setLeaving(true);
+  useEffect(() => {
+    if (!leaving) return;
+    const t = setTimeout(() => {
+      setShown(null);
+      setLeaving(false);
+    }, 200);
+    return () => clearTimeout(t);
+  }, [leaving]);
+  if (!shown) return null;
   return (
-    <div className={(inFrame ? "absolute" : "fixed") + (aboveBar ? " bottom-[164px]" : " bottom-28") + " left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-cta bg-primary/80 px-4 py-3 text-[13px] text-white shadow-float"}>
-      <span>{message}</span>
-      {onUndo && <button type="button" onClick={onUndo} className="font-semibold underline">되돌리기</button>}
+    <div
+      key={shown.text}
+      className={(inFrame ? "absolute" : "fixed") + (aboveBar ? " bottom-[164px]" : " bottom-28") + " left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-cta bg-primary/80 px-4 py-3 text-[13px] text-white shadow-float " + (leaving ? "toast-out pointer-events-none" : "toast-in")}
+    >
+      <span>{shown.text}</span>
+      {shown.undo && <button type="button" onClick={shown.undo} className="font-semibold underline">되돌리기</button>}
     </div>
   );
 }
@@ -310,25 +328,188 @@ function useEscClose(open: boolean, onClose: () => void) {
 }
 
 // 바텀시트 : 뒤를 어둡게 하고 아래에서 올라오는 흰 창, 위쪽 모서리 20px, 옅은 그림자. 바깥을 누르면 닫힘
+// 움직임 (12-18, apple-design 스킬) :
+// - 열 때 아래에서 올라오고, 닫을 때 같은 길로 내려감. 뒤 어둠도 같이 짙어지고 옅어짐
+// - 손으로 끌어내려 닫을 수 있음 (맨 위 손잡이 또는 내용이 맨 위까지 올라가 있을 때 창 어디든). 손가락을 1 : 1로 따라옴
+// - 놓을 때 빠르기로 멈출 자리를 미리 계산(Apple 투영 공식)해서 창 높이 절반을 넘으면 닫고, 아니면 제자리로 돌아감 → 빨리 튕기면 조금만 끌어도 닫힘
+// - 위로 끌면 고무줄처럼 점점 덜 따라옴. 움직이는 중에 다시 잡아도 지금 보이는 자리에서 이어짐
+// - 동작 줄이기 설정이면 미끄러지지 않고 0.2초 동안 흐려지기만 함
+// 닫는 걸 막아 둔 동안(보내는 중) 끌어내리면 제자리로 돌아옴
+const SHEET_EASE = "cubic-bezier(0.32, 0.72, 0, 1)"; // 튕김 없이 부드럽게 멈추는 곡선 (Apple 기본 스프링 damping 1.0에 가까움)
+const SHEET_MS = 400;
+// 놓을 때 빠르기(px/초)로 멈출 자리까지 더 갈 거리 (Apple Designing Fluid Interfaces 샘플 코드). 바텀시트는 짧아서 스킬의 '빠른 감속' 값 0.99를 씀
+const project = (v: number, rate = 0.99) => ((v / 1000) * rate) / (1 - rate);
+// 경계 밖으로 끌수록 덜 따라옴
+const rubberband = (over: number, size: number, c = 0.55) => (over * size * c) / (size + c * Math.abs(over));
+
 export function Sheet({ open, onClose, children, inFrame }: { open: boolean; onClose: () => void; children: ReactNode; inFrame?: boolean }) {
   useEscClose(open, onClose);
-  if (!open) return null;
+  const [mounted, setMounted] = useState(open);
+  if (open && !mounted) setMounted(true);
+  // 닫히는 동안에도 마지막 내용을 그대로 보여 줌 (바깥에서 내용을 먼저 비워도 빈 창이 내려가지 않게)
+  const last = useRef(children);
+  if (open) last.current = children;
+  const panel = useRef<HTMLDivElement>(null);
+  const scrim = useRef<HTMLDivElement>(null);
+  const openRef = useRef(open);
+  openRef.current = open;
+  const drag = useRef<{ id: number; y0: number; base: number; on: boolean; moved: boolean; hist: { t: number; y: number }[] } | null>(null);
+  const justDragged = useRef(false);
+
+  const reduce = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // 창을 y(px, 아래가 +)로 옮김. ms가 0이면 바로
+  function place(y: number | "100%", ms: number) {
+    const el = panel.current;
+    const bg = scrim.current;
+    if (!el || !bg) return;
+    const h = el.offsetHeight || 1;
+    const px = y === "100%" ? h : y;
+    const t = ms ? `${ms}ms ${SHEET_EASE}` : "none";
+    if (reduce()) {
+      // 동작 줄이기 : 미끄러지지 않고 흐려지기만 (손으로 끄는 건 그대로 따라옴)
+      const fade = y === "100%" ? 0 : 1;
+      el.style.transition = ms ? "opacity 200ms ease" : "none";
+      el.style.opacity = String(fade);
+      el.style.transform = ms ? "translate3d(0,0,0)" : `translate3d(0,${Math.max(0, px)}px,0)`;
+      bg.style.transition = ms ? "opacity 200ms ease" : "none";
+      bg.style.opacity = String(fade * (1 - Math.max(0, px) / h));
+      return;
+    }
+    el.style.transition = ms ? `transform ${t}` : "none";
+    el.style.transform = `translate3d(0,${y === "100%" ? "100%" : `${px}px`},0)`;
+    bg.style.transition = ms ? `opacity ${t}` : "none";
+    bg.style.opacity = String(Math.min(1, Math.max(0, 1 - px / h)));
+  }
+  // 지금 화면에 보이는 창 위치 (움직이는 중에 잡아도 튀지 않게)
+  function liveY() {
+    const el = panel.current;
+    if (!el) return 0;
+    const m = new DOMMatrixReadOnly(getComputedStyle(el).transform);
+    return m.m42;
+  }
+
+  // 열기·닫기
+  useEffect(() => {
+    if (!mounted) return;
+    if (open) {
+      const el = panel.current;
+      if (el && el.dataset.state !== "open") {
+        if (el.dataset.state !== "closing") place("100%", 0); // 처음 열 때는 화면 아래에서 시작
+        void el.offsetHeight; // 시작 자리를 먼저 그리게 함
+        el.dataset.state = "open";
+        place(0, SHEET_MS);
+      }
+      return;
+    }
+    const el = panel.current;
+    if (el) el.dataset.state = "closing";
+    place("100%", reduce() ? 200 : SHEET_MS);
+    const t = setTimeout(() => setMounted(false), reduce() ? 220 : SHEET_MS + 20);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, mounted]);
+
+  // 터치로 끌 때 내용 스크롤 대신 창이 움직이게 (내용이 맨 위일 때 아래로 끄는 경우만)
+  useEffect(() => {
+    const el = panel.current;
+    if (!el) return;
+    const onMove = (e: TouchEvent) => {
+      const d = drag.current;
+      if (!d) return;
+      const dy = e.touches[0].clientY - d.y0;
+      if (d.on || (el.scrollTop <= 0 && dy > 0)) e.preventDefault();
+    };
+    el.addEventListener("touchmove", onMove, { passive: false });
+    return () => el.removeEventListener("touchmove", onMove);
+  }, [mounted]);
+
+  function down(e: ReactPointerEvent<HTMLDivElement>) {
+    if (!open || e.button !== 0) return;
+    const fromHandle = (e.target as HTMLElement).closest("[data-sheet-handle]") !== null;
+    const base = liveY();
+    drag.current = { id: e.pointerId, y0: e.clientY, base, on: false, moved: false, hist: [{ t: e.timeStamp, y: base }] };
+    if (fromHandle || base > 1) start(e); // 손잡이를 잡았거나 움직이는 중인 창을 잡으면 바로 끌기 시작
+  }
+  function start(e: ReactPointerEvent<HTMLDivElement>) {
+    const d = drag.current;
+    if (!d) return;
+    d.on = true;
+    d.y0 = e.clientY - d.base; // 잡은 자리 기준 (창이 손가락 쪽으로 튀지 않게)
+    try {
+      panel.current?.setPointerCapture(e.pointerId); // 손가락이 창 밖으로 나가도 계속 따라오게
+    } catch {}
+    place(d.base, 0);
+  }
+  function move(e: ReactPointerEvent<HTMLDivElement>) {
+    const d = drag.current;
+    const el = panel.current;
+    if (!d || !el || e.pointerId !== d.id) return;
+    const dy = e.clientY - d.y0;
+    if (!d.on) {
+      // 내용이 맨 위이고 아래로 10px 넘게 끌면 창 끌기로 판단 (그 전엔 내용 스크롤·누르기)
+      if (el.scrollTop <= 0 && dy > 10) {
+        d.base = 0;
+        start(e);
+      } else if (Math.abs(dy) > 10) drag.current = null; // 스크롤로 판단
+      return;
+    }
+    d.moved = d.moved || Math.abs(dy - d.base) > 4;
+    const y = dy >= 0 ? dy : -rubberband(-dy, el.offsetHeight);
+    place(y, 0);
+    d.hist.push({ t: e.timeStamp, y });
+    if (d.hist.length > 6) d.hist.shift();
+  }
+  function up(e: ReactPointerEvent<HTMLDivElement>) {
+    const d = drag.current;
+    drag.current = null;
+    const el = panel.current;
+    if (!d || !el || !d.on || e.pointerId !== d.id) return;
+    justDragged.current = d.moved;
+    // 놓은 순간도 기록 : 멈췄다가 놓으면 빠르기 0으로 봄
+    d.hist.push({ t: e.timeStamp, y: d.hist[d.hist.length - 1].y });
+    const now = d.hist[d.hist.length - 1];
+    const old = d.hist.find((p) => now.t - p.t < 100) ?? d.hist[d.hist.length - 2];
+    const v = now.t > old.t ? ((now.y - old.y) / (now.t - old.t)) * 1000 : 0; // px/초, 아래가 +
+    const end = now.y + project(v);
+    if (now.y > 0 && end > el.offsetHeight * 0.5) {
+      onClose();
+      // 바깥에서 닫기를 막았으면(보내는 중) 제자리로
+      setTimeout(() => openRef.current && place(0, SHEET_MS), 0);
+    } else place(0, SHEET_MS);
+  }
+
+  if (!mounted) return null;
   return (
-    <div className={(inFrame ? "absolute" : "fixed") + " inset-0 z-30 flex flex-col bg-black/40"} onClick={onClose}>
+    <div className={(inFrame ? "absolute" : "fixed") + " inset-0 z-30 flex flex-col"}>
+      <div ref={scrim} className="absolute inset-0 bg-black/40" style={{ opacity: 0 }} onClick={onClose} />
       <div
+        ref={panel}
         role="dialog"
         aria-modal="true"
-        className="mx-auto mt-auto max-h-[80%] w-full max-w-md space-y-2 overflow-y-auto rounded-t-card bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-float"
-        onClick={(e) => e.stopPropagation()}
+        className="relative mx-auto mt-auto max-h-[80%] w-full max-w-md space-y-2 overflow-y-auto overscroll-contain rounded-t-card bg-white p-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-float"
+        style={{ transform: "translate3d(0,100%,0)" }}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+        onClickCapture={(e) => {
+          // 끌고 난 뒤의 클릭은 버튼이 눌리지 않게
+          if (justDragged.current) {
+            e.stopPropagation();
+            e.preventDefault();
+            justDragged.current = false;
+          }
+        }}
       >
-        {children}
+        {/* 손잡이 : 끌어내릴 수 있다는 표시, 잡는 자리 위아래 넉넉히 */}
+        <div data-sheet-handle aria-hidden="true" className="-mx-5 flex cursor-grab touch-none justify-center pt-1 pb-2">
+          <span className="h-[5px] w-9 rounded-full bg-gray-300" />
+        </div>
+        {last.current}
       </div>
     </div>
   );
 }
-
-// 확인 창 : 탈퇴 확인·로그인 필요·교체처럼 한 번 멈추고 답해야 할 때 씀 (작성자 결정, 2026-12-11)
-// 2026-12-16 가운데 창 → 아래에서 올라오는 시트로 바꿈 (design.md 5장 18번). 이름은 화면 코드를 안 고치려고 그대로 둠
 export function Popup({ open, onClose, children, inFrame }: { open: boolean; onClose: () => void; children: ReactNode; inFrame?: boolean }) {
   return (
     <Sheet open={open} onClose={onClose} inFrame={inFrame}>
