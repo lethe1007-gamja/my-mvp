@@ -15,6 +15,7 @@ import ShoppingSheet from "@/components/ShoppingSheet";
 import { Arrow, Btn, Card, Sheet, Stepper, Tags, Thumb, Tick, Toast, SheetHeader } from "@/components/ui";
 import { Check, ThumbsUp, X, BookOpen, ChevronRight, Share, ShoppingBasket, Copy } from "lucide-react";
 import { smallImg } from "@/utils/thumbs";
+import { ASK_THUMB, askStep, askThumbsWidth } from "@/utils/askThumbs";
 
 const MAX = 3;
 type Tab = "weekend" | "today";
@@ -211,7 +212,10 @@ export default function CandidateList({
   // 물어본 메뉴 카드 (12-18 정리 : 정한 메뉴 카드와 같은 머리 13px 회색 + 17px Bold, 줄은 구분선 목록, 짝꿍이 고른 메뉴는 브랜드 알약)
   const askedCard = asked && (
     // 짝꿍이 고르는 중(답 전)이면 옅은 점선 테두리 : 아직 안 정해진 기다리는 상태를 아래 후보 카드와 구분 (12-19 작성자)
-    <div className={"relative mb-7 rounded-card bg-white px-5 pb-4 pt-4" + (asked.answer ? "" : " border-[1.5px] border-dashed border-gray-300 pr-[104px]")}>
+    <div
+      className={"relative mb-7 rounded-card bg-white px-5 pb-4 pt-4" + (asked.answer ? "" : " border-[1.5px] border-dashed border-gray-300")}
+      style={asked.answer ? undefined : { paddingRight: 20 + askThumbsWidth(asked.items.length) + 16 }}
+    >
       <p className="text-[13px] text-gray-500">{T.asked.replace("짝꿍", partner)}</p>
       {asked.answer ? (
         <>
@@ -252,7 +256,7 @@ export default function CandidateList({
       ) : (
         <>
           <h2 className="text-[17px] font-bold tracking-[-0.02em]">{tab === "weekend" ? `${josa(partner, "이", "가")} 고르는 중이에요` : `답 기다리는 중 · ${asked.items.length}개`}</h2>
-          <p className="mt-0.5 text-[13px] text-gray-500">{asked.items.map((i) => i.name).join(" · ")}</p>
+          <p className="mt-0.5 break-keep text-[13px] text-gray-500">{asked.items.map((i) => i.name).join(" · ")}</p>
           <AskThumbs items={asked.items.map((it) => ({ ...it, image_url: it.image_url ?? list.find((r) => r.id === it.id)?.image_url ?? null }))} />
           <div className="mt-3 flex items-center gap-2">
             <button className="press flex h-9 items-center gap-1.5 rounded-full bg-gray-100 px-3.5 text-[13px] font-semibold text-gray-900" onClick={() => copyAgain(asked.token)}>
@@ -595,26 +599,26 @@ function XBtn({ name, disabled, onClick }: { name: string; disabled: boolean; on
 
 // 주말 밀프렙 후보 : 2열 갤러리 (12-16 작성자 결정, 시안 3). 정사각 사진 + 이름 + 시간·냉동
 // 오늘 저녁(가로 카드)과 모양을 달리해서 "주말에 넉넉히 만드는 요리"를 훑어보는 느낌. 추천 멘트는 넣지 않음
-// 짝꿍이 고르는 중 카드 오른쪽 사진 (12-19 작성자 시안) : 1개는 64px 하나, 2·3개는 44px를 세로로 겹침. 모양은 다른 메뉴 사진(Thumb)과 같은 둥근 정사각형 10px (12-19 작성자, 처음엔 동그라미)
-// 겹친 곳은 아래 사진이 위 사진에 그림자를 드리움. 사진이 없으면 회색 칸
-// 메뉴 사진은 흰 바탕 위 음식 그림이라 1.2배 확대해서 음식이 칸을 채우게 함 (12-19 작성자, 처음 1.4배). 흰 카드와 구분되게 연회색 1px 테두리 (12-19 작성자)
-// 사진 주소는 home_data SQL에 없어서 아래 후보 목록에서 같은 메뉴를 찾아 씀 (목록에 없으면 회색)
+// 짝꿍이 고르는 중 카드 오른쪽 사진 (12-19 작성자 시안) : 64px 둥근 정사각형 10px(다른 메뉴 사진과 같음)
+// 2·3개는 첫 사진을 맨 앞(왼쪽)에 두고 나머지를 오른쪽 뒤로 겹쳐 쌓음 (2개 25px · 3개 20px씩). 앞 사진이 뒤 사진 쪽으로 그림자
+// (12-19 처음엔 동그라미 → 세로로 겹친 둥근 정사각형 → 작성자 시안으로 가로 뒤 겹침)
+// 메뉴 사진은 흰 바탕 위 음식 그림이라 1.2배 확대해서 음식이 칸을 채움. 흰 카드와 구분되게 연회색 1px 테두리. 사진이 없으면 회색 칸
+// 사진 주소는 home_data(20261219 migration)에서 오고, 없으면 아래 후보 목록에서 같은 메뉴를 찾아 씀
 export function AskThumbs({ items }: { items: { id: number; name: string; image_url?: string | null }[] }) {
-  const one = items.length === 1;
-  const size = one ? 64 : 44;
-  const overlap = items.length === 3 ? 14 : 4; // 2개는 살짝, 3개는 더 많이 겹침
+  const shown = items.slice(0, 3);
+  const step = askStep(shown.length);
   return (
-    <div aria-hidden className="absolute right-5 top-1/2 flex -translate-y-1/2 flex-col items-center">
-      {items.slice(0, 3).map((it, i) => (
+    <div aria-hidden className="absolute right-5 top-1/2 -translate-y-1/2" style={{ width: askThumbsWidth(shown.length), height: ASK_THUMB }}>
+      {shown.map((it, i) => (
         <span
           key={it.id}
-          className="block overflow-hidden rounded-mid border border-gray-200 bg-gray-200"
+          className="absolute top-0 block overflow-hidden rounded-mid border border-gray-200 bg-gray-200"
           style={{
-            width: size,
-            height: size,
-            marginTop: i === 0 ? 0 : -overlap,
-            zIndex: i + 1,
-            boxShadow: i === 0 ? undefined : "0 -3px 8px rgba(22, 22, 22, 0.16)",
+            width: ASK_THUMB,
+            height: ASK_THUMB,
+            left: i * step,
+            zIndex: shown.length - i,
+            boxShadow: i < shown.length - 1 ? "4px 0 10px rgba(22, 22, 22, 0.14)" : undefined,
           }}
         >
           {it.image_url && (
