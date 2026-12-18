@@ -1,5 +1,6 @@
 // S9 : 레시피 화면 (와이어프레임 recipe). 공개된 레시피만 보임 (DB 읽기 규칙이 비공개를 막음)
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 import { kstToday, kstWeekStart } from "@/utils/kst";
 import { getViewerOrNull } from "@/utils/supabase/household";
@@ -20,7 +21,7 @@ export default function Page({ params }: PageProps<"/recipes/[id]">) {
 function RecipeLoading() {
   return (
     <>
-      <BackHeader title="레시피" />
+      <BackHeader title="" />
       <div role="status" aria-label="불러오는 중이에요" className="min-h-0 flex-1 overflow-hidden px-6">
         <Skeleton className="aspect-square w-full rounded-card" />
         <Skeleton className="mt-5 h-7 w-48" />
@@ -33,8 +34,6 @@ function RecipeLoading() {
     </>
   );
 }
-
-const TITLE: Record<string, string> = { today: "오늘 저녁 레시피", weekend: "주말 밀프렙 레시피", seasonal: "제철 레시피" };
 
 type Ing = { amount: number | null; unit: string | null; note: string | null; sort: number; ingredients: { name: string; ingredient_allergens: { allergen: string }[] } | null };
 
@@ -66,6 +65,8 @@ async function Recipe({ id }: { id: string }) {
   let scraped = false;
   // 스크랩·정한 메뉴는 동시에 읽음 (12-18 속도)
   if (viewer && !viewer.guest) {
+    // 오늘 날짜(kstToday·kstWeekStart)는 지금 시각을 씀 → 요청 때 그린다고 먼저 알림 (12-18 : 개발 서버 "Date.now() while prerendering" 오류)
+    await connection();
     const [{ data: s }, ids] = await Promise.all([
       supabase.from("scraps").select("recipe_id").eq("recipe_id", r.id).maybeSingle(),
       r.kind === "today"
@@ -83,7 +84,8 @@ async function Recipe({ id }: { id: string }) {
 
   return (
     <>
-      <BackHeader title={TITLE[r.kind] ?? "레시피"} />
+      {/* 머리말 제목 글자는 뺌 : 아래 이름이 24px로 크게 있어서 (12-18 작성자, 예전 "오늘 저녁 레시피" 등) */}
+      <BackHeader title="" />
       {/* [12-17] 레이아웃 : 정사각 사진(좌우 24px, 모서리 20px) → 이름 24px Bold + 태그 → 알레르기 안내 흰 띠 → 재료·만드는 법·보관 흰 카드 → 출처 */}
       <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-28">
         {/* 사진이 없으면 이름 그림 (D6) */}
@@ -163,7 +165,7 @@ async function Recipe({ id }: { id: string }) {
 function NotFound() {
   return (
     <>
-      <BackHeader title="레시피" />
+      <BackHeader title="" />
       <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
         <p className="font-semibold">레시피를 찾을 수 없어요</p>
         <p className="text-xs text-gray-600">지워졌거나 아직 공개되지 않은 레시피예요</p>

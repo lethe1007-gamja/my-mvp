@@ -327,13 +327,13 @@ export default function CandidateList({
         </Link>
       )}
       {picked.length > 0 && (
-        <div className="sticky bottom-2 mx-auto grid w-full max-w-[320px] grid-cols-2 gap-2 pt-1">
-          {/* 캡슐형 M 48px, 두 버튼 묶음 폭 320px 가운데 (12-16 작성자 결정) */}
-          <Btn secondary pill size="md" loading={deciding} onClick={() => !busy && decide(picked)}>
+        <div className="sticky bottom-2 mx-auto grid w-full max-w-[320px] grid-cols-[auto_1fr] gap-2 pt-1">
+          {/* 캡슐형 M 48px, 두 버튼 묶음 폭 320px 가운데 (12-16 작성자 결정). 폭은 글자 긴 쪽이 더 길게 : [바로 정하기]는 글자에 맞춤, 나머지는 [N개 짝꿍에게 물어보기] (12-18 작성자) */}
+          <Btn secondary pill fit size="md" loading={deciding} onClick={() => !busy && decide(picked)}>
             바로 정하기
           </Btn>
           <Btn pill size="md" onClick={() => !busy && (guest ? setLoginReason("짝꿍에게 물어보려면 비회원으로 계속해 주세요") : setSheet(true))}>
-            {picked.length}개 물어보기
+            {picked.length}개 짝꿍에게 물어보기
           </Btn>
         </div>
       )}

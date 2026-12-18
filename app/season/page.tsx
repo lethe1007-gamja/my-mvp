@@ -10,7 +10,7 @@ import { createClient } from "@/utils/supabase/server";
 import { getViewerOrNull } from "@/utils/supabase/household";
 import { randomPool, type RandomCard } from "@/utils/recommend";
 import { recipeTags } from "@/utils/recipeTags";
-import { ingredientImg } from "@/utils/thumbs";
+import { ingredientImg, smallImg } from "@/utils/thumbs";
 import { BackHeader, BottomNav, Screen, Tags, Thumb } from "@/components/ui";
 import { ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/Loading";
@@ -59,10 +59,10 @@ function SeasonLoading() {
           <Skeleton className="h-11 w-16" />
           <Skeleton className="h-9 w-28" />
         </div>
-        <Skeleton className="h-4 w-14" />
+        <Skeleton className="h-5 w-20" />
         <div className="grid grid-cols-3 gap-2">
           {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="aspect-square w-full" />
+            <Skeleton key={i} className="aspect-[4/5] w-full rounded-card" />
           ))}
         </div>
       </div>
@@ -135,24 +135,35 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
         </div>
         {allergens.size > 0 && <p className="text-xs text-gray-600">고른 알레르기와 관련된 재료·레시피는 빼고 보여 드려요</p>}
         {shown.length === 0 ? (
-          <p className="rounded-lg bg-gray-200 p-3 text-xs text-gray-600">{month}월 제철 레시피를 준비하고 있어요 · 다른 달도 둘러보세요</p>
+          <p className="rounded-card bg-white px-5 py-6 text-center text-[13px] text-gray-500">{month}월 제철 레시피를 준비하고 있어요 · 다른 달도 둘러보세요</p>
         ) : (
           CATEGORIES.map((c) => {
             const items = shown.filter((r) => r.category === c);
             if (items.length === 0) return null;
             return (
-              <div key={c} className="space-y-2">
-                <p className="text-xs font-semibold text-gray-600">{c}</p>
-                <div className="grid grid-cols-3 gap-2">
+              // 분류 묶음 (12-18 작성자 : 묶음 상자 없이 바탕 위에 머리, 재료마다 카드 하나) : 머리 17px Bold + 오른쪽 "N개" 13px
+              // 재료 카드 : 흰 카드(모서리 20) 안에 정사각 그림(그림이 흰 바탕이라 카드와 이어짐) + 아래 이름 13px SemiBold 가운데. 3열 사이 8px. 레시피 개수는 안 보임(12-17 작성자 결정)
+              <section key={c} className="pt-3">
+                <div className="flex items-baseline justify-between px-1">
+                  <h2 className="text-[17px] font-bold tracking-[-0.02em]">{c}</h2>
+                  <span className="text-[13px] text-gray-500">{items.length}개</span>
+                </div>
+                <div className="mt-2.5 grid grid-cols-3 gap-2">
                   {items.map((r) => (
-                    // 재료 칸 : 사진 + 이름만 (레시피 개수는 안 보임, 12-17 작성자 결정)
-                    <Link key={r.id} href={`/season?m=${month}&ing=${r.ingredient_id}`} className="text-left">
-                      <Thumb src={ingredientImg(r.ingredient_id)} name="재료 사진" size="aspect-square w-full" />
-                      <p className="mt-1 text-xs text-gray-900">{r.display_name}</p>
+                    <Link key={r.id} href={`/season?m=${month}&ing=${r.ingredient_id}`} className="press block overflow-hidden rounded-card bg-white text-center">
+                      <span className="flex aspect-square w-full items-center justify-center text-[12px] font-semibold text-gray-400">
+                        {ingredientImg(r.ingredient_id) ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={smallImg(ingredientImg(r.ingredient_id)) ?? undefined} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                        ) : (
+                          "그림 준비 중"
+                        )}
+                      </span>
+                      <span className="block truncate px-2 pb-3 text-[13px] font-semibold text-gray-900">{r.display_name}</span>
                     </Link>
                   ))}
                 </div>
-              </div>
+              </section>
             );
           })
         )}
@@ -163,32 +174,54 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
   );
 }
 
+// 재료를 누르면 나오는 레시피 화면 (12-18 작성자 : 우리 스타일로)
+// 머리말 아래 재료 소개(재료 카드와 같은 흰 카드 그림 72 + "N월 제철 · 분류" 13px + 이름 24px Bold) → 레시피 카드(홈 후보 카드와 같은 결 : 흰 카드, 사진 96, 종류 12px · 이름 16px SemiBold · 태그, 오른쪽 ›)
 function IngredientRecipes({ row, month, recipes, pending }: { row: Seasonal; month: number; recipes: RandomCard[]; pending: string[] }) {
+  const img = ingredientImg(row.ingredient_id);
   return (
     <>
-      <BackHeader title={`${row.display_name} 레시피`} fallback={`/season?m=${month}`} />
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4">
+      {/* 머리말 제목 글자는 뺌 : 아래 재료 소개에 이름이 크게 있어서 (12-18 작성자) */}
+      <BackHeader title="" fallback={`/season?m=${month}`} />
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+        <div className="flex items-center gap-4 px-1 pb-3 pt-1">
+          <span className="flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-card bg-white text-[11px] font-semibold text-gray-400">
+            {img ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={smallImg(img) ?? undefined} alt="" decoding="async" className="h-full w-full object-cover" />
+            ) : (
+              "그림 준비 중"
+            )}
+          </span>
+          <div className="min-w-0">
+            <p className="text-[13px] text-gray-500">
+              {month}월 제철 · {row.category}
+            </p>
+            <h2 className="truncate text-[24px] font-bold leading-tight tracking-[-0.02em]">{row.display_name}</h2>
+          </div>
+        </div>
         {recipes.map((r) => (
-          <Link key={r.id} href={`/recipes/${r.id}`} className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3">
-            <Thumb src={r.image_url} name={r.name} />
+          <Link key={r.id} href={`/recipes/${r.id}`} className="press flex items-center gap-3 rounded-card bg-white px-4 py-3">
+            <Thumb src={r.image_url} name={r.name} size="h-24 w-24" />
             <div className="min-w-0 flex-1">
-              <p className="text-xs text-gray-500">{KIND_LABEL[r.kind]}</p>
-              <p className="truncate text-sm font-semibold">{r.name}</p>
-              <Tags items={recipeTags(r)} />
+              <p className="text-[12px] text-gray-500">{KIND_LABEL[r.kind]}</p>
+              <p className="truncate text-[16px] font-semibold">{r.name}</p>
+              <Tags items={recipeTags(r)} small />
             </div>
-            <ChevronRight size={20} className="shrink-0 text-gray-500" aria-hidden />
+            <ChevronRight size={20} className="shrink-0 text-gray-400" aria-hidden />
           </Link>
         ))}
         {pending.map((n) => (
-          <div key={n} className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 opacity-60">
-            <Thumb name={n} />
+          <div key={n} className="flex items-center gap-3 rounded-card bg-white px-4 py-3 opacity-60">
+            <Thumb name={n} size="h-24 w-24" />
             <div className="min-w-0 flex-1">
-              <p className="text-xs text-gray-500">공공데이터 레시피 (원문) · 준비 중</p>
-              <p className="truncate text-sm font-semibold">{n}</p>
+              <p className="text-[12px] text-gray-500">공공데이터 레시피 (원문) · 준비 중</p>
+              <p className="truncate text-[16px] font-semibold">{n}</p>
             </div>
           </div>
         ))}
-        <p className="pt-2 text-xs text-gray-500">제철 원문 레시피는 고치지 않고 원문 그대로 보여 드려요 · 출처는 레시피 화면 맨 아래에 있어요</p>
+        {recipes.length === 0 && pending.length === 0 && <p className="rounded-card bg-white px-5 py-6 text-center text-[13px] text-gray-500">이 재료로 만드는 레시피를 준비하고 있어요</p>}
+        {/* 원문 안내는 제철 원문 레시피가 있을 때만 (12-18) */}
+        {(recipes.some((r) => r.kind === "seasonal") || pending.length > 0) && <p className="px-1 pt-2 text-[12px] text-gray-500">제철 원문 레시피는 고치지 않고 원문 그대로 보여 드려요 · 출처는 레시피 화면 맨 아래에 있어요</p>}
       </div>
     </>
   );
