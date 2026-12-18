@@ -29,6 +29,7 @@ export default function RecipeActions({
   scraped: boolean;
 }) {
   const router = useRouter();
+  // busy : [바로 정하기]를 누른 동안. 그 버튼만 빛줄기 로딩, 다른 버튼은 회색 없이 누르는 것만 막음 (12-18)
   const [busy, setBusy] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -60,8 +61,7 @@ export default function RecipeActions({
           <Btn
             pill
             size="md"
-            disabled={busy}
-            onClick={() => (guest ? setLoginReason("공유하려면 비회원으로 계속해 주세요") : setShare({ kind: "recipe", recipeId: id, names: [name], weekly: true }))}
+            onClick={() => !busy && (guest ? setLoginReason("공유하려면 비회원으로 계속해 주세요") : setShare({ kind: "recipe", recipeId: id, names: [name], weekly: true }))}
           >
             공유하기
           </Btn>
@@ -75,13 +75,13 @@ export default function RecipeActions({
                 결정 메뉴 <Tick />
               </Btn>
             ) : (
-              <Btn secondary pill size="md" disabled={busy} onClick={decide}>
+              <Btn secondary pill size="md" loading={busy} onClick={decide}>
                 바로 정하기
               </Btn>
             )}
           </div>
           <div className="flex-1 rounded-full shadow-float">
-            <Btn pill size="md" disabled={busy} onClick={() => (guest ? setLoginReason("상대에게 물어보려면 비회원으로 계속해 주세요") : setSheet(true))}>
+            <Btn pill size="md" onClick={() => !busy && (guest ? setLoginReason("상대에게 물어보려면 비회원으로 계속해 주세요") : setSheet(true))}>
               물어보기
             </Btn>
           </div>

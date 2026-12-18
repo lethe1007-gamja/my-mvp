@@ -73,6 +73,8 @@ export default function CandidateList({
   const [busy, setBusy] = useState(false);
   // 물어보기 창에서 누른 버튼("share"·"copy") : 그 버튼만 빛줄기 로딩, 다른 버튼은 모양 그대로 두고 누르는 것만 막음 (12-18)
   const [sending, setSending] = useState<"share" | "copy" | null>(null);
+  // [바로 정하기]·[이걸로 정하기]를 누른 동안 : 그 버튼만 빛줄기 로딩, 옆 [물어보기]는 회색 없이 누르는 것만 막음 (12-18)
+  const [deciding, setDeciding] = useState(false);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
   const [share, setShare] = useState<ShareTarget | null>(null); // S23 : 결정 메뉴 공유
   const [swap, setSwap] = useState<Decided | null>(null); // S16 : 다른 메뉴로 바꿀 주말 결정 메뉴
@@ -170,9 +172,11 @@ export default function CandidateList({
   async function decide(ids: number[]) {
     if (guest) return setLoginReason("메뉴를 정하려면 비회원으로 계속해 주세요");
     setBusy(true);
+    setDeciding(true);
     const supabase = createClient();
     const { error } = await supabase.rpc(tab === "weekend" ? "decide_weekend" : "decide_tonight", { p_recipe_ids: ids });
     setBusy(false);
+    setDeciding(false);
     if (error) {
       flash(error.message.includes("3개") ? T.max : "정하지 못했어요. 다시 시도해 주세요");
       return;
@@ -234,7 +238,7 @@ export default function CandidateList({
           </div>
           {!asked.answer.allBad && asked.likedIds.length > 0 && (
             <div className="mt-2">
-              <Btn disabled={busy} onClick={() => decide(asked.likedIds)}>
+              <Btn loading={deciding} onClick={() => !busy && decide(asked.likedIds)}>
                 {asked.likedIds.length > 1 ? `${asked.likedIds.length}개 다 이걸로 정하기` : "이걸로 정하기"}
               </Btn>
             </div>
@@ -309,10 +313,10 @@ export default function CandidateList({
       {picked.length > 0 && (
         <div className="sticky bottom-2 mx-auto grid w-full max-w-[320px] grid-cols-2 gap-2 pt-1">
           {/* 캡슐형 M 48px, 두 버튼 묶음 폭 320px 가운데 (12-16 작성자 결정) */}
-          <Btn secondary pill size="md" disabled={busy} onClick={() => decide(picked)}>
+          <Btn secondary pill size="md" loading={deciding} onClick={() => !busy && decide(picked)}>
             바로 정하기
           </Btn>
-          <Btn pill size="md" disabled={busy} onClick={() => (guest ? setLoginReason("상대에게 물어보려면 비회원으로 계속해 주세요") : setSheet(true))}>
+          <Btn pill size="md" onClick={() => !busy && (guest ? setLoginReason("상대에게 물어보려면 비회원으로 계속해 주세요") : setSheet(true))}>
             {picked.length}개 물어보기
           </Btn>
         </div>
@@ -498,7 +502,7 @@ export default function CandidateList({
             <span className="text-xs text-gray-600">빼고 교체</span>
           </button>
         ))}
-        <Btn ghost disabled={busy} onClick={() => setFull(null)}>
+        <Btn ghost onClick={() => !busy && setFull(null)}>
           지금대로 두기
         </Btn>
       </Popup>
