@@ -54,8 +54,9 @@ async function Ask({ token }: { token: string }) {
         )}
         {a.status === "closed" && (
           <>
-            <p className="font-semibold">새 질문이 있어요</p>
-            <p className="text-xs text-gray-600">{whoGa} 다시 물어봐서 이 질문은 닫혔어요</p>
+            {/* 새 질문이 열려 있으면 "다시 물어봄", 없으면 취소했거나 메뉴를 이미 정해서 닫힘 (12-19 물어보기 취소) */}
+            <p className="font-semibold">{a.latest_token ? "새 질문이 있어요" : "닫힌 질문이에요"}</p>
+            <p className="text-xs text-gray-600">{a.latest_token ? `${whoGa} 다시 물어봐서 이 질문은 닫혔어요` : `${whoGa} 질문을 취소했거나 메뉴를 이미 정했어요`}</p>
             {a.latest_token && (
               <div className="w-full pt-2">
                 <LinkBtn href={`/ask/${a.latest_token}`}>새 질문 보기</LinkBtn>

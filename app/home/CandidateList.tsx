@@ -199,6 +199,18 @@ export default function CandidateList({
     router.refresh();
   }
 
+  // 물어보기 취소 (12-19 작성자) : 짝꿍 링크도 닫힘. 한 번 더 확인받고 닫음
+  const [cancelAsk, setCancelAsk] = useState(false);
+  async function doCancelAsk() {
+    setBusy(true);
+    const { error } = await createClient().rpc("cancel_ask", { p_tab: tab });
+    setBusy(false);
+    setCancelAsk(false);
+    if (error) return flash("취소하지 못했어요. 다시 시도해 주세요");
+    flash("물어보기를 취소했어요");
+    router.refresh();
+  }
+
   async function copyAgain(token: string) {
     await navigator.clipboard.writeText(askUrl(token));
     flash("링크를 복사했어요");
@@ -258,12 +270,31 @@ export default function CandidateList({
           <h2 className="text-[17px] font-bold tracking-[-0.02em]">{tab === "weekend" ? `${josa(partner, "이", "가")} 고르는 중이에요` : `답 기다리는 중 · ${asked.items.length}개`}</h2>
           <p className="mt-0.5 break-keep text-[13px] text-gray-500">{asked.items.map((i) => i.name).join(" · ")}</p>
           <AskThumbs items={asked.items.map((it) => ({ ...it, image_url: it.image_url ?? list.find((r) => r.id === it.id)?.image_url ?? null }))} />
-          <div className="mt-3 flex items-center gap-2">
-            <button className="press flex h-9 items-center gap-1.5 rounded-full bg-gray-100 px-3.5 text-[13px] font-semibold text-gray-900" onClick={() => copyAgain(asked.token)}>
-              <Copy size={15} strokeWidth={2} aria-hidden />
-              링크 다시 복사
-            </button>
-          </div>
+          {cancelAsk ? (
+            // 취소 확인 : 짝꿍이 링크를 열면 닫힌 질문으로 보임
+            <div className="mt-3">
+              <p className="text-[13px] font-semibold text-gray-900">물어보기를 취소할까요?</p>
+              <p className="mt-0.5 text-[12px] text-gray-500">{partner}에게 보낸 링크도 닫혀요</p>
+              <div className="mt-2 flex items-center gap-2">
+                <button disabled={busy} className="press flex h-9 items-center rounded-full bg-gray-900 px-3.5 text-[13px] font-semibold text-white disabled:opacity-50" onClick={doCancelAsk}>
+                  취소하기
+                </button>
+                <button className="press flex h-9 items-center rounded-full bg-gray-100 px-3.5 text-[13px] font-semibold text-gray-900" onClick={() => setCancelAsk(false)}>
+                  그대로 두기
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-3 flex items-center gap-2">
+              <button className="press flex h-9 items-center gap-1.5 rounded-full bg-gray-100 px-3.5 text-[13px] font-semibold text-gray-900" onClick={() => copyAgain(asked.token)}>
+                <Copy size={15} strokeWidth={2} aria-hidden />
+                링크 다시 복사
+              </button>
+              <button className="press flex h-9 items-center px-1.5 text-[13px] font-semibold text-gray-500" onClick={() => setCancelAsk(true)}>
+                취소
+              </button>
+            </div>
+          )}
         </>
       )}
     </div>
