@@ -16,13 +16,13 @@ export default function LoginPage() {
           <div className="space-y-3 text-center">
             {/* 12-18 글자 로고(밥해먹자 + BABMADE)가 타이틀, 그 아래 로고 심볼 대신 음식 그림 5장 반복 (작성자 요청) */}
             <h1>
-              <Wordmark size={32} center />
+              <Wordmark size={34} center />
             </h1>
-            {/* 그림 안 위쪽 여백이 커서 글자 로고 쪽으로 24px 당김 (12-18) */}
-            <div className="-mt-6 pb-4">
+            {/* 그림 파일 안 여백(위 약 56px, 아래 약 47px)을 빼고, 눈에 보이는 음식이 타이틀과 아래 문구 사이 가운데 오게 맞춤 : 위아래 각 약 52px (12-18) */}
+            <div className="-mt-4 mb-[2px]">
               <LoginDishes />
             </div>
-            <p className="text-lg font-semibold">
+            <p className="text-lg leading-[25px] font-semibold">
               오늘 저녁은 간단하게,
               <br />
               주말엔 넉넉하게
