@@ -488,12 +488,33 @@ export default function CandidateList({
       {listBlock}
 
       {/* 물어보기 시트 (12-18 : 머리를 장보기 시트와 같게) */}
+      {/* 12-19 작성자 : 메뉴가 잘 보이게 회색 한 줄 대신 고른 순서대로 사진 56(1.2배 확대, 연회색 테두리) · 이름 15 · 태그 13 목록 */}
       <Sheet
         open={sheet}
         onClose={() => !busy && setSheet(false)}
         noDrag
-        header={<SheetHeader title={`${T.label} 후보 ${picked.length}개 물어보기`} sub={list.filter((r) => picked.includes(r.id)).map((r) => r.name).join(" · ")} onClose={() => !busy && setSheet(false)} />}
+        header={<SheetHeader title={`${T.label} 후보 ${picked.length}개 물어보기`} onClose={() => !busy && setSheet(false)} />}
       >
+        <ul className="-mt-1 mb-2 divide-y divide-gray-100">
+          {picked
+            .map((id) => list.find((r) => r.id === id))
+            .filter((r): r is NonNullable<typeof r> => !!r)
+            .map((r) => (
+              <li key={r.id} className="flex items-center gap-3 py-3">
+                {/* 음식이 칸을 채우게 고르는 중 카드 사진(AskThumbs)처럼 1.2배 확대 + 연회색 테두리, 56px */}
+                <span className="block h-14 w-14 shrink-0 overflow-hidden rounded-mid border border-gray-200 bg-gray-200">
+                  {r.image_url && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={smallImg(r.image_url) ?? undefined} alt="" loading="lazy" decoding="async" className="h-full w-full scale-[1.2] object-cover" />
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-semibold">{r.name}</span>
+                  <span className="block text-[13px] text-gray-500">{recipeTags(r).slice(0, 2).filter(Boolean).join(" · ")}</span>
+                </span>
+              </li>
+            ))}
+        </ul>
         <Btn loading={sending === "share"} onClick={() => !busy && send("share")}>
           카카오톡·메신저로 물어보기
         </Btn>

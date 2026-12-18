@@ -493,9 +493,10 @@ export function Sheet({ open, onClose, children, inFrame, noDrag, header }: { op
       <div ref={scrim} className="absolute inset-0 bg-black/40" style={{ opacity: 0 }} onClick={onClose} />
       <div
         ref={panel}
+        // text-left : 가운데 정렬 영역 안에서 열어도 시트 안은 늘 왼쪽 정렬 (12-19 탈퇴 시트)
         role="dialog"
         aria-modal="true"
-        className="relative mx-auto mt-auto flex max-h-[80%] w-full max-w-md flex-col overflow-hidden rounded-t-card bg-white shadow-float"
+        className="relative mx-auto mt-auto flex max-h-[80%] w-full max-w-md flex-col overflow-hidden rounded-t-card bg-white text-left shadow-float"
         style={{ transform: "translate3d(0,100%,0)" }}
         onPointerDown={down}
         onPointerMove={move}
@@ -525,12 +526,12 @@ export function Sheet({ open, onClose, children, inFrame, noDrag, header }: { op
     </div>
   );
 }
-// 시트 머리 : 제목 20px Bold + 오른쪽 X(24px, 누르는 칸 44px) + 아래 서브텍스트 13px. Sheet header로 넘기면 스크롤해도 남음 (12-18)
+// 시트 머리 : 제목 18px Bold(12-19 작성자 : 20 → 18) + 오른쪽 X(24px, 누르는 칸 44px) + 아래 서브텍스트 13px. Sheet header로 넘기면 스크롤해도 남음 (12-18)
 export function SheetHeader({ title, sub, onClose }: { title: ReactNode; sub?: ReactNode; onClose?: () => void }) {
   return (
     <div className="flex items-start gap-2">
       <div className="min-w-0 flex-1">
-        <h2 className="text-[20px] font-bold leading-[1.35] tracking-[-0.02em]">{title}</h2>
+        <h2 className="text-[18px] font-bold leading-[1.35] tracking-[-0.02em]">{title}</h2>
         {sub && <p className="mt-1 text-[13px] text-gray-600">{sub}</p>}
       </div>
       {onClose && (
