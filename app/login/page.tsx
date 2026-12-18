@@ -2,7 +2,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Screen } from "@/components/ui";
-import { LogoStack, MARK_ORANGE } from "@/components/Logo";
+import LoginDishes from "@/components/LoginDishes";
+import { Wordmark } from "@/components/Logo";
 import LoginButton from "./LoginButton";
 import GuestButton from "./GuestButton";
 
@@ -10,11 +11,15 @@ export default function LoginPage() {
   return (
     <Screen>
       <div className="flex flex-1 flex-col justify-between p-6">
-        <div className="mt-16 space-y-3 text-center">
-          {/* 로고 세로형 : 심볼 72px 위 + 글자 로고 32px 아래 (mood.md 7-4). 심볼만 번트 오렌지 (12-16) */}
-          <h1 className="pb-6">
-            <LogoStack size={32} mark={MARK_ORANGE} />
+        <div className="mt-24 space-y-3 text-center">
+          {/* 12-18 글자 로고(밥해먹자 + BABMADE)가 타이틀, 그 아래 로고 심볼 대신 음식 그림 5장 반복 (작성자 요청) */}
+          <h1>
+            <Wordmark size={32} center />
           </h1>
+          {/* 그림 안 위쪽 여백이 커서 글자 로고 쪽으로 24px 당김 (12-18) */}
+          <div className="-mt-6 pb-4">
+            <LoginDishes />
+          </div>
           <p className="text-lg font-semibold">
             오늘 저녁은 간단하게,
             <br />

@@ -194,3 +194,22 @@ main > [data-header] ~ .overflow-y-auto::before {
 .bg-white .btn-tertiary {
   border-color: var(--gray-300);
 }
+
+/* 로그인 화면 음식 그림 5장 반복 (2026-12-18 작성자 요청)
+   한 장당 3초, 다음 그림이 1초 동안 겹치며 나타남 : 아래에서 16px 올라오며 또렷해지고, 앞 그림은 그 자리에서 흐려짐. ease-in-out
+   15초 = 5장 × 3초. 그림마다 시작을 3초씩 늦춤 (components/LoginDishes.tsx) */
+@keyframes dish-cycle {
+  0% { opacity: 0; transform: translateY(16px); }
+  6.667% { opacity: 1; transform: translateY(0); }
+  20% { opacity: 1; transform: translateY(0); }
+  26.667% { opacity: 0; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(0); }
+}
+.login-dish {
+  opacity: 0;
+  animation: dish-cycle 15s ease-in-out infinite both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-dish { animation: none; }
+  .login-dish:first-child { opacity: 1; }
+}
