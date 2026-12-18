@@ -11,8 +11,9 @@ import { josa } from "@/utils/profile";
 import { recipeTags, type RecipeInfo } from "@/utils/recipeTags";
 import LoginSheet from "@/components/LoginSheet";
 import ShareSheet, { type ShareTarget } from "@/components/ShareSheet";
+import ShoppingSheet from "@/components/ShoppingSheet";
 import { Arrow, Btn, Card, Popup, Sheet, Stepper, Tags, Thumb, Tick, Toast } from "@/components/ui";
-import { Check, ThumbsUp, X } from "lucide-react";
+import { Check, ThumbsUp, X, BookOpen } from "lucide-react";
 import { smallImg } from "@/utils/thumbs";
 
 const MAX = 3;
@@ -71,6 +72,8 @@ export default function CandidateList({
   const router = useRouter();
   const [picked, setPicked] = useState<number[]>([]);
   const [sheet, setSheet] = useState(false);
+  // 장보기 시트 (12-18 : 따로 열리는 화면 대신)
+  const [shop, setShop] = useState<"today" | "weekend" | null>(null);
   const [busy, setBusy] = useState(false);
   // 물어보기 창에서 누른 버튼("share"·"copy") : 그 버튼만 빛줄기 로딩, 다른 버튼은 모양 그대로 두고 누르는 것만 막음 (12-18)
   const [sending, setSending] = useState<"share" | "copy" | null>(null);
@@ -277,29 +280,35 @@ export default function CandidateList({
       {tab === "weekend" && <WeekendGrid list={list} picked={picked} toggle={toggle} debug={debug} />}
       {tab === "today" && list.map((r) => {
         const on = picked.includes(r.id);
+        // 오늘 저녁 후보 카드 (12-18 작성자 : 팥스프 시험안을 전체에) : 카드 누르기 = 담기(오른쪽 동그라미는 담긴 상태 표시), 레시피는 조리시간 알약 밑 "📖 레시피 보기" 글자 링크로만
+        // "오늘의 추천" 태그는 카드 왼쪽 위(카드 가장자리에서 위·왼쪽 12px, 사진 위에 겹침). 5초 테스트 "레시피 보기·담기 영역이 헷갈림"에서 출발
+        // 여백 위아래 12px · 좌우 20px, 사진 120px, 사진과 글자 사이 12px (12-17 작성자)
         return (
-          // 여백 위아래 12px · 좌우 20px, 사진과 글자 사이 12px (12-17 작성자 : 사진 120px로 키운 뒤 위아래 줄이기, 왼쪽은 12px로 줄였다가 20px로 되돌림)
-          <Card key={r.id} selected={on} pad="px-5 py-3">
+          <Card key={r.id} selected={on} pad="px-5 py-3" onClick={() => toggle(r.id)} className="relative">
+            {r.recommended && !weekendDecided && <span className="absolute left-3 top-3 z-10 rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-ink">{T.top}</span>}
             <div className="flex items-center gap-3">
-              <Link href={`/recipes/${r.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                {/* 사진 120px (12-17 작성자 : 80px의 1.5배) */}
-                <Thumb src={r.image_url} name={r.name} size="h-[120px] w-[120px]" />
-                <div className="min-w-0 flex-1">
-                  {r.recommended && !weekendDecided && <span className="mb-1 mr-1 inline-block rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-ink">{T.top}</span>}
-                  {/* 멘트는 한 줄, 넘치면 … (12-17 작성자) */}
-                  {r.ment && !weekendDecided && <p className="truncate text-[12px] text-gray-600">{r.ment}</p>}
-                  <p className="text-[16px] font-semibold">{r.name}</p>
-                  <Tags items={recipeTags(r)} small />
-                  {debug && <p className="mt-1 font-mono text-[11px] text-orange-600">{r.score}점 · {r.reasons.join(" · ") || "이유 없음"}</p>}
-                </div>
-              </Link>
-              <button
-                onClick={() => toggle(r.id)}
+              <Thumb src={r.image_url} name={r.name} size="h-[120px] w-[120px]" />
+              {/* 글자 영역은 사진 높이 가운데 정렬. 아래 여백이 위보다 넓어 보여서 위에 12px을 더해 글자 묶음을 6px 아래로 (아래 여백 6px 줄어듦, 12-18 작성자 : 4px → 2px 더) */}
+              <div className="min-w-0 flex-1 pt-3">
+                {/* 멘트는 한 줄, 넘치면 … (12-17 작성자) */}
+                {r.ment && !weekendDecided && <p className="truncate text-[12px] text-gray-600">{r.ment}</p>}
+                <p className="text-[16px] font-semibold">{r.name}</p>
+                <Tags items={recipeTags(r)} small />
+                {/* 레시피 링크 : 앞에 책 아이콘 + "레시피 보기" (12-18 작성자 : 오른쪽 화살표 대신). 누르는 영역은 보이지 않는 after로 위아래·좌우 12px씩 넓힘(약 48px 높이) — 여백·모양은 그대로 (12-18 작성자). 알약과 사이 약 10px (12-18 작성자 : 여백 조금 더) */}
+                <Link href={`/recipes/${r.id}`} onClick={(e) => e.stopPropagation()} className="relative -mb-1 mt-1.5 inline-flex items-center gap-1 py-1 text-[12px] font-semibold text-gray-600 after:absolute after:-inset-x-3 after:-inset-y-3 after:content-['']">
+                  <BookOpen size={14} strokeWidth={2} aria-hidden />
+                  레시피 보기
+                </Link>
+                {debug && <p className="mt-1 font-mono text-[11px] text-orange-600">{r.score}점 · {r.reasons.join(" · ") || "이유 없음"}</p>}
+              </div>
+              <span
+                role="checkbox"
+                aria-checked={on}
                 aria-label={on ? "후보에서 빼기" : "후보로 고르기"}
                 className={"flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs " + (on ? "border-gray-900 bg-primary text-white" : "border-gray-300 bg-white text-gray-300")}
               >
                 <Check size={16} aria-hidden />
-              </button>
+              </span>
             </div>
           </Card>
         );
@@ -338,9 +347,9 @@ export default function CandidateList({
               <button onClick={() => setShare({ kind: "today", names: decided.map((d) => d.name), weekly: false })} className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs">
                 공유
               </button>
-              <Link href="/shopping?tab=today" className="rounded-lg bg-primary px-3 py-1.5 text-xs text-white">
+              <button onClick={() => setShop("today")} className="rounded-lg bg-primary px-3 py-1.5 text-xs text-white">
                 장보기
-              </Link>
+              </button>
             </div>
           </div>
           <div className="mt-2 space-y-1.5">
@@ -376,9 +385,9 @@ export default function CandidateList({
               <button onClick={() => setShare({ kind: "weekend", names: decided.map((d) => d.name), weekly: true })} className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs">
                 공유
               </button>
-              <Link href="/shopping?tab=weekend" className="rounded-lg bg-primary px-3 py-1.5 text-xs text-white">
+              <button onClick={() => setShop("weekend")} className="rounded-lg bg-primary px-3 py-1.5 text-xs text-white">
                 장보기
-              </Link>
+              </button>
             </div>
           </div>
           <div
@@ -478,6 +487,7 @@ export default function CandidateList({
       </Sheet>
       <LoginSheet reason={loginReason} onClose={() => setLoginReason(null)} />
       <ShareSheet target={share} onClose={() => setShare(null)} onDone={(m) => flash(m)} />
+      <ShoppingSheet tab={shop} onClose={() => setShop(null)} />
       {/* S16 : 다른 메뉴로 바꾸기 목록 */}
       <Sheet open={swap !== null} onClose={() => !busy && setSwap(null)}>
         <p className="text-sm font-semibold">{swap?.name} 대신 만들 메뉴</p>
@@ -575,30 +585,36 @@ function WeekendGrid({ list, picked, toggle, debug }: { list: Candidate[]; picke
     <div className="grid grid-cols-2 gap-3">
       {list.map((r) => {
         const on = picked.includes(r.id);
+        // 주말 밀프렙 후보 카드 (12-18 작성자 : 오늘 저녁 카드와 같은 방식, 시금치된장전골 시험안을 전체에) : 카드 누르기 = 담기, 레시피는 이름·시간 밑 "📖 레시피 보기" 글자 링크로만
         return (
-          <div key={r.id} className={"overflow-hidden rounded-card bg-white" + (on ? " ring-2 ring-primary" : "")}>
-            <div className="relative">
-              <Link href={`/recipes/${r.id}`} className="flex aspect-square w-full items-center justify-center overflow-hidden bg-gray-200 text-sm font-semibold text-gray-500">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {r.image_url ? <img src={smallImg(r.image_url) ?? undefined} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <span className="px-2 text-center">{r.name}</span>}
-              </Link>
-              {r.recommended && <span className="absolute left-2 top-2 rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-ink">추천</span>}
-              <button
-                onClick={() => toggle(r.id)}
-                aria-label={on ? "후보에서 빼기" : "후보로 고르기"}
-                // 안 골랐을 때도 고르는 칸인 게 보이게 : 회색 테두리 1px + 흰 면 + 연한 체크 (12-17 작성자)
-                className={"absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full border " + (on ? "border-gray-900 bg-primary text-white" : "border-gray-300 bg-white text-gray-300")}
-              >
-                <Check size={16} aria-hidden />
-              </button>
+            <div key={r.id} onClick={() => toggle(r.id)} className={"press cursor-pointer overflow-hidden rounded-card bg-white" + (on ? " ring-2 ring-primary" : "")}>
+              <div className="relative">
+                <div className="flex aspect-square w-full items-center justify-center overflow-hidden bg-gray-200 text-sm font-semibold text-gray-500">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {r.image_url ? <img src={smallImg(r.image_url) ?? undefined} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <span className="px-2 text-center">{r.name}</span>}
+                </div>
+                {r.recommended && <span className="absolute left-2 top-2 rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-ink">추천</span>}
+                <span
+                  role="checkbox"
+                  aria-checked={on}
+                  aria-label={on ? "후보에서 빼기" : "후보로 고르기"}
+                  className={"absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full border " + (on ? "border-gray-900 bg-primary text-white" : "border-gray-300 bg-white text-gray-300")}
+                >
+                  <Check size={16} aria-hidden />
+                </span>
+              </div>
+              <div className="p-3">
+                <p className="truncate text-sm font-semibold">{r.name}</p>
+                <p className="mt-0.5 text-xs text-gray-500">{[r.minutes && `${r.minutes}분`, r.freezable && "냉동 ○"].filter(Boolean).join(" · ")}</p>
+                {/* 레시피 링크 : 앞에 책 아이콘 + "레시피 보기" (12-18 작성자 : 오른쪽 화살표 대신). 누르는 영역은 보이지 않는 after로 위아래·좌우 12px씩 넓힘(약 48px 높이) — 여백·모양은 그대로 (12-18 작성자) */}
+                <Link href={`/recipes/${r.id}`} onClick={(e) => e.stopPropagation()} className="relative -mb-1 mt-0.5 inline-flex items-center gap-1 py-1 text-[12px] font-semibold text-gray-600 after:absolute after:-inset-x-3 after:-inset-y-3 after:content-['']">
+                  <BookOpen size={14} strokeWidth={2} aria-hidden />
+                  레시피 보기
+                </Link>
+                {debug && <p className="mt-1 font-mono text-[11px] text-orange-600">{r.score}점</p>}
+              </div>
             </div>
-            <Link href={`/recipes/${r.id}`} className="block p-3">
-              <p className="truncate text-sm font-semibold">{r.name}</p>
-              <p className="mt-0.5 text-xs text-gray-500">{[r.minutes && `${r.minutes}분`, r.freezable && "냉동 ○"].filter(Boolean).join(" · ")}</p>
-              {debug && <p className="mt-1 font-mono text-[11px] text-orange-600">{r.score}점</p>}
-            </Link>
-          </div>
-        );
+          );
       })}
     </div>
   );

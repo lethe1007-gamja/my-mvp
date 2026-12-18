@@ -1,19 +1,19 @@
 // S17 : 장보기 목록. 결정 메뉴의 재료를 합쳐 보여 주고(저장 안 함), 체크는 우리 집이 같이 봄
+// 12-18 : 홈에서는 장보기 시트(components/ShoppingSheet.tsx)로 열림. 이 화면은 주소로 바로 들어올 때용, 모양은 시트와 같음
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/utils/supabase/server";
-import { kstToday, kstWeekStart } from "@/utils/kst";
 import { getMyHousehold } from "@/utils/supabase/household";
 import { BackHeader, Screen } from "@/components/ui";
-import ShoppingList, { type ShopLine, type ShopMenu } from "./ShoppingList";
-import { byMenu, mergeIngredients, RECIPE_FOR_SHOPPING, type MenuRecipe } from "@/utils/shopping";
+import ShoppingList, { ShoppingEmpty } from "./ShoppingList";
+import { loadShopping } from "@/utils/shopping";
 import LoadingList from "@/components/Loading";
 
 export default function Page({ searchParams }: PageProps<"/shopping">) {
   return (
     <Screen>
       <BackHeader title="장보기" />
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+      <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-8">
         <Suspense fallback={<LoadingList />}>
           {searchParams.then((s) => (
             <Shopping tab={s.tab === "today" ? "today" : "weekend"} />
@@ -24,34 +24,10 @@ export default function Page({ searchParams }: PageProps<"/shopping">) {
   );
 }
 
-type Menu = { recipes: MenuRecipe | null };
-
-const RECIPE = `recipes(${RECIPE_FOR_SHOPPING})`;
-
 async function Shopping({ tab }: { tab: "weekend" | "today" }) {
   await connection();
   await getMyHousehold(); // 로그인 확인
-  const supabase = await createClient();
-  const today = kstToday();
-  const weekStart = kstWeekStart();
-  const { data: scope } = await supabase.rpc("shopping_scope", { p_tab: tab });
-  const none = <p className="rounded-lg bg-gray-200 p-4 text-sm text-gray-600">{tab === "today" ? "오늘 저녁 메뉴를 먼저 정해 주세요" : "이번 주말 메뉴를 먼저 정해 주세요"}</p>;
-  if (!scope) return none;
-
-  // 주말 = 이번 주 회차 메뉴, 오늘 저녁 = 그날 결정 메뉴
-  const [menusRes, { data: checks }] = await Promise.all([
-    tab === "weekend"
-      ? supabase.from("prep_rounds").select(`prep_items(${RECIPE})`).eq("week_start", weekStart).maybeSingle()
-      : supabase.from("tonight_picks").select(RECIPE).eq("day", today).is("removed_at", null),
-    supabase.from("shopping_checks").select("ingredient_id").eq("scope", scope as string),
-  ]);
-  const menus = (tab === "weekend" ? ((menusRes.data as { prep_items?: unknown[] } | null)?.prep_items ?? []) : (menusRes.data ?? [])) as unknown as Menu[];
-  if (menus.length === 0) return none;
-
-  const recipes = menus.flatMap((m) => (m.recipes ? [m.recipes] : []));
-  const checked = new Set((checks ?? []).map((c) => c.ingredient_id as number));
-  const list: ShopLine[] = mergeIngredients(recipes).map((l) => ({ ...l, checked: checked.has(l.id) }));
-  const menusView: ShopMenu[] = byMenu(recipes);
-
-  return <ShoppingList tab={tab} lines={list} menus={menusView} />;
+  const data = await loadShopping(await createClient(), tab);
+  if (!data) return <ShoppingEmpty tab={tab} />;
+  return <ShoppingList tab={tab} lines={data.lines} menus={data.menus} />;
 }

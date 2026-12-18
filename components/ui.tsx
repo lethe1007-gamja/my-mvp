@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type InputHTMLAttributes, type PointerEven
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { smallImg } from "@/utils/thumbs";
-import { ArrowLeft, Carrot, Check, ChevronRight, House, Minus, NotebookText, Plus, Shuffle, User, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Carrot, Check, ChevronRight, House, Minus, NotebookText, Plus, Shuffle, User, X as XIcon, type LucideIcon } from "lucide-react";
 
 // 화면 틀 : 휴대폰 폭 가운데, 위아래 꽉 채움, 바탕 gray-100 (실제 화면용)
 export function Screen({ children }: { children: ReactNode }) {
@@ -78,9 +78,9 @@ export function Chip({ label, on, onClick, disabled, onBg }: { label: string; on
 // 카드 : 흰 면, 테두리·그림자 없음, 모서리 20px, 안쪽 20px
 // selected면 검정 2px 테두리, onClick이 있으면 누를 수 있음
 // pad : 안쪽 여백을 바꿀 때만 (기본 p-5 = 20px)
-export function Card({ children, onClick, selected, pad = "p-5" }: { children: ReactNode; onClick?: () => void; selected?: boolean; pad?: string }) {
+export function Card({ children, onClick, selected, pad = "p-5", className = "" }: { children: ReactNode; onClick?: () => void; selected?: boolean; pad?: string; className?: string }) {
   return (
-    <div onClick={onClick} className={"rounded-card bg-white " + pad + (selected ? " ring-2 ring-primary" : "") + (onClick ? " press cursor-pointer" : "")}>
+    <div onClick={onClick} className={"rounded-card bg-white " + pad + (selected ? " ring-2 ring-primary" : "") + (onClick ? " press cursor-pointer" : "") + (className ? " " + className : "")}>
       {children}
     </div>
   );
@@ -343,13 +343,20 @@ const project = (v: number, rate = 0.99) => ((v / 1000) * rate) / (1 - rate);
 // 경계 밖으로 끌수록 덜 따라옴
 const rubberband = (over: number, size: number, c = 0.55) => (over * size * c) / (size + c * Math.abs(over));
 
-export function Sheet({ open, onClose, children, inFrame }: { open: boolean; onClose: () => void; children: ReactNode; inFrame?: boolean }) {
+// header : 스크롤해도 위에 남는 머리(제목·X·서브텍스트, SheetHeader). 내용(children)만 그 아래에서 스크롤 (12-18 작성자 요청)
+// 모서리 : 왼쪽 위·오른쪽 위 모두 20px(rounded-t-card), 모든 시트 공통. 스크롤은 안쪽 칸에서만 일어나서 스크롤 막대가 오른쪽 위 모서리를 가리지 않음 (12-18)
+export function Sheet({ open, onClose, children, inFrame, noDrag, header }: { open: boolean; onClose: () => void; children: ReactNode; inFrame?: boolean; noDrag?: boolean; header?: ReactNode }) {
   useEscClose(open, onClose);
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);
   // 닫히는 동안에도 마지막 내용을 그대로 보여 줌 (바깥에서 내용을 먼저 비워도 빈 창이 내려가지 않게)
   const last = useRef(children);
-  if (open) last.current = children;
+  const lastHeader = useRef(header);
+  if (open) {
+    last.current = children;
+    lastHeader.current = header;
+  }
+  const body = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const scrim = useRef<HTMLDivElement>(null);
   const openRef = useRef(open);
@@ -418,14 +425,15 @@ export function Sheet({ open, onClose, children, inFrame }: { open: boolean; onC
       const d = drag.current;
       if (!d) return;
       const dy = e.touches[0].clientY - d.y0;
-      if (d.on || (el.scrollTop <= 0 && dy > 0)) e.preventDefault();
+      if (d.on || ((body.current?.scrollTop ?? 0) <= 0 && dy > 0)) e.preventDefault();
     };
     el.addEventListener("touchmove", onMove, { passive: false });
     return () => el.removeEventListener("touchmove", onMove);
   }, [mounted]);
 
   function down(e: ReactPointerEvent<HTMLDivElement>) {
-    if (!open || e.button !== 0) return;
+    // noDrag : 끌어서 닫기 없음 (장보기 시트, 12-18 작성자 요청). 바깥 누르기·Esc·닫기 버튼으로만 닫음
+    if (!open || noDrag || e.button !== 0) return;
     const fromHandle = (e.target as HTMLElement).closest("[data-sheet-handle]") !== null;
     const base = liveY();
     drag.current = { id: e.pointerId, y0: e.clientY, base, on: false, moved: false, hist: [{ t: e.timeStamp, y: base }] };
@@ -448,7 +456,7 @@ export function Sheet({ open, onClose, children, inFrame }: { open: boolean; onC
     const dy = e.clientY - d.y0;
     if (!d.on) {
       // 내용이 맨 위이고 아래로 10px 넘게 끌면 창 끌기로 판단 (그 전엔 내용 스크롤·누르기)
-      if (el.scrollTop <= 0 && dy > 10) {
+      if ((body.current?.scrollTop ?? 0) <= 0 && dy > 10) {
         d.base = 0;
         start(e);
       } else if (Math.abs(dy) > 10) drag.current = null; // 스크롤로 판단
@@ -487,7 +495,7 @@ export function Sheet({ open, onClose, children, inFrame }: { open: boolean; onC
         ref={panel}
         role="dialog"
         aria-modal="true"
-        className="relative mx-auto mt-auto max-h-[80%] w-full max-w-md space-y-2 overflow-y-auto overscroll-contain rounded-t-card bg-white p-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-float"
+        className="relative mx-auto mt-auto flex max-h-[80%] w-full max-w-md flex-col overflow-hidden rounded-t-card bg-white shadow-float"
         style={{ transform: "translate3d(0,100%,0)" }}
         onPointerDown={down}
         onPointerMove={move}
@@ -502,12 +510,34 @@ export function Sheet({ open, onClose, children, inFrame }: { open: boolean; onC
           }
         }}
       >
-        {/* 손잡이 : 끌어내릴 수 있다는 표시, 잡는 자리 위아래 넉넉히 */}
-        <div data-sheet-handle aria-hidden="true" className="-mx-5 flex cursor-grab touch-none justify-center pt-1 pb-2">
+        {/* 손잡이 : 끌어내릴 수 있다는 표시, 잡는 자리 위아래 넉넉히 (noDrag면 없음) */}
+        {!noDrag && <div data-sheet-handle aria-hidden="true" className="flex shrink-0 cursor-grab touch-none justify-center pt-3 pb-2">
           <span className="h-[5px] w-9 rounded-full bg-gray-300" />
+        </div>}
+        {lastHeader.current && <div className={"shrink-0 px-5 pb-3 " + (noDrag ? "pt-5" : "pt-1")}>{lastHeader.current}</div>}
+        <div
+          ref={body}
+          className={"min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] " + (lastHeader.current ? "pt-2" : noDrag ? "pt-5" : "pt-1")}
+        >
+          {last.current}
         </div>
-        {last.current}
       </div>
+    </div>
+  );
+}
+// 시트 머리 : 제목 20px Bold + 오른쪽 X(24px, 누르는 칸 44px) + 아래 서브텍스트 13px. Sheet header로 넘기면 스크롤해도 남음 (12-18)
+export function SheetHeader({ title, sub, onClose }: { title: ReactNode; sub?: ReactNode; onClose?: () => void }) {
+  return (
+    <div className="flex items-start gap-2">
+      <div className="min-w-0 flex-1">
+        <h2 className="text-[20px] font-bold leading-[1.35] tracking-[-0.02em]">{title}</h2>
+        {sub && <p className="mt-1 text-[13px] text-gray-600">{sub}</p>}
+      </div>
+      {onClose && (
+        <button type="button" onClick={onClose} aria-label="닫기" className="press -mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center text-gray-900">
+          <XIcon size={24} strokeWidth={1.75} aria-hidden />
+        </button>
+      )}
     </div>
   );
 }
