@@ -354,8 +354,8 @@ export default function CandidateList({
         </Link>
       )}
       {picked.length > 0 && (
-        <div className="sticky bottom-2 mx-auto grid w-full max-w-[320px] grid-cols-[auto_1fr] gap-2 pt-1">
-          {/* 캡슐형 M 48px, 두 버튼 묶음 폭 320px 가운데 (12-16 작성자 결정). 폭은 글자 긴 쪽이 더 길게 : [바로 정하기]는 글자에 맞춤, 나머지는 [N개 짝꿍에게 물어보기] (12-18 작성자) */}
+        <div className="sticky -bottom-2 mx-auto grid w-full max-w-[320px] grid-cols-[auto_1fr] gap-2 pt-1">
+          {/* 캡슐형 M 48px, 두 버튼 묶음 폭 320px 가운데 (12-16 작성자 결정). 탭바와 사이 약 12px (12-19 작성자 : 16px 내림, 예전 28px). 폭은 글자 긴 쪽이 더 길게 : [바로 정하기]는 글자에 맞춤, 나머지는 [N개 짝꿍에게 물어보기] (12-18 작성자) */}
           <Btn secondary pill fit size="md" loading={deciding} onClick={() => !busy && decide(picked)}>
             바로 정하기
           </Btn>

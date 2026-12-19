@@ -219,7 +219,7 @@ export function Toast({ message, onUndo, inFrame, aboveBar }: { message: string 
   return (
     <div
       key={shown.text}
-      className={(inFrame ? "absolute" : "fixed") + (aboveBar ? " bottom-[164px]" : " bottom-28") + " left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-cta bg-primary/80 px-4 py-3 text-[13px] text-white shadow-float " + (leaving ? "toast-out pointer-events-none" : "toast-in")}
+      className={(inFrame ? "absolute" : "fixed") + (aboveBar ? " bottom-[148px]" : " bottom-24") /* 12-19 작성자 : 버튼 줄과 같이 16px 내림 */ + " left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-cta bg-primary/80 px-4 py-3 text-[13px] text-white shadow-float " + (leaving ? "toast-out pointer-events-none" : "toast-in")}
     >
       <span>{shown.text}</span>
       {shown.undo && <button type="button" onClick={shown.undo} className="font-semibold underline">되돌리기</button>}
