@@ -1,6 +1,7 @@
-<!-- 밥해먹자 파비콘 : 김을 뺀 냄비 ㅂ (32px 미만용, docs/mood.md 7-4). components/Logo.tsx의 LogoMark와 같은 그림 -->
+<!-- 밥해먹자 파비콘 : 김을 뺀 냄비 ㅂ (32px 미만용, docs/mood.md 7-4). components/Logo.tsx의 LogoMark와 같은 그림. 12-19 바탕 블랙 → 그라데이션 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-  <rect width="120" height="120" rx="30" fill="#161616"/>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#EB4336"/><stop offset="1" stop-color="#ED6B3B"/></linearGradient></defs>
+  <rect width="120" height="120" rx="30" fill="url(#g)"/>
   <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="12">
     <path d="M38 40 V78 Q38 90 50 90 H70 Q82 90 82 78 V40"/>
     <path d="M24 62 H96"/>

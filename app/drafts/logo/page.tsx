@@ -25,7 +25,7 @@ export default function Page() {
       />
       <div style={{ maxWidth: 960, margin: "0 auto" }}>
         <h1 style={{ fontSize: 24, fontWeight: 700, letterSpacing: "-0.02em" }}>밥해먹자 로고 시안</h1>
-        <p style={{ fontSize: 15, color: "#8E8E93", marginTop: 6 }}>심볼 바탕은 블랙(12-16, 이전 빨강), 글자는 진한 검정 · Pretendard ExtraBold</p>
+        <p style={{ fontSize: 15, color: "#8E8E93", marginTop: 6 }}>심볼 바탕은 그라데이션(12-19, 이전 블랙·빨강), 글자는 진한 검정 · Pretendard ExtraBold</p>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, marginTop: 24 }}>
           {OPTIONS.map((o) => (

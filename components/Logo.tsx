@@ -1,11 +1,14 @@
-// 밥해먹자 로고 : 심볼(검정 둥근 네모 + 흰 그림) + 글자 로고
+// 밥해먹자 로고 : 심볼(주황 그라데이션 둥근 네모 + 흰 그림, 12-19) + 글자 로고
+import { useId } from "react";
 // 2026-12-16 심볼 바탕을 빨강에서 블랙으로 바꿈 (주색 블랙과 맞춤, docs/mood.md 7장)
 // 시안 비교 : /drafts/logo
 
 export type LogoVariant = "bowl" | "pot" | "talk";
 
-const MARK = "#161616"; // 심볼 바탕 기본 (이전 빨강 #F3382B)
-export const MARK_ORANGE = "#EC5F3A"; // 로그인 화면 심볼 바탕 : 번트 오렌지 (2026-12-16 작성자 결정, 다른 화면·아이콘은 블랙 그대로)
+// 2026-12-19 작성자 : 심볼 바탕을 블랙에서 프라이머리 그라데이션(#EB4336 → #ED6B3B, 왼쪽 → 오른쪽)으로 바꿈 (Figma node 2878:2 시안)
+const MARK = "gradient"; // 심볼 바탕 기본. "gradient"면 버튼과 같은 그라데이션, 색 코드를 주면 그 단색 (이전 블랙 #161616, 그전 빨강 #F3382B)
+const GRAD_FROM = "#EB4336";
+const GRAD_TO = "#ED6B3B";
 const WHITE = "#FFFFFF";
 const INK = "#161616";
 
@@ -48,10 +51,20 @@ function Art({ variant, steam = true, mark = MARK }: { variant: LogoVariant; ste
 // 심볼만 (앱 아이콘·파비콘용). 32px보다 작으면 김이 뭉개져서 자동으로 김을 뺀 모양을 씀
 // 같은 그림이 app/icon.svg(파비콘)·app/apple-icon.tsx(홈 화면 아이콘)에도 있음. 고치면 같이 고치기
 export function LogoMark({ variant = "pot", size = 64, mark = MARK }: { variant?: LogoVariant; size?: number; mark?: string }) {
+  const id = useId();
+  const grad = mark === "gradient";
   return (
     <svg width={size} height={size} viewBox="0 0 120 120" role="img" aria-label="밥해먹자 로고">
-      <rect width="120" height="120" rx="30" fill={mark} />
-      <Art variant={variant} steam={size >= 32} mark={mark} />
+      {grad && (
+        <defs>
+          <linearGradient id={id} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor={GRAD_FROM} />
+            <stop offset="1" stopColor={GRAD_TO} />
+          </linearGradient>
+        </defs>
+      )}
+      <rect width="120" height="120" rx="30" fill={grad ? `url(#${id})` : mark} />
+      <Art variant={variant} steam={size >= 32} mark={grad ? GRAD_FROM : mark} />
     </svg>
   );
 }
