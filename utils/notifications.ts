@@ -15,6 +15,7 @@ export type Notif = {
   text: string;
   href: string;
   care?: boolean;
+  action?: string; // 줄 아래 작은 터셔리 버튼 글자 (12-19, 예 : "링크 다시 보내기"). 누르면 줄과 같은 곳(href)으로
 };
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -211,7 +212,8 @@ export async function loadNotifs(
     items.push({
       key: `noanswer-${a.id}`,
       at: new Date(due).toISOString(),
-      text: `${TAB_NAME[tab]} 물어본 지 ${tab === "today" ? "2시간" : "하루"}, 아직 답이 없어요 · 링크 다시 보내기`,
+      text: `${TAB_NAME[tab]} 물어본 지 ${tab === "today" ? "2시간" : "하루"}, 아직 답이 없어요`,
+      action: "링크 다시 보내기",
       href: tab === "weekend" ? "/home?tab=weekend" : "/home",
       care: true,
     });

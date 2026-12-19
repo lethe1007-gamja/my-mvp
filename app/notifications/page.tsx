@@ -49,7 +49,7 @@ function demoNotifs(): { items: Notif[]; seenAt: string } {
   return {
     seenAt: ago(5), // 5시간 전에 마지막으로 봄 → 그 뒤 알림만 빨간 점
     items: [
-      { key: "d1", at: ago(1), text: "주말 밀프렙 물어본 지 하루, 아직 답이 없어요 · 링크 다시 보내기", href: "/home?tab=weekend", care: true },
+      { key: "d1", at: ago(1), text: "주말 밀프렙 물어본 지 하루, 아직 답이 없어요", action: "링크 다시 보내기", href: "/home?tab=weekend", care: true },
       { key: "d2", at: ago(30), text: "돈육된장찌개 냉동 보관 3일 남았어요 · 2번 남음", href: "/home", care: true },
       { key: "d3", at: ago(0.3), text: "지민이 답했어요 · 도토리온국수, 버섯순두부찌개", href: "/home" },
       { key: "d4", at: ago(3), text: "지민이 오늘 저녁 메뉴를 물어봤어요", href: "/home" },
@@ -97,6 +97,11 @@ async function Body({ demo }: { demo: boolean }) {
   );
 }
 
+// 알림 글을 첫 " · " 앞뒤로 나눔 (예 : "지민이 답했어요" / "도토리온국수, 버섯순두부찌개")
+const SEP = " · ";
+const head = (t: string) => (t.includes(SEP) ? t.slice(0, t.indexOf(SEP)) : t);
+const tail = (t: string) => (t.includes(SEP) ? t.slice(t.indexOf(SEP) + SEP.length) : "");
+
 // 12-19 작성자 : 카드 없이 회색 바탕 위에 바로. 기록 화면과 같은 글자 크기(묶음 제목 15px SemiBold) · 회색 구분선 · 좌우 24px
 function List({
   title,
@@ -119,9 +124,17 @@ function List({
               <Link href={i.href} className="press flex items-start gap-3 py-3.5">
                 <span
                   aria-label={fresh ? "새 알림" : undefined}
-                  className={"mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full " + (fresh ? "bg-error" : "bg-gray-300")}
+                  className={"mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full " + (fresh ? "bg-brand" : "bg-gray-300")} // 12-19 작성자 : 새 알림 점은 프라이머리 주황
                 />
-                <span className={"min-w-0 flex-1 text-sm leading-[1.5] " + (fresh ? "font-semibold text-gray-900" : "text-gray-600")}>{i.text}</span>
+                {/* 12-19 작성자 : " · " 뒤(메뉴 이름 등)는 다음 줄로. 단어 중간에서 안 끊김(break-keep) */}
+                <span className={"min-w-0 flex-1 break-keep text-sm leading-[1.5] " + (fresh ? "font-semibold text-gray-900" : "text-gray-600")}>
+                  {head(i.text)}
+                  {tail(i.text) && <span className="block">{tail(i.text)}</span>}
+                  {/* 12-19 작성자 : 할 일은 작은 터셔리 버튼 모양 (흰 면 · 굵은 검정 글자 · 높이 32px · 모서리 10px). 줄 전체가 링크라 버튼은 모양만 */}
+                  {i.action && (
+                    <span className="mt-2 flex h-8 w-fit items-center rounded-[10px] bg-white px-3 text-[13px] font-semibold text-gray-900">{i.action}</span>
+                  )}
+                </span>
                 <span className="shrink-0 pt-px text-xs text-gray-500">{ago(i.at)}</span>
               </Link>
             </li>
