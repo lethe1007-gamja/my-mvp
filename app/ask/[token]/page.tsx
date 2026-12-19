@@ -3,7 +3,8 @@ import LoadingList from "@/components/Loading";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/utils/supabase/server";
-import { Header, LinkBtn, Screen } from "@/components/ui";
+import { Empty, Header, LinkBtn, Screen } from "@/components/ui";
+import { Unlink } from "lucide-react";
 import { callName, josa } from "@/utils/profile";
 import AskVote, { type AskRecipe } from "./AskVote";
 
@@ -42,6 +43,22 @@ async function Ask({ token }: { token: string }) {
       </>
     );
 
+  // 없는 링크 : 다른 빈 화면과 같은 공통 카드 (12-19 작성자 : 아이콘 + [홈으로 가기])
+  if (a.status === "none")
+    return (
+      <>
+        <Header title={title} />
+        <div className="p-4">
+          <Empty
+            icon={<Unlink size={40} strokeWidth={1.75} />}
+            title="질문을 찾을 수 없어요"
+            desc="링크가 잘못됐거나 지워진 질문이에요"
+            action={<LinkBtn href="/home" size="md" fit>홈으로 가기</LinkBtn>}
+          />
+        </div>
+      </>
+    );
+
   return (
     <>
       <Header title={title} />
@@ -72,7 +89,6 @@ async function Ask({ token }: { token: string }) {
             </p>
           </>
         )}
-        {a.status === "none" && <p className="font-semibold">질문을 찾을 수 없어요</p>}
       </div>
     </>
   );
