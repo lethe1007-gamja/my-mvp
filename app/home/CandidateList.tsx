@@ -31,7 +31,7 @@ const TEXT = {
     done: "이번 주말 메뉴를 정했어요",
     max: "주말 메뉴는 3개까지 정할 수 있어요",
     title: "이번 주말에 넉넉히 만들 메뉴",
-    sub: "1시간이면 만들고, 소분해 얼려 두면 평일 저녁 해결", // 작성자 문구 (12-16). 고르는 법은 고르면 아래 [바로 정하기 / 물어보기]가 나와서 뺌
+    sub: "1시간 남짓이면 만들고, 소분해 얼려 두면 평일 저녁 해결", // 작성자 문구 (12-16). 12-19 : 2배로 늘린 레시피가 70~75분이라 "남짓" 더함. 고르는 법은 고르면 아래 [바로 정하기 / 물어보기]가 나와서 뺌
     empty: "두 사람에게 맞는 주말 메뉴가 아직 없어요 · 못 먹는 것을 줄이면 더 보여요",
   },
   today: {
@@ -326,7 +326,7 @@ export default function CandidateList({
                 {/* 멘트는 한 줄, 넘치면 … (12-17 작성자) */}
                 {r.ment && !weekendDecided && <p className="truncate text-[12px] text-gray-600">{r.ment}</p>}
                 <p className="text-[16px] font-semibold">{r.name}</p>
-                <Tags items={recipeTags(r)} small />
+                <Tags items={recipeTags(tab === "today" ? { ...r, servings: null } : r)} small /> {/* 12-19 작성자 : 오늘 저녁은 늘 1번이라 분량 태그 뺌 (새 레시피에만 붙어 들쭉날쭉) */}
                 {/* 레시피 링크 : 앞에 책 아이콘 + "레시피 보기" (12-18 작성자 : 오른쪽 화살표 대신). 누르는 영역은 보이지 않는 after로 위아래·좌우 12px씩 넓힘(약 48px 높이) — 여백·모양은 그대로 (12-18 작성자). 알약과 사이 약 10px (12-18 작성자 : 여백 조금 더) */}
                 <Link href={`/recipes/${r.id}`} onClick={(e) => e.stopPropagation()} className="relative -mb-1 mt-1.5 inline-flex items-center gap-1 py-1 text-[12px] font-semibold text-gray-600 after:absolute after:-inset-x-3 after:-inset-y-3 after:content-['']">
                   <BookOpen size={14} strokeWidth={2} aria-hidden />

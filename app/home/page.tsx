@@ -239,7 +239,7 @@ function dayLabel(day: string | null) {
 function WeekendHint({ names, asking, partner }: { names: string[]; asking: boolean; partner: string }) {
   const chosen = names.length > 0;
   const title = chosen ? `이번 주말 ${names.join(" · ")} 만들어요` : asking ? `${josa(partner, "이", "가")} 주말 메뉴를 고르는 중이에요` : "주말에 넉넉히 만들어 둘까요?";
-  const sub = chosen ? "장보기·완료는 주말 밀프렙에서" : asking ? "같이 골라 보세요" : "한 번 만들어 3~4번 꺼내 먹어요";
+  const sub = chosen ? "장보기·완료는 주말 밀프렙에서" : asking ? "같이 골라 보세요" : "한 번 만들어 2~3번 꺼내 먹어요" /* 12-19 : 주말 레시피가 2~3번 분량 */;
   const Icon = chosen ? CalendarCheck : asking ? MessageCircle : CalendarDays;
   return (
     <Link href="/home?tab=weekend" className="press flex w-full items-center gap-3 rounded-card bg-white px-4 py-3">

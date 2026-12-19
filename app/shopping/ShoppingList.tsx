@@ -134,6 +134,12 @@ export function ShoppingEmpty({ tab }: { tab: "weekend" | "today" }) {
       </span>
       <p className="text-[15px] font-semibold">{tab === "today" ? "오늘 저녁 메뉴를 먼저 정해 주세요" : "이번 주말 메뉴를 먼저 정해 주세요"}</p>
       <p className="text-[13px] text-gray-500">정한 메뉴의 재료가 여기 모여요</p>
+      {/* 12-19 작성자 : 기록·알림 빈 화면처럼 프라이머리 중간 크기, 글자 폭 */}
+      <div className="mt-2">
+        <LinkBtn href={tab === "today" ? "/home" : "/home?tab=weekend"} size="md" fit>
+          {tab === "today" ? "오늘 저녁 고르러 가기" : "주말 메뉴 고르러 가기"}
+        </LinkBtn>
+      </div>
     </div>
   );
 }

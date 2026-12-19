@@ -106,7 +106,7 @@ async function Recipe({ id }: { id: string }) {
         </div>
         <div className="mt-5 rounded-card bg-white px-5 py-4">
           <p className="text-[15px] font-semibold">들어 있는 알레르기 : {allergens.length ? allergens.join(", ") : "없음"}</p>
-          <p className="mt-1 text-xs text-gray-500">알레르기 재료는 확인용 안내예요. 최종 확인은 직접 해 주세요</p>
+          <p className="mt-1 break-keep text-xs text-gray-500">알레르기 재료는 확인용 안내예요. 최종 확인은 직접 해 주세요</p>
         </div>
         <section className="mt-3 rounded-card bg-white p-5">
           <h2 className="flex items-baseline justify-between">
