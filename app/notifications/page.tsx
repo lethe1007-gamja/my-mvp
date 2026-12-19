@@ -6,7 +6,8 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { loadNotifs, type Notif } from "@/utils/notifications";
-import { BottomNav, Header, Screen } from "@/components/ui";
+import { BottomNav, Empty, Header, LinkBtn, Screen } from "@/components/ui";
+import { Bell } from "lucide-react";
 import MarkSeen from "./MarkSeen";
 import LoadingList from "@/components/Loading";
 
@@ -48,9 +49,15 @@ async function Body() {
     <>
       <MarkSeen />
       {n.items.length === 0 ? (
-        <p className="p-6 text-center text-sm text-gray-600">
-          새 알림이 없어요
-        </p>
+        // 빈 화면 : 공통 Empty (design.md 5장 17번, 12-19 검수)
+        <div className="p-4">
+          <Empty
+            icon={<Bell size={40} strokeWidth={1.75} />}
+            title="새 알림이 없어요"
+            desc="우리 집에서 한 일 전체는 기록에서 볼 수 있어요"
+            action={<LinkBtn href="/records">기록 보기</LinkBtn>}
+          />
+        </div>
       ) : (
         <>
           <List
@@ -63,11 +70,11 @@ async function Body() {
             items={n.items.filter((i) => !i.care)}
             seenAt={n.seenAt}
           />
+          <p className="px-4 py-3 text-xs text-gray-500">
+            우리 집에서 한 일 전체는 기록에서 볼 수 있어요
+          </p>
         </>
       )}
-      <p className="px-4 py-3 text-xs text-gray-500">
-        우리 집에서 한 일 전체는 기록에서 볼 수 있어요
-      </p>
     </>
   );
 }

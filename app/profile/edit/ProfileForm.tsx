@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { AVATARS, NICKNAMES, NICK_MAX } from "@/utils/profile";
-import { Avatar, Btn, Chip } from "@/components/ui";
+import { Avatar, Btn, Chip, Input } from "@/components/ui";
 
 export default function ProfileForm({ avatar: a0, name: n0 }: { avatar: string | null; name: string }) {
   const router = useRouter();
@@ -52,11 +52,13 @@ export default function ProfileForm({ avatar: a0, name: n0 }: { avatar: string |
               <Chip key={n} label={n} on={name === n} onClick={() => setName(n)} />
             ))}
           </div>
-          <input
+          {/* 입력칸 : 공통 Input (면만, 쓸 때 검정 테두리. design.md 5장 16번, 12-19 검수) */}
+          <Input
             value={NICKNAMES.includes(name) ? "" : name}
             onChange={(e) => setName(e.target.value.slice(0, NICK_MAX))}
             placeholder="애칭 직접 쓰기 (10자까지)"
-            className="mt-2 w-full rounded-lg border border-gray-300 p-2 text-sm"
+            aria-label="애칭 직접 쓰기"
+            className="mt-2"
           />
         </div>
         {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}

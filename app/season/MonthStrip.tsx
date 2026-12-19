@@ -24,6 +24,7 @@ export default function MonthStrip({ month }: { month: number }) {
             href={`/season?m=${n}`}
             replace
             scroll={false}
+            aria-label={`${n}월`} /* 화면 읽기 : 숫자와 "월"을 한 이름으로 (12-19 검수) */
             aria-current={on ? "true" : undefined}
             className={"press flex h-[60px] w-[56px] shrink-0 flex-col items-center justify-center gap-1 rounded-cta " + (on ? "bg-primary text-white" : "bg-white text-gray-900")}
           >

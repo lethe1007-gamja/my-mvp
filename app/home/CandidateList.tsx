@@ -708,7 +708,7 @@ function WeekendGrid({ list, picked, toggle, debug }: { list: Candidate[]; picke
               </div>
               <div className="p-3">
                 <p className="truncate text-sm font-semibold">{r.name}</p>
-                <p className="mt-0.5 text-xs text-gray-500">{[r.minutes && `${r.minutes}분`, r.freezable && "냉동 ○"].filter(Boolean).join(" · ")}</p>
+                <p className="mt-0.5 text-xs text-gray-500">{[r.minutes && `${r.minutes}분`, r.freezable && "냉동 가능"].filter(Boolean).join(" · ")}</p>
                 {/* 레시피 링크 : 앞에 책 아이콘 + "레시피 보기" (12-18 작성자 : 오른쪽 화살표 대신). 누르는 영역은 보이지 않는 after로 위아래·좌우 12px씩 넓힘(약 48px 높이) — 여백·모양은 그대로 (12-18 작성자) */}
                 <Link href={`/recipes/${r.id}`} onClick={(e) => e.stopPropagation()} className="relative -mb-1 mt-0.5 inline-flex items-center gap-1 py-1 text-[12px] font-semibold text-gray-600 after:absolute after:-inset-x-3 after:-inset-y-3 after:content-['']">
                   <BookOpen size={14} strokeWidth={2} aria-hidden />

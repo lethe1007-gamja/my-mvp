@@ -7,7 +7,7 @@ import Link from "next/link";
 import { createClient } from "@/utils/supabase/server";
 import { getMyHousehold } from "@/utils/supabase/household";
 import { callName } from "@/utils/profile";
-import { BottomNav, LinkBtn, Screen } from "@/components/ui";
+import { BottomNav, Empty, LinkBtn, Screen } from "@/components/ui";
 import LoadingList from "@/components/Loading";
 import { Ban, ChefHat, ChevronRight, Link2, ShoppingCart, SkipForward, Snowflake, ThumbsDown, ThumbsUp, Utensils, type LucideIcon } from "lucide-react";
 
@@ -190,14 +190,14 @@ async function Body({ filter, demo }: { filter: Filter; demo: boolean }) {
       </div>
 
       {days.length === 0 ? (
-        <div className="space-y-3 py-10 text-center">
-          <p className="text-sm text-gray-600">아직 기록이 없어요</p>
-          <p className="text-xs text-gray-500">메뉴를 정하고, 장보고, 만들고, 꺼내 먹으면 여기에 쌓여요</p>
-          <div className="flex justify-center pt-1">
-            <LinkBtn href="/home" secondary pill fit size="md">
-              홈으로
-            </LinkBtn>
-          </div>
+        // 빈 화면 : 공통 Empty (design.md 5장 17번, 12-19 검수. 예전 : 글자만 + 캡슐 [홈으로])
+        <div className="mt-5">
+          <Empty
+            icon={<Utensils size={40} strokeWidth={1.75} />}
+            title="아직 기록이 없어요"
+            desc="메뉴를 정하고, 장보고, 만들고, 꺼내 먹으면 여기에 쌓여요"
+            action={<LinkBtn href="/home">오늘 저녁 고르러 가기</LinkBtn>}
+          />
         </div>
       ) : (
         /* [12-17] 목록 : 날짜 묶음마다 위 구분선 + 날짜 제목(15px SemiBold) → 기록마다 흰 카드 한 장(작성자 : 레시피는 박스로). 왼쪽 회색 네모 칸 아이콘 + 메뉴 이름 + "시각 · 한 일 · 누가" + 오른쪽 › (레시피가 있으면 누름) */

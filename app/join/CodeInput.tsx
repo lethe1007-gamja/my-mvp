@@ -34,7 +34,9 @@ export default function CodeInput() {
           placeholder="K7P2QX"
           autoCapitalize="characters"
           autoComplete="off"
-          className="mt-4 w-full rounded-cta border border-gray-300 p-3 text-center text-2xl tracking-[0.4em]"
+          aria-label="초대 코드 6자리"
+          /* 면만, 쓸 때 검정 테두리 (design.md 5장 16번, 12-19 검수). Card 안이라 gray-50 면 */
+          className="mt-4 h-[60px] w-full rounded-cta bg-gray-50 px-4 text-center text-2xl tracking-[0.4em] text-gray-900 outline-none placeholder:text-gray-500 focus:ring-[1.5px] focus:ring-gray-900"
         />
         <div className="mt-3">
           <Btn type="submit" disabled={code.length !== 6}>

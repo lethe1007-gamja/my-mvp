@@ -6,6 +6,6 @@ export function recipeTags(r: RecipeInfo) {
     r.minutes ? `${r.minutes}분` : null,
     r.cookware ? `${r.cookware} ${r.cookware_count ?? 1}개` : null,
     r.servings ? `${r.servings}번 분량` : null,
-    r.freezable ? "냉동 ○" : null,
+    r.freezable ? "냉동 가능" : null, // 12-19 검수 : 기호(○) 대신 말로
   ];
 }
