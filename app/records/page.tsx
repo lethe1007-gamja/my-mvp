@@ -7,7 +7,7 @@ import Link from "next/link";
 import { createClient } from "@/utils/supabase/server";
 import { getMyHousehold } from "@/utils/supabase/household";
 import { callName } from "@/utils/profile";
-import { BottomNav, Empty, LinkBtn, Screen } from "@/components/ui";
+import { BottomNav, Empty, LinkBtn, Screen, Thumb } from "@/components/ui";
 import LoadingList from "@/components/Loading";
 import { Ban, ChefHat, ChevronRight, Link2, ShoppingCart, SkipForward, Snowflake, ThumbsDown, ThumbsUp, Utensils, type LucideIcon } from "lucide-react";
 
@@ -19,7 +19,7 @@ type Ev = {
   tab: "today" | "weekend" | null;
   amount: number | null;
   recipe_id: number | null;
-  recipes: { name: string } | null;
+  recipes: { name: string; image_url: string | null } | null;
   seats: { name: string | null; user_id: string | null; left_at: string | null } | null;
 };
 
@@ -94,16 +94,19 @@ function describe(e: Ev): { label: string; Icon: LucideIcon } {
   }
 }
 
+// 예시 기록의 레시피 사진 (실제 DB 값과 같게, 개발 확인용)
+const DEMO_IMG: Record<number, string | null> = { 43: "/thumbs/recipe-43.webp", 23: "/thumbs/recipe-23.webp" };
+
 // 화면 확인용 예시 기록 (개발 서버에서 ?demo=1 일 때만, 배포에서는 안 씀)
 function demoEvents(): Ev[] {
   const at = (dayAgo: number, h: number, m: number) => new Date(Date.now() - dayAgo * DAY - (new Date().getUTCHours() + 9 - h) * 3600000 - m * 60000).toISOString();
   const me = { name: null, user_id: "me", left_at: null };
   const you = { name: "지민", user_id: "you", left_at: null };
   return [
-    { id: 1, at: at(0, 19, 10), type: "ate", tab: "today", amount: 1, recipe_id: 43, recipes: { name: "알밤 카레" }, seats: me },
-    { id: 2, at: at(0, 18, 40), type: "tonight_decided", tab: "today", amount: null, recipe_id: 23, recipes: { name: "팥스프" }, seats: you },
-    { id: 3, at: at(1, 20, 5), type: "rated_like", tab: "weekend", amount: null, recipe_id: 43, recipes: { name: "알밤 카레" }, seats: me },
-    { id: 4, at: at(3, 15, 30), type: "prep_done", tab: "weekend", amount: 4, recipe_id: 43, recipes: { name: "알밤 카레" }, seats: you },
+    { id: 1, at: at(0, 19, 10), type: "ate", tab: "today", amount: 1, recipe_id: 43, recipes: { name: "알밤 카레", image_url: DEMO_IMG[43] }, seats: me },
+    { id: 2, at: at(0, 18, 40), type: "tonight_decided", tab: "today", amount: null, recipe_id: 23, recipes: { name: "팥스프", image_url: DEMO_IMG[23] }, seats: you },
+    { id: 3, at: at(1, 20, 5), type: "rated_like", tab: "weekend", amount: null, recipe_id: 43, recipes: { name: "알밤 카레", image_url: DEMO_IMG[43] }, seats: me },
+    { id: 4, at: at(3, 15, 30), type: "prep_done", tab: "weekend", amount: 4, recipe_id: 43, recipes: { name: "알밤 카레", image_url: DEMO_IMG[43] }, seats: you },
     { id: 5, at: at(3, 11, 0), type: "shopping_done", tab: "weekend", amount: null, recipe_id: null, recipes: null, seats: me },
   ];
 }
@@ -113,7 +116,7 @@ async function Body({ filter, demo }: { filter: Filter; demo: boolean }) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("events")
-    .select("id, at, type, tab, amount, recipe_id, recipes(name), seats(name, user_id, left_at)")
+    .select("id, at, type, tab, amount, recipe_id, recipes(name, image_url), seats(name, user_id, left_at)")
     .order("at", { ascending: false })
     .limit(LIMIT);
   const all = demo ? demoEvents() : ((data ?? []) as unknown as Ev[]);
@@ -215,9 +218,14 @@ async function Body({ filter, demo }: { filter: Filter; demo: boolean }) {
                 const by = who(e);
                 const inner = (
                   <>
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-gray-100 text-gray-900" aria-hidden>
-                      <Icon size={22} strokeWidth={1.75} />
-                    </span>
+                    {/* 12-19 작성자 : 레시피 기록은 아이콘 대신 레시피 썸네일 (한 일은 아래 글자로). 사진이 없거나 장보기처럼 레시피가 없으면 아이콘 */}
+                    {e.recipes?.image_url ? (
+                      <Thumb src={e.recipes.image_url} name="" size="h-12 w-12" />
+                    ) : (
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-gray-100 text-gray-900" aria-hidden>
+                        <Icon size={22} strokeWidth={1.75} />
+                      </span>
+                    )}
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">{e.recipes?.name ?? (e.type === "shopping_done" ? "이번 주말 장보기" : "주말 밀프렙")}</p>
                       <p className="mt-0.5 truncate text-xs text-gray-500">

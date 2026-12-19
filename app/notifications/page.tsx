@@ -7,11 +7,11 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { loadNotifs, type Notif } from "@/utils/notifications";
 import { BottomNav, Empty, Header, LinkBtn, Screen } from "@/components/ui";
-import { Bell } from "lucide-react";
+import { Bell, ChevronRight } from "lucide-react";
 import MarkSeen from "./MarkSeen";
 import LoadingList from "@/components/Loading";
 
-export default function Page() {
+export default function Page({ searchParams }: PageProps<"/notifications">) {
   return (
     <Screen>
       <Header title="알림" backHref="/home" />
@@ -21,7 +21,9 @@ export default function Page() {
             <LoadingList className="p-4" />
           }
         >
-          <Body />
+          {searchParams.then((sp) => (
+            <Body demo={process.env.NODE_ENV !== "production" && sp.demo === "1"} />
+          ))}
         </Suspense>
       </div>
       <BottomNav />
@@ -41,13 +43,29 @@ function ago(at: string) {
 // 이번에 처음 보는 알림 (열기 전 기준. 열면 읽음이 되지만 이 화면에선 빨간 점으로 남겨 둠)
 const isNew = (at: string, seenAt: string | null) => !seenAt || at > seenAt;
 
-async function Body() {
+// 화면 확인용 예시 알림 (개발 서버에서 ?demo=1 일 때만, 배포에서는 안 씀). 문구는 utils/notifications.ts와 같은 틀
+function demoNotifs(): { items: Notif[]; seenAt: string } {
+  const ago = (h: number) => new Date(Date.now() - h * 3600000).toISOString();
+  return {
+    seenAt: ago(5), // 5시간 전에 마지막으로 봄 → 그 뒤 알림만 빨간 점
+    items: [
+      { key: "d1", at: ago(1), text: "주말 밀프렙 물어본 지 하루, 아직 답이 없어요 · 링크 다시 보내기", href: "/home?tab=weekend", care: true },
+      { key: "d2", at: ago(30), text: "돈육된장찌개 냉동 보관 3일 남았어요 · 2번 남음", href: "/home", care: true },
+      { key: "d3", at: ago(0.3), text: "지민이 답했어요 · 도토리온국수, 버섯순두부찌개", href: "/home" },
+      { key: "d4", at: ago(3), text: "지민이 오늘 저녁 메뉴를 물어봤어요", href: "/home" },
+      { key: "d5", at: ago(26), text: "지민이 주말 메뉴를 정했어요 · 시금치된장전골, 과일갈비찜", href: "/home?tab=weekend" },
+      { key: "d6", at: ago(72), text: "지민이 레시피를 공유했어요 · 무사골 곰탕", href: "/recipes/454" },
+    ],
+  };
+}
+
+async function Body({ demo }: { demo: boolean }) {
   await connection();
-  const n = await loadNotifs(await createClient());
+  const n = demo ? demoNotifs() : await loadNotifs(await createClient());
   if (!n) redirect("/login");
   return (
     <>
-      <MarkSeen />
+      {!demo && <MarkSeen />}
       {n.items.length === 0 ? (
         // 빈 화면 : 공통 Empty (design.md 5장 17번, 12-19 검수)
         <div className="p-4">
@@ -55,11 +73,11 @@ async function Body() {
             icon={<Bell size={40} strokeWidth={1.75} />}
             title="새 알림이 없어요"
             desc="우리 집에서 한 일 전체는 기록에서 볼 수 있어요"
-            action={<LinkBtn href="/records">기록 보기</LinkBtn>}
+            action={<LinkBtn href="/records" size="md" fit>기록 보기</LinkBtn>} /* 12-19 작성자 : 기록 빈 화면 버튼과 같은 모양 (프라이머리 · 중간 크기 · 글자 폭 가운데) */
           />
         </div>
       ) : (
-        <>
+        <div className="space-y-6 px-4 pb-4 pt-4">
           <List
             title="챙길 것"
             items={n.items.filter((i) => i.care)}
@@ -70,15 +88,16 @@ async function Body() {
             items={n.items.filter((i) => !i.care)}
             seenAt={n.seenAt}
           />
-          <p className="px-4 py-3 text-xs text-gray-500">
-            우리 집에서 한 일 전체는 기록에서 볼 수 있어요
-          </p>
-        </>
+          <Link href="/records" className="press mx-2 flex items-center justify-center gap-0.5 border-t border-gray-200 pt-5 text-[13px] text-gray-600">
+            우리 집에서 한 일 전체는 기록에서 볼 수 있어요 <ChevronRight size={16} aria-hidden />
+          </Link>
+        </div>
       )}
     </>
   );
 }
 
+// 12-19 작성자 : 카드 없이 회색 바탕 위에 바로. 기록 화면과 같은 글자 크기(묶음 제목 15px SemiBold) · 회색 구분선 · 좌우 24px
 function List({
   title,
   items,
@@ -90,27 +109,24 @@ function List({
 }) {
   if (items.length === 0) return null;
   return (
-    <section>
-      <p className="px-4 pb-1 pt-4 text-xs font-semibold text-gray-600">
-        {title}
-      </p>
-      <ul className="divide-y divide-gray-200">
-        {items.map((i) => (
-          <li key={i.key}>
-            <Link href={i.href} className="flex items-start gap-3 px-4 py-3">
-              <span
-                className={
-                  "mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full " +
-                  (isNew(i.at, seenAt) ? "bg-error" : "bg-gray-300")
-                }
-              />
-              <span className="min-w-0 flex-1 text-sm">{i.text}</span>
-              <span className="shrink-0 text-xs text-gray-500">
-                {ago(i.at)}
-              </span>
-            </Link>
-          </li>
-        ))}
+    <section className="mx-2 border-t border-gray-200 pt-6 first:border-t-0 first:pt-2">
+      <p className="text-[15px] font-semibold">{title}</p>
+      <ul className="mt-1 divide-y divide-gray-200">
+        {items.map((i) => {
+          const fresh = isNew(i.at, seenAt);
+          return (
+            <li key={i.key}>
+              <Link href={i.href} className="press flex items-start gap-3 py-3.5">
+                <span
+                  aria-label={fresh ? "새 알림" : undefined}
+                  className={"mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full " + (fresh ? "bg-error" : "bg-gray-300")}
+                />
+                <span className={"min-w-0 flex-1 text-sm leading-[1.5] " + (fresh ? "font-semibold text-gray-900" : "text-gray-600")}>{i.text}</span>
+                <span className="shrink-0 pt-px text-xs text-gray-500">{ago(i.at)}</span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
