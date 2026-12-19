@@ -231,17 +231,41 @@ main > [data-header] ~ .overflow-y-auto::before {
   border-color: var(--gray-300);
 }
 
-/* 로그인 화면 음식 그림 5장 반복 (2026-12-18 작성자 요청)
-   한 장당 3초, 다음 그림이 1초 동안 겹치며 나타남 : 아래에서 16px 올라오며 또렷해지고, 앞 그림은 그 자리에서 흐려짐. ease-in-out
-   15초 = 5장 × 3초. 그림마다 시작을 3초씩 늦춤 (components/LoginDishes.tsx) */
-@keyframes dish-cycle {
-  0% { opacity: 0; transform: translateY(16px); }
-  6.667% { opacity: 1; transform: translateY(0); }
-  20% { opacity: 1; transform: translateY(0); }
-  26.667% { opacity: 0; transform: translateY(0); }
-  100% { opacity: 0; transform: translateY(0); }
+/* 로그인 화면 음식 그림 5장 반복 (2026-12-18 작성자 요청, 12-19 움직임 바꿈 : 시안 A "접시 내려놓기 + 김 + 숨쉬기")
+   15초 = 5장 × 3초, 그림마다 시작을 3초씩 늦춤 (components/LoginDishes.tsx). 1초 = 6.667%
+   접시 : 0~1초 살짝 기울고(-6°) 큰(1.07배) 상태에서 제자리로 내려앉음(튕김 없는 곡선, 시트와 같음)
+          → 1~3초 1.00 → 1.03배 아주 느린 숨쉬기 → 3~4초 살짝 작아지며 흐려짐. 아래 그림자는 닿는 순간 옆으로 퍼짐
+   김 : 따뜻한 메뉴(된장찌개·갈비찜·쌀국수)만, 접시가 놓이고 0.4초 뒤부터 세 줄이 흔들리며 피어오름 (12-19 작성자 : 시안보다 옅고 짧게) */
+@keyframes plate-land {
+  0%      { opacity: 0; transform: translateY(-14px) scale(1.07) rotate(-6deg); animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  6.667%  { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); animation-timing-function: ease-in-out; }
+  20%     { opacity: 1; transform: translateY(0) scale(1.03) rotate(0deg); animation-timing-function: ease-in; }
+  26.667% { opacity: 0; transform: translateY(0) scale(0.98) rotate(0deg); }
+  100%    { opacity: 0; transform: translateY(0) scale(0.98) rotate(0deg); }
 }
-/* 동작 줄이기 설정 : 올라오지 않고 서서히 바뀌기만 (12-18, apple-design) */
+@keyframes plate-shadow {
+  0%      { opacity: 0; transform: translateX(-50%) scaleX(0.55); animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  6.667%  { opacity: 1; transform: translateX(-50%) scaleX(1); }
+  20%     { opacity: 1; transform: translateX(-50%) scaleX(1.03); }
+  26.667% { opacity: 0; transform: translateX(-50%) scaleX(0.98); }
+  100%    { opacity: 0; transform: translateX(-50%) scaleX(0.98); }
+}
+@keyframes steam-window {
+  0%, 9.333% { opacity: 0; }
+  14%        { opacity: 1; }
+  20%        { opacity: 1; }
+  25%, 100%  { opacity: 0; }
+}
+@keyframes steam-rise {
+  0%   { opacity: 0; transform: translateY(8px) scaleY(0.75); }
+  30%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-14px) scaleY(1.08); }
+}
+.login-dish { opacity: 0; animation: plate-land 15s infinite both; }
+.login-dish-shadow { opacity: 0; animation: plate-shadow 15s infinite both; }
+.login-steam { opacity: 0; animation: steam-window 15s infinite both; }
+.login-wisp { opacity: 0; animation: steam-rise 2.4s ease-out infinite; transform-origin: 50% 100%; }
+/* 동작 줄이기 설정 : 기울거나 내려앉지 않고 서서히 바뀌기만, 김·그림자 없음 (12-18, apple-design) */
 @keyframes dish-fade {
   0% { opacity: 0; }
   6.667% { opacity: 1; }
@@ -249,10 +273,7 @@ main > [data-header] ~ .overflow-y-auto::before {
   26.667% { opacity: 0; }
   100% { opacity: 0; }
 }
-.login-dish {
-  opacity: 0;
-  animation: dish-cycle 15s ease-in-out infinite both;
-}
 @media (prefers-reduced-motion: reduce) {
   .login-dish { animation-name: dish-fade; }
+  .login-dish-shadow, .login-steam { display: none; }
 }
