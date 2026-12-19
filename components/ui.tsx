@@ -299,7 +299,7 @@ export function Empty({ icon, title, desc, action, tone }: { icon?: ReactNode; t
     <div className="flex flex-col items-center rounded-card bg-white px-5 py-8 text-center">
       {icon && <div className={"mb-3 flex h-12 w-12 items-center justify-center " + (tone === "error" ? "text-error" : "text-gray-900")}>{icon}</div>}
       <p className="text-[18px] font-bold leading-[1.3]">{title}</p>
-      {desc && <p className="mt-1 text-[15px] text-gray-600">{desc}</p>}
+      {desc && <p className="mt-1 whitespace-pre-line text-[15px] text-gray-600">{desc}</p>} {/* desc 안 \n은 줄바꿈 (12-19) */}
       {action && <div className="mt-5 w-full">{action}</div>}
     </div>
   );
