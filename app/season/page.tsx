@@ -167,7 +167,8 @@ async function Body({ month: m0, ing }: { month: number; ing: number }) {
             );
           })
         )}
-        <p className="break-keep text-xs text-gray-500">알레르기 재료는 확인용 안내예요. 최종 확인은 직접 해 주세요</p>
+        {/* 마지막 카드와 안내 사이 32px (12-20 작성자 : 2배로) */}
+        <p className="!mt-8 break-keep text-xs text-gray-500">알레르기 재료는 확인용 안내예요. 최종 확인은 직접 해 주세요</p>
         <p className="text-xs text-gray-500">출처 : 농촌진흥청 국립식량과학원 농식품 올바로 「이달의 식재료」 · 해양수산부 「이달의 수산물」</p>
       </div>
     </>
