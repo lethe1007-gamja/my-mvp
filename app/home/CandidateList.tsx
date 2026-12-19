@@ -706,7 +706,8 @@ function WeekendGrid({ list, picked, toggle, debug }: { list: Candidate[]; picke
                   <Check size={16} aria-hidden />
                 </span>
               </div>
-              <div className="p-3">
+              {/* 사진과 이름 사이 여백 없음 (12-19 작성자) */}
+              <div className="px-3 pb-3">
                 <p className="truncate text-sm font-semibold">{r.name}</p>
                 <p className="mt-0.5 text-xs text-gray-500">{[r.minutes && `${r.minutes}분`, r.servings && `${r.servings}번 분량`].filter(Boolean).join(" · ") /* 12-19 작성자 : 분량을 카드에서 바로 (주말 22개 모두 2~3번), "냉동 가능"은 뺌 (밀프렙은 원래 얼려 두는 메뉴라) */}</p>
                 {/* 레시피 링크 : 앞에 책 아이콘 + "레시피 보기" (12-18 작성자 : 오른쪽 화살표 대신). 누르는 영역은 보이지 않는 after로 위아래·좌우 12px씩 넓힘(약 48px 높이) — 여백·모양은 그대로 (12-18 작성자) */}
