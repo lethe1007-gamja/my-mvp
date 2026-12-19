@@ -92,7 +92,7 @@ function ments(w: Why, who: (id: string) => string): string[] {
         `${w.month}월이라 더 맛있는`,
       ];
     case "base":
-      // 기본 멘트 : 다른 이유가 없을 때 (2026-12-10 작성자 결정으로 넣음). N번 = 인분 ÷ 2 (1번 = 두 사람이 한 번 먹는 양)
+      // 기본 멘트 : 다른 이유가 없을 때 (2026-12-10 작성자 결정으로 넣음). N번 = recipes.servings (1번 = 두 사람이 한 번 먹는 양)
       if (w.tab === "today") return ["오늘 저녁으로 딱 좋은"];
       return [
         ...(w.times && w.times >= 2 ? [`한 번 만들면 ${w.times}번 먹는`] : []),
@@ -359,7 +359,7 @@ export async function scoreAndMent(
       const base: Why = {
         k: "base",
         tab: kind,
-        times: x.row.servings ? Math.floor(x.row.servings / 2) : null,
+        times: x.row.servings ?? null, // servings는 이미 "번" (DB 칸 설명 : 1번 = 두 사람이 함께 한 번). 12-19 : 2로 나누던 것 고침
       };
       const whys = [...x.whys, base].sort(
         (a, b) => ORDER.indexOf(a.k) - ORDER.indexOf(b.k),
