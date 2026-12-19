@@ -15,7 +15,8 @@ export type Notif = {
   text: string;
   href: string;
   care?: boolean;
-  action?: string; // 줄 아래 작은 터셔리 버튼 글자 (12-19, 예 : "링크 다시 보내기"). 누르면 줄과 같은 곳(href)으로
+  action?: string; // 줄 아래 작은 터셔리 버튼 글자 (12-19, 예 : "링크 다시 보내기")
+  share?: { path: string; text: string }; // action을 누르면 이 링크로 휴대폰 공유 창 (없으면 복사). path는 /ask/토큰
 };
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -86,6 +87,7 @@ export async function loadNotifs(
   const ids = [
     ...new Set([
       ...(asks ?? []).flatMap((a) => (a.answer_liked ?? []) as number[]),
+      ...(asks ?? []).flatMap((a) => (a.recipe_ids ?? []) as number[]), // 답 없는 물어보기를 다시 보낼 때 문구 (12-19)
       ...(shares ?? []).flatMap((s) => s.recipe_ids as number[]),
     ]),
   ];
@@ -214,6 +216,10 @@ export async function loadNotifs(
       at: new Date(due).toISOString(),
       text: `${TAB_NAME[tab]} 물어본 지 ${tab === "today" ? "2시간" : "하루"}, 아직 답이 없어요`,
       action: "링크 다시 보내기",
+      share: {
+        path: `/ask/${a.token}`,
+        text: `${tab === "weekend" ? "이번 주말 뭐 만들까?" : "오늘 저녁 뭐 먹을까?"} ${((a.recipe_ids ?? []) as number[]).map(nameOf).join(", ")} 중에 골라 줘`,
+      },
       href: tab === "weekend" ? "/home?tab=weekend" : "/home",
       care: true,
     });

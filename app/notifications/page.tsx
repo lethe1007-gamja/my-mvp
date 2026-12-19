@@ -9,6 +9,7 @@ import { loadNotifs, type Notif } from "@/utils/notifications";
 import { BottomNav, Empty, Header, LinkBtn, Screen } from "@/components/ui";
 import { Bell, ChevronRight } from "lucide-react";
 import MarkSeen from "./MarkSeen";
+import ShareAgain from "./ShareAgain";
 import LoadingList from "@/components/Loading";
 
 export default function Page({ searchParams }: PageProps<"/notifications">) {
@@ -49,7 +50,7 @@ function demoNotifs(): { items: Notif[]; seenAt: string } {
   return {
     seenAt: ago(5), // 5시간 전에 마지막으로 봄 → 그 뒤 알림만 빨간 점
     items: [
-      { key: "d1", at: ago(1), text: "주말 밀프렙 물어본 지 하루, 아직 답이 없어요", action: "링크 다시 보내기", href: "/home?tab=weekend", care: true },
+      { key: "d1", at: ago(1), text: "주말 밀프렙 물어본 지 하루, 아직 답이 없어요", action: "링크 다시 보내기", share: { path: "/ask/demo", text: "이번 주말 뭐 만들까? 시금치된장전골, 과일갈비찜 중에 골라 줘" }, href: "/home?tab=weekend", care: true },
       { key: "d2", at: ago(30), text: "돈육된장찌개 냉동 보관 3일 남았어요 · 2번 남음", href: "/home", care: true },
       { key: "d3", at: ago(0.3), text: "지민이 답했어요 · 도토리온국수, 버섯순두부찌개", href: "/home" },
       { key: "d4", at: ago(3), text: "지민이 오늘 저녁 메뉴를 물어봤어요", href: "/home" },
@@ -121,7 +122,7 @@ function List({
           const fresh = isNew(i.at, seenAt);
           return (
             <li key={i.key}>
-              <Link href={i.href} className="press flex items-start gap-3 py-3.5">
+              <Link href={i.href} className={"press flex items-start gap-3 " + (i.action ? "pb-2 pt-3.5" : "py-3.5")}>
                 <span
                   aria-label={fresh ? "새 알림" : undefined}
                   className={"mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full " + (fresh ? "bg-brand" : "bg-gray-300")} // 12-19 작성자 : 새 알림 점은 프라이머리 주황
@@ -130,13 +131,15 @@ function List({
                 <span className={"min-w-0 flex-1 break-keep text-sm leading-[1.5] " + (fresh ? "font-semibold text-gray-900" : "text-gray-600")}>
                   {head(i.text)}
                   {tail(i.text) && <span className="block">{tail(i.text)}</span>}
-                  {/* 12-19 작성자 : 할 일은 작은 터셔리 버튼 모양 (흰 면 · 굵은 검정 글자 · 높이 32px · 모서리 10px). 줄 전체가 링크라 버튼은 모양만 */}
-                  {i.action && (
-                    <span className="mt-2 flex h-8 w-fit items-center rounded-[10px] bg-white px-3 text-[13px] font-semibold text-gray-900">{i.action}</span>
-                  )}
                 </span>
                 <span className="shrink-0 pt-px text-xs text-gray-500">{ago(i.at)}</span>
               </Link>
+              {/* 할 일 버튼 : 링크 밖에 따로 (링크 안에 버튼을 넣지 않음). 글과 왼쪽 끝을 맞춤(점 6px + 사이 12px) */}
+              {i.action && (
+                <div className="pb-3.5 pl-[18px]">
+                  {i.share ? <ShareAgain label={i.action} path={i.share.path} text={i.share.text} /> : null}
+                </div>
+              )}
             </li>
           );
         })}
