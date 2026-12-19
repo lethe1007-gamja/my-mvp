@@ -28,15 +28,16 @@
   }
 }
 
-/* 틀 없이 넓게 볼 화면 (랜딩·drafts·wireframe) : 그 화면 안에 data-no-frame 이 있으면 틀을 풂 */
+/* 틀 없이 넓게 볼 화면 (랜딩·drafts·wireframe) : 그 화면 안에 data-no-frame 이 있으면 틀을 풂
+   - 다른 화면으로 넘어가도 Next가 이전 화면을 숨긴 채(style display:none) 남겨 두므로, 숨겨진 표시는 빼고 셈 (12-19 랜딩 → 로그인 틀 안 나오던 문제) */
 @media (min-width: 768px) {
-  .app-frame-bg:has([data-no-frame]) {
+  .app-frame-bg:has([data-no-frame]:not([style*="none"])) {
     display: block;
     min-height: 0;
     padding: 0;
     background: none;
   }
-  .app-frame:has([data-no-frame]) {
+  .app-frame:has([data-no-frame]:not([style*="none"])) {
     width: auto;
     height: auto;
     overflow: visible;
@@ -46,7 +47,7 @@
     transform: none;
     box-shadow: none;
   }
-  .app-frame:has([data-no-frame]) .h-dvh {
+  .app-frame:has([data-no-frame]:not([style*="none"])) .h-dvh {
     height: 100dvh;
   }
 }
