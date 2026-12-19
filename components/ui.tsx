@@ -300,7 +300,7 @@ export function Empty({ icon, title, desc, action, tone }: { icon?: ReactNode; t
       {icon && <div className={"mb-3 flex h-12 w-12 items-center justify-center " + (tone === "error" ? "text-error" : "text-gray-900")}>{icon}</div>}
       <p className="text-[18px] font-bold leading-[1.3]">{title}</p>
       {desc && <p className="mt-1 whitespace-pre-line text-[15px] text-gray-600">{desc}</p>} {/* desc 안 \n은 줄바꿈 (12-19) */}
-      {action && <div className="mt-5 w-full">{action}</div>}
+      {action && <div className="mt-5 flex w-full justify-center">{action}</div>} {/* 가득 찬 버튼은 그대로 꽉, fit 버튼은 가운데 (12-19) */}
     </div>
   );
 }

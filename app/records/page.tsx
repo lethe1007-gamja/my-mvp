@@ -201,7 +201,7 @@ async function Body({ filter, demo }: { filter: Filter; demo: boolean }) {
             icon={<Utensils size={40} strokeWidth={1.75} />}
             title="아직 기록이 없어요"
             desc={"메뉴를 정하고, 장보고, 만들고,\n꺼내 먹으면 여기에 쌓여요"} /* 12-19 작성자 : "꺼내 먹으면" 앞에서 줄바꿈 */
-            action={<LinkBtn href="/home">오늘 저녁 고르러 가기</LinkBtn>}
+            action={<LinkBtn href="/home" size="md" fit>오늘 저녁 고르러 가기</LinkBtn>} /* 12-19 작성자 : 프라이머리 색 · 중간 크기, 글자 폭에 맞춰 가운데 */
           />
         </div>
       ) : (
