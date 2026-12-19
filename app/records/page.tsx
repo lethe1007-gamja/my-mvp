@@ -47,6 +47,12 @@ function twoWeeksAgo() {
   return Date.now() - 14 * DAY;
 }
 
+// "오늘"·"어제" 날짜 키 (12-17). 화면 함수 밖에서 지금 시각을 읽음 (react-hooks/purity : 그리는 중에 Date.now 금지, twoWeeksAgo와 같은 방식)
+function nearDays() {
+  const now = Date.now();
+  return { todayKey: kst(new Date(now).toISOString()).day, yestKey: kst(new Date(now - DAY).toISOString()).day };
+}
+
 // 한국 시간으로 날짜·시각 나누기 (B1)
 function kst(iso: string) {
   const d = new Date(new Date(iso).getTime() + 9 * 60 * 60 * 1000);
@@ -137,8 +143,7 @@ async function Body({ filter, demo }: { filter: Filter; demo: boolean }) {
     else days.push({ label, rows: [e] });
   }
   // 가까운 날은 "오늘" · "어제"를 앞에 (12-17)
-  const todayKey = kst(new Date().toISOString()).day;
-  const yestKey = kst(new Date(Date.now() - DAY).toISOString()).day;
+  const { todayKey, yestKey } = nearDays();
   const dayName = (d: { label: string; rows: Ev[] }) => {
     const k = kst(d.rows[0].at).day;
     return k === todayKey ? `오늘 · ${d.label}` : k === yestKey ? `어제 · ${d.label}` : d.label;
