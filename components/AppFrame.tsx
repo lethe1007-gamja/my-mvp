@@ -2,7 +2,7 @@
 // - 모바일 서비스라서, PC 넓은 화면에서 늘어나 보이지 않게
 // - 폭 768px 이상에서만 틀이 생김(app-frame.css). 휴대폰에서는 원래 화면 그대로 (상태 표시줄·홈 막대도 숨김)
 // - 틀 위쪽 : 다이내믹 아일랜드 + 지금 시각(StatusClock) · 안테나·와이파이·배터리 (안테나 등은 보기용 그림, 실제 값 아님. 통신사 표시는 12-19 작성자 요청으로 뺌)
-// - 랜딩(/)과 디자인 확인용 화면(/drafts, /wireframe)은 틀 없이 넓게 : 그 화면 맨 바깥에 data-no-frame 을 붙이면 CSS가 틀을 풂
+// - 랜딩(/landing)과 디자인 확인용 화면(/drafts, /wireframe)은 틀 없이 넓게 : 그 화면 맨 바깥에 data-no-frame 을 붙이면 CSS가 틀을 풂
 //   (주소를 읽어 고르면 미리 만들어 두는 화면이 빌드에서 막혀서, 12-19 배포 실패 → CSS 방식으로 바꿈)
 import type { ReactNode } from "react";
 import "./app-frame.css";
