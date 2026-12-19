@@ -45,13 +45,14 @@ export default function Landing() {
       <section className="relative h-[45svh] min-h-[380px] overflow-hidden bg-gray-900 text-white"> {/* 높이 : 화면의 절반 (12-19 작성자, 86% → 50% → 45%) */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/landing/hero.webp" alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-[50%_45%]" /> {/* 식탁과 두 사람 손이 가운데 오게 */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/20" />
+        {/* 덮개 : 휴대폰은 사진 위 글자가 차지하는 자리가 넓어서 더 진하게 (12-19 작성자), PC는 그대로 */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/30 md:from-black/75 md:via-black/35 md:to-black/20" />
         <div className="relative mx-auto flex h-full max-w-[1040px] flex-col px-6 pb-10 pt-7 md:pb-14 md:pt-10">
           <h1>
             <Wordmark size={26} ink="#FFFFFF" />
           </h1>
           <div className="mt-auto">
-            <p className="break-keep text-[30px] font-bold leading-[1.25] tracking-[-0.03em] md:text-[48px]">
+            <p className="break-keep text-[30px] font-bold leading-[1.25] tracking-[-0.03em] [text-shadow:0_1px_12px_rgba(0,0,0,0.35)] md:text-[48px]">
               퇴근길 &ldquo;오늘 뭐 먹지?&rdquo;
               <br />
               복잡한 고민은

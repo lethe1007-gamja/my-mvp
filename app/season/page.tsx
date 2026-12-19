@@ -29,7 +29,7 @@ type Seasonal = {
 };
 
 const CATEGORIES = ["채소·고기", "수산물", "과일"] as const;
-const KIND_LABEL: Record<string, string> = { today: "오늘 저녁", weekend: "주말 밀프렙", seasonal: "제철 원문" };
+const KIND_LABEL: Record<string, string> = { today: "오늘 저녁", weekend: "주말 밀프렙", seasonal: "제철 레시피" }; // 12-19 작성자 : "원문" 같은 관리용 표현 뺌
 
 export default function Page({ searchParams }: PageProps<"/season">) {
   return (
@@ -220,8 +220,8 @@ function IngredientRecipes({ row, month, recipes, pending }: { row: Seasonal; mo
           </div>
         ))}
         {recipes.length === 0 && pending.length === 0 && <p className="rounded-card bg-white px-5 py-6 text-center text-[13px] text-gray-500">이 재료로 만드는 레시피를 준비하고 있어요</p>}
-        {/* 원문 안내는 제철 원문 레시피가 있을 때만 (12-18) */}
-        {(recipes.some((r) => r.kind === "seasonal") || pending.length > 0) && <p className="px-1 pt-2 text-[12px] text-gray-500">제철 원문 레시피는 고치지 않고 원문 그대로 보여 드려요 · 출처는 레시피 화면 맨 아래에 있어요</p>}
+        {/* 출처 안내는 제철 레시피가 있을 때만 (12-18). 12-19 작성자 : "원문 그대로" 같은 관리용 설명은 빼고 짧게 */}
+        {(recipes.some((r) => r.kind === "seasonal") || pending.length > 0) && <p className="px-1 pt-2 text-[12px] text-gray-500">레시피 출처는 각 레시피 화면 맨 아래에 있어요</p>}
       </div>
     </>
   );
