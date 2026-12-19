@@ -182,6 +182,8 @@ const toCard = (r: Row) => ({
   freezable: r.freezable,
 });
 
+export const TODAY_MAX_MINUTES = 60;
+
 // me : 내 자리 id (멘트 "내가 좋아했던" / "{이름}님이 좋아했던"을 가리려고)
 export async function candidates(
   supabase: SupabaseClient,
@@ -196,9 +198,12 @@ export async function candidates(
     filtered(supabase, seats, [kind], { guest, cooldown: kind, pre }),
     loadScoreData(supabase, kind, guest, pre),
   ]);
+  // 오늘 저녁은 60분 넘는 메뉴를 목록에서 뺌 (12-19 작성자 "60분 넘는 메뉴 빼기"). 30분 넘음 −3점은 그대로 (31~60분은 뒤로만)
+  // 빠진 메뉴(샐러드돈가스 110분 등)는 랜덤메뉴·제철·레시피 상세에서는 그대로 보임
+  const rows = kind === "today" ? passed.filter((r) => r.minutes === null || r.minutes <= TODAY_MAX_MINUTES) : passed;
   const scored: Scored[] = await scoreAndMent({
     data,
-    rows: passed,
+    rows,
     rated,
     seats,
     kind,
