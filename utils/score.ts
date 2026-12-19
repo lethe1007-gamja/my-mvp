@@ -4,6 +4,7 @@
 //   날씨 +3 (오늘 저녁만, 2026-12-10 작성자 결정) : 비·눈·추운 날(5도 이하) → 따뜻한 국물, 27도 이상 → 차가운 메뉴
 //   절기 당일 +3 (주말 탭은 그 주에 절기가 있으면), 제철 재료 +2, 남은 재료 잇기 +2 (오늘 저녁 : 이번 주말 메뉴와 주재료가 겹침)
 //   인기 1~10위 +1 (테스트 초반, 최근 7일 스크랩 5번 이상), 월요일 20분 이하 +1 (금요일은 기준이 없어 뺌, 2026-12-10)
+//   오늘 저녁만 : 30분 넘음 −3, 냄비·팬 2개 이상 −2 (12-19)
 //   안 고름 −1 (최근 2주 물어보기에서 상대가 안 고름 [가정 : 기간]), 어제와 겹침 −2 (어제 정한 오늘 저녁과 조리 방식·주재료가 같음)
 // 냉동실 먼저 : 꺼내 먹기 카드가 목록과 따로 있어서 점수 대신 카드 순서(오래 담아 둔 것 먼저)로 지킴
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -318,6 +319,12 @@ export async function scoreAndMent(
     if (popularIds.has(r.id)) add(1, "인기", { k: "popular" });
     if (kind === "today" && isMonday && r.minutes !== null && r.minutes <= 20)
       add(1, "월요일", { k: "monday", minutes: r.minutes });
+    // 오늘 저녁 약속("30분, 냄비나 팬 하나면") 밖 : 보이되 아래로 (12-19 작성자 결정 "점수로 뒤로 보내기")
+    // −3은 날씨 +3과 맞섬 → 기준 안 국물 메뉴가 기준 밖 국물 메뉴보다 늘 위. 좋아하는 메뉴(+3·+5)는 그래도 올라올 수 있음 [가정 : 숫자는 테스트하며 조정]
+    if (kind === "today") {
+      if (r.minutes !== null && r.minutes > 30) add(-3, "30분 넘음");
+      if (r.cookware_count !== null && r.cookware_count >= 2) add(-2, "냄비·팬 2개");
+    }
     if (notChosen.has(r.id)) add(-1, "안 고름");
     if (
       yRecipes.some(
