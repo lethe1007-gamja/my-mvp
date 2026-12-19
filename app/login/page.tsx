@@ -28,7 +28,7 @@ export default function LoginPage() {
               주말엔 넉넉하게
             </p>
             <p className="text-sm text-gray-600">
-              두 사람 입맛에 맞춘 저녁 메뉴
+              내 입맛에 맞춘 저녁 메뉴 추천
             </p>
           </div>
         </div>

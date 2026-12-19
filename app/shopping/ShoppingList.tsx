@@ -114,7 +114,7 @@ export default function ShoppingList({ tab, lines, menus, inSheet, onClose }: { 
       )}
 
       {error && <p className="rounded-lg bg-error-soft p-2 text-xs text-error">{error}</p>}
-      <p className="text-[13px] text-gray-500">같은 재료는 합쳐서 보여요 · 체크는 두 사람이 같이 봐요</p>
+      <p className="text-[13px] text-gray-500">같은 재료는 합쳐서 보여요 · 짝꿍이 있으면 체크를 같이 봐요</p>
       {/* 맨 아래 [장보기 완료] : 시트는 닫기, 화면은 홈으로 (12-18 작성자 요청) */}
       {inSheet ? (
         <Btn onClick={onClose}>장보기 완료</Btn>

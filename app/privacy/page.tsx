@@ -9,7 +9,7 @@ export default function Page() {
       <BackHeader title="개인정보 처리방침" />
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 pb-10 pt-2 text-sm leading-relaxed">
       <p className="text-gray-600">시행일 : 2026년 12월 10일</p>
-      <p>밥해먹자(이하 “서비스”)는 두 사람이 함께 저녁 메뉴를 정하도록 돕는 서비스예요. 서비스는 아래처럼 개인정보를 다뤄요.</p>
+      <p>밥해먹자(이하 “서비스”)는 입맛에 맞는 저녁 메뉴를 쉽게 정하도록 돕는 서비스예요. 혼자서도, 같이 사는 사람과 함께도 쓸 수 있어요. 서비스는 아래처럼 개인정보를 다뤄요.</p>
 
       <section className="space-y-2">
         <h2 className="font-semibold">1. 모으는 정보</h2>
@@ -24,7 +24,7 @@ export default function Page() {
         <h2 className="font-semibold">2. 쓰는 곳</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>로그인과 계정 확인</li>
-          <li>우리 집(두 사람) 메뉴 추천과 기록 보여 주기</li>
+          <li>우리 집(혼자 또는 두 사람) 메뉴 추천과 기록 보여 주기</li>
         </ul>
         <p>광고나 판매에는 쓰지 않아요.</p>
       </section>

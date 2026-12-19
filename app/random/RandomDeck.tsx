@@ -70,7 +70,7 @@ export default function RandomDeck({ first, guest, scrapedIds }: { first: Random
       {/* 위 안내 문구 : 이 화면이 뭔지 + 넘겨 보고 싶게 (12-17 Claude 제안 문구, 작성자 확인 전) */}
       <div className="shrink-0 px-6 pt-10 text-center">
         <p className="text-[17px] font-bold tracking-[-0.02em] text-gray-900">오늘 뭐 먹지? 넘기다 보면 보여요</p>
-        <p className="mt-1 text-xs text-gray-600">두 사람 다 먹을 수 있는 메뉴만 골라 뒀어요</p>
+        <p className="mt-1 text-xs text-gray-600">못 먹는 재료가 든 메뉴는 빼고 골라 뒀어요</p>
       </div>
 
       {/* 메뉴 이름 · 카드 · 버튼을 한 묶음으로 세로 가운데 (12-17 작성자 : 제목·버튼을 카드에 더 가깝게) */}

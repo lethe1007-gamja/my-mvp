@@ -10,6 +10,16 @@ import { BackHeader, Screen, Tags } from "@/components/ui";
 import { Skeleton } from "@/components/Loading";
 import RecipeActions from "./RecipeActions";
 
+// 출처 글자 정리 (12-19 작성자) : DB에는 관리용 꼬리표까지 적혀 있어서 화면에는 출처 이름만
+// - "식약처 조리식품의 레시피 DB · 279번" → "식약처 조리식품의 레시피"
+// - "농식품 올바로 「이달의 식재료」 이달의 레시피 (2026-12-11 받음, 원문 그대로)" → "농식품 올바로 「이달의 식재료」 이달의 레시피"
+function sourceName(s: string | null) {
+  return (s ?? "")
+    .replace(/\s*DB\s*·\s*\d+번\s*$/, "")
+    .replace(/\s*\([^)]*\)\s*$/, "")
+    .trim();
+}
+
 export default function Page({ params }: PageProps<"/recipes/[id]">) {
   return (
     <Screen>
@@ -148,12 +158,11 @@ async function Recipe({ id }: { id: string }) {
           출처 :{" "}
           {r.source_url ? (
             <a href={r.source_url} className="underline" target="_blank" rel="noreferrer">
-              {r.source}
+              {sourceName(r.source)}
             </a>
           ) : (
-            r.source
+            sourceName(r.source)
           )}
-          {r.kind === "seasonal" ? " (원문)" : ""}
         </p>
       </div>
       {(r.kind === "today" || r.kind === "weekend" || r.kind === "seasonal") && viewer && (

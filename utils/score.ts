@@ -58,7 +58,7 @@ const WEATHER_MENT: Record<Weather, string[]> = {
     "오늘 같은 날 시원하게 먹는",
     "땀 식히며 후루룩 먹는",
   ],
-  cold: ["찬 바람 부는 날 몸을 녹여 줄", "추운 날 둘이 나눠 먹는"],
+  cold: ["찬 바람 부는 날 몸을 녹여 줄", "추운 날 뜨끈하게 먹는"],
 };
 const WEATHER_LABEL: Record<Weather, string> = {
   rain: "비",

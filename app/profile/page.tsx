@@ -87,7 +87,7 @@ async function Body() {
 
       {/* 우리 집 : 두 사람 입맛을 한 카드에. 상대 칸도 고칠 수 있음 (본인이 직접 고친 칸은 보기만) */}
       <div className="space-y-2">
-        <Section title="우리 집 입맛" right={joined ? "둘이 함께 (2/2)" : "아직 혼자 (1/2)"}>
+        <Section title="우리 집 입맛" right={joined ? "짝꿍과 함께 (2/2)" : "혼자 (1/2)"}>
           <Row href="/onboarding/likes?from=profile" lead={<Avatar id={me?.avatar} label={avatarLabel(me?.avatar)} size="h-10 w-10" />} title={`나${me?.name ? ` · ${me.name}` : ""}`} sub={count(me)} />
           <Row href="/onboarding/likes?from=profile&who=you" lead={<Avatar id={you?.avatar} label={avatarLabel(you?.avatar)} size="h-10 w-10" empty={!joined} />} title={youName} sub={count(you)} />
         </Section>

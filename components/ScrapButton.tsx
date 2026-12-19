@@ -15,6 +15,7 @@ export default function ScrapButton({
   onChange,
   size = "h-12 w-12",
   float,
+  cream,
 }: {
   recipeId: number;
   on: boolean;
@@ -22,6 +23,8 @@ export default function ScrapButton({
   onToast: (message: string) => void;
   onChange?: (on: boolean) => void;
   size?: string;
+  // cream : 꺼졌을 때 흰 면 대신 채도 없는 연한 회색 #EFEFEF (레시피 상세 아래 버튼 줄, 흰 카드와 겹쳐도 보이게. 12-19 작성자 : 미색 → 회색)
+  cream?: boolean;
   // float : 사진 위에 뜨는 동그라미 (랜덤 메뉴 카드, 12-17). 꺼짐 = 흰 면 + 검정 선 별, 켜짐 = 검정 면 + 흰 선 별
   float?: boolean;
 }) {
@@ -51,7 +54,7 @@ export default function ScrapButton({
         className={
           size +
           " press flex shrink-0 items-center justify-center " +
-          (float ? "rounded-full shadow-float " + (on ? "bg-primary text-white" : "bg-white/90 text-gray-900") : "rounded-cta " + (on ? "bg-primary text-white" : "bg-gray-200 text-gray-900"))
+          (float ? "rounded-full shadow-float " + (on ? "bg-primary text-white" : (cream ? "bg-[#EFEFEF]" : "bg-white/90") + " text-gray-900") : "rounded-cta " + (on ? "bg-primary text-white" : "bg-gray-200 text-gray-900"))
         }
       >
         <Star size={float ? 20 : 22} />
