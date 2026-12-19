@@ -39,7 +39,7 @@ const FEATURES: { who: string; title: string; desc: [string, string]; mock: Reac
 
 export default function Landing() {
   return (
-    <main className="w-full bg-gray-100 text-gray-900">
+    <main data-no-frame className="w-full bg-gray-100 text-gray-900">
       {/* 첫 화면 : 화면을 꽉 채운 음식 사진 위에 핵심 문장과 [시작하기]만 (12-19 작성자, 레퍼런스 "사진 위 큰 글자")
           사진은 public/landing/hero.webp (12-19 작성자가 준 두 사람 식탁 사진 원본). 글자가 잘 읽히게 아래쪽을 어둡게 덮음 */}
       <section className="relative h-[45svh] min-h-[380px] overflow-hidden bg-gray-900 text-white"> {/* 높이 : 화면의 절반 (12-19 작성자, 86% → 50% → 45%) */}

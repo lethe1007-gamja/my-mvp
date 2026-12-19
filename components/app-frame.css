@@ -27,3 +27,26 @@
     height: 100%;
   }
 }
+
+/* 틀 없이 넓게 볼 화면 (랜딩·drafts·wireframe) : 그 화면 안에 data-no-frame 이 있으면 틀을 풂 */
+@media (min-width: 768px) {
+  .app-frame-bg:has([data-no-frame]) {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    background: none;
+  }
+  .app-frame:has([data-no-frame]) {
+    width: auto;
+    height: auto;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    transform: none;
+    box-shadow: none;
+  }
+  .app-frame:has([data-no-frame]) .h-dvh {
+    height: 100dvh;
+  }
+}
