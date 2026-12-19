@@ -1,4 +1,5 @@
 // S9 : 레시피 화면 (와이어프레임 recipe). 공개된 레시피만 보임 (DB 읽기 규칙이 비공개를 막음)
+import { fmtAmount } from "@/utils/amount";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/utils/supabase/server";
@@ -117,7 +118,7 @@ async function Recipe({ id }: { id: string }) {
               <li key={n} className="flex justify-between gap-4 py-3">
                 <span>{i.ingredients?.name}</span>
                 <span className="text-right text-gray-600">
-                  {[i.amount, i.unit].filter((v) => v !== null && v !== "").join("")}
+                  {i.amount !== null ? fmtAmount(Number(i.amount), i.unit) : (i.unit ?? "")}
                   {i.note ? ` (${i.note})` : ""}
                 </span>
               </li>

@@ -102,7 +102,6 @@ const menus = [
 export default function Page() {
   return (
     <div style={{ minHeight: "100vh", background: "#D9D9DC", fontFamily: font, color: T.ink }}>
-      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
       <div style={{ maxWidth: 390, margin: "0 auto", background: T.bg, minHeight: "100vh", padding: T.screenPad, position: "relative" }}>
         <div style={{ fontSize: 13, color: T.sub }}>디자인 실험실 · docs/design.md 5~6장 값</div>

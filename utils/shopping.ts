@@ -11,7 +11,7 @@ export type MergedLine = { id: number; name: string; amount: string; menus: stri
 
 export const RECIPE_FOR_SHOPPING = "name, recipe_ingredients(ingredient_id, amount, unit, note, ingredients(name))";
 
-const fmt = (n: number) => String(Math.round(n * 100) / 100);
+import { fmtAmount } from "./amount";
 
 export function mergeIngredients(recipes: MenuRecipe[]): MergedLine[] {
   const lines = new Map<number, { name: string; amounts: Map<string, number>; extras: string[]; menus: string[] }>();
@@ -27,7 +27,7 @@ export function mergeIngredients(recipes: MenuRecipe[]): MergedLine[] {
     }
   }
   return [...lines.entries()]
-    .map(([id, l]) => ({ id, name: l.name, amount: [...[...l.amounts.entries()].map(([u, n]) => fmt(n) + u), ...l.extras].join(" + "), menus: l.menus }))
+    .map(([id, l]) => ({ id, name: l.name, amount: [...[...l.amounts.entries()].map(([u, n]) => fmtAmount(n, u)), ...l.extras].join(" + "), menus: l.menus }))
     .sort((a, b) => a.name.localeCompare(b.name, "ko"));
 }
 
@@ -38,8 +38,8 @@ export function byMenu(recipes: MenuRecipe[]) {
     items: r.recipe_ingredients.map((ri) => ({
       id: ri.ingredient_id,
       name: ri.ingredients?.name ?? "재료",
-      amount: `${ri.amount !== null ? fmt(Number(ri.amount)) + (ri.unit ?? "") : ""}${ri.note ? `${ri.amount !== null ? " " : ""}${ri.note}` : ""}`.trim(),
-      text: `${ri.ingredients?.name ?? "재료"} ${ri.amount !== null ? fmt(Number(ri.amount)) + (ri.unit ?? "") : ""}${ri.note ? ` (${ri.note})` : ""}`.trim(),
+      amount: `${ri.amount !== null ? fmtAmount(Number(ri.amount), ri.unit) : ""}${ri.note ? `${ri.amount !== null ? " " : ""}${ri.note}` : ""}`.trim(),
+      text: `${ri.ingredients?.name ?? "재료"} ${ri.amount !== null ? fmtAmount(Number(ri.amount), ri.unit) : ""}${ri.note ? ` (${ri.note})` : ""}`.trim(),
     })),
   }));
 }

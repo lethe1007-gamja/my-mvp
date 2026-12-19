@@ -4,7 +4,7 @@
 // 근거 : 2026-12-14 기준 실제 화면. 데이터·DB 없이 이 안의 상태만 바뀜. 디자인은 ui2.tsx와 v2.css에서 먼저 바꿔 봄
 import { useState } from "react";
 import { ALL, DATE_LABEL, PARTNER, TODAY_LIST, WEEKEND_LIST, tagsOf, type Ask, type Frozen, type PrepItem, type Rec, type World } from "./data";
-import { Btn, Card, LoadingList, Popup, Sheet, Stepper, Tags, Thumb } from "./ui2";
+import { Btn, Card, LoadingList, Sheet, Stepper, Tags, Thumb } from "./ui2";
 
 type Tab = "today" | "weekend";
 const MAX = 3;
@@ -647,8 +647,8 @@ function CandidateList({
           ))}
         </div>
       </Sheet>
-      {/* 오늘 저녁 3개가 찼을 때 교체 팝업 */}
-      <Popup inFrame open={full !== null} onClose={() => setFull(null)}>
+      {/* 오늘 저녁 3개가 찼을 때 교체 시트 */}
+      <Sheet inFrame open={full !== null} onClose={() => setFull(null)}>
         <p className="text-sm font-semibold">오늘 저녁 메뉴는 3개까지예요</p>
         <p className="text-[11px] text-neutral-500">{full !== null && josa(ALL[full].name, "으로", "로")} 바꾸려면 하나를 빼 주세요</p>
         {decidedIds.map((id) => (
@@ -658,7 +658,7 @@ function CandidateList({
           </button>
         ))}
         <Btn ghost onClick={() => setFull(null)}>지금대로 두기</Btn>
-      </Popup>
+      </Sheet>
     </div>
   );
 }

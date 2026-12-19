@@ -542,10 +542,3 @@ export function SheetHeader({ title, sub, onClose }: { title: ReactNode; sub?: R
     </div>
   );
 }
-export function Popup({ open, onClose, children, inFrame }: { open: boolean; onClose: () => void; children: ReactNode; inFrame?: boolean }) {
-  return (
-    <Sheet open={open} onClose={onClose} inFrame={inFrame}>
-      {children}
-    </Sheet>
-  );
-}

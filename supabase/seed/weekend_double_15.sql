@@ -1,8 +1,28 @@
--- 주말 밀프렙 1번 분량 15개 → 재료 2배, 2번 분량으로 (2026-12-19 작성자 결정 "2배로 늘려 줘")
+-- 주말 밀프렙 1번 분량 15개 → 재료 2배, 2번 분량으로 (2026-12-19 작성자 "2배로 늘려 줘")
 -- 왜 : 원래 레시피가 2인분 양이라 1번 분량 → 주말 약속("넉넉히")과 어긋남
 -- 바꾸는 것 : 재료 양 ×2 (소수 둘째 자리), 메모 속 양 ×2, 만드는 법 글 속 (4컵)·(1큰술) 같은 괄호 양 ×2, servings 1 → 2
--- ★ 가정 : 양이 2배면 끓이는·졸이는 시간이 조금 늘 수 있음. 조리 시간(분)과 냄비 수는 그대로 둠 → 직접 확인
+-- 조리 시간·냄비 크기는 weekend_double_time.sql
 -- 안전장치 : servings가 1인 주말 레시피만 바뀜. 한 번 바뀌면 2가 되어 다시 실행해도 또 2배가 되지 않음
+-- 12-19 고침 : 한 문장 안에서 같은 행을 두 번 고치면 하나만 반영돼서(처음 실행 때 메모 11줄·분량 5개가 빠짐) 메모는 따로 먼저, 분량과 만드는 법은 한 번에
+
+update public.recipe_ingredients ri set note = v.note
+from (values
+  (20,'대파','cm · 2작은술 다진'),
+  (20,'시금치','=140g'),
+  (144,'멸치육수','=1400ml'),
+  (204,'대파','다진표고 4장'),
+  (204,'생강즙','10g'),
+  (317,'물','=200ml'),
+  (317,'청주','4큰술 양념장'),
+  (378,'고사리','=140g'),
+  (378,'단호박','=400g'),
+  (378,'손질된 갈치','=500g'),
+  (400,'간장','1T · 0.667컵 블루베리소스'),
+  (443,'파프리카','1개'),
+  (635,'닭고기','다리살 50g · 안심 60g')
+) as v(recipe_id, ing, note), public.ingredients ig, public.recipes r
+where ri.recipe_id = v.recipe_id and ig.id = ri.ingredient_id and ig.name = v.ing
+  and r.id = ri.recipe_id and r.kind = 'weekend' and r.servings = 1 and r.id in (20, 144, 204, 235, 254, 317, 338, 353, 378, 400, 443, 592, 597, 635, 641);
 
 with t as (
   select id from public.recipes
@@ -11,27 +31,7 @@ with t as (
   update public.recipe_ingredients ri set amount = round(ri.amount * 2, 2)
   from t where ri.recipe_id = t.id and ri.amount is not null
   returning ri.id
-), memo as (
-  update public.recipe_ingredients ri set note = v.note
-  from (values
-    (20,'대파','cm · 2작은술 다진'),
-    (20,'시금치','=140g'),
-    (144,'멸치육수','=1400ml'),
-    (204,'대파','다진표고 4장'),
-    (204,'생강즙','10g'),
-    (317,'물','=200ml'),
-    (317,'청주','4큰술 양념장'),
-    (378,'고사리','=140g'),
-    (378,'단호박','=400g'),
-    (378,'손질된 갈치','=500g'),
-    (400,'간장','1T · 0.667컵 블루베리소스'),
-    (443,'파프리카','1개'),
-    (635,'닭고기','다리살 50g · 안심 60g')
-  ) as v(recipe_id, ing, note), public.ingredients ig, t
-  where ri.recipe_id = v.recipe_id and ri.recipe_id = t.id and ig.id = ri.ingredient_id and ig.name = v.ing
-  returning ri.id
 )
--- 분량과 만드는 법을 한 번에 고침 (한 문장 안에서 같은 행을 두 번 고치면 하나만 반영돼서, 12-19 처음 실행 때 5개 분량이 1로 남았음)
 update public.recipes r
 set servings = 2, steps = coalesce((select v.steps from (values
     (20,'["마른 표고버섯은 물(8컵)에 담가 불린다.", "쇠고기는 키친타월로 핏물을 닦아낸 뒤 설탕, 간장, 다진 파, 참기름을 넣어 양념한다.", "느타리버섯은 밑동을 제거해 얇게 찢고, 양파와 표고버섯은 채 썬다.", "시금치는 뿌리를 제거하고, 대파는 길게 어슷 썬다.", "버섯을 불린 물에 된장을 풀어 섞는다.", "전골냄비에 다듬은 재료를 둘러 담고 된장육수를 붓는다.", "시금치를 더 넣고 중간 불에서 끓인다.", "※ 재료를 둘러 담지 않고 함께 넣어 국으로 끓여도 좋다.", "※ 많은 양의 시금치를 넣을 때는 풋내가 나지 않도록 끓는 물에 살짝 데친 뒤 넣는다."]'::jsonb),
@@ -42,4 +42,4 @@ set servings = 2, steps = coalesce((select v.steps from (values
     (597,'["늙은 호박, 무는 얇게 썰고, 양파와 두부는 깍둑 썰고, 대파와 홍고추는 어슷 썬다.", "끓는 물(10컵)에 육수 재료를 넣고 바지락이 입이 벌어지면 건져낸다.", "바지락과 새우 데친 물에 무와 늙은 호박, 된장, 다진 마늘을 넣어 5분간 끓인다.", "양파와 두부를 넣어 3분간 끓인다.", "데친 바지락과 새우, 대파와 홍고추를 넣고 2분간 끓여 마무리한다. *TIP! 대파가 익을 정도만 익히는 것이 좋아요.", "※ 바지락은 소금물에 넣고 1시간 이상 해감하며, 바지락과 새우를 건져내지 않고 그대로 끓여도 좋다.", "※ 야채를 한꺼번에 넣어도 좋다.", "※ 제철 꽃게를 넣어주면 훨씬 풍부한 감칠맛을 줄 수 있다.", "※ 새우 대신 건새우를 사용해도 좋다.", "※ 기호에 따라 버섯을 추가하거나 고춧가루를 넣어 매콤한 맛을 조절해도 좋다.", "※ 배식 시 늙은 호박이 너무 무르지 않도록 넣는 시간을 잘 조절한다."]'::jsonb)
   ) as v(id, steps) where v.id = r.id), r.steps)
 from t where r.id = t.id
-returning r.id, r.name, r.servings, (select count(*) from amt) as amounts_doubled, (select count(*) from memo) as notes;
+returning r.id, r.name, r.servings, (select count(*) from amt) as amounts_doubled;
