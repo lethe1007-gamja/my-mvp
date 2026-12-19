@@ -1,0 +1,29 @@
+/* PC에서 서비스 화면을 폰 틀 안에 (components/AppFrame.tsx, 12-19 작성자 요청)
+   - 폭 768px 이상에서만. 틀 크기는 아이폰 17 (402 × 874), 창이 낮으면 높이만 줄어듦
+   - transform : 화면 안의 fixed(토스트·시트·버튼 줄)가 창이 아니라 틀 기준으로 붙게
+   - 틀 안에서는 h-dvh(화면 높이)를 틀 높이로 바꿈 */
+@media (min-width: 768px) {
+  .app-frame-bg {
+    display: flex;
+    min-height: 100dvh;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #e4e6e8;
+  }
+  .app-frame {
+    position: relative;
+    width: 402px;
+    height: min(874px, calc(100dvh - 48px));
+    overflow-x: hidden;
+    overflow-y: auto;
+    border: 10px solid #161616;
+    border-radius: 54px;
+    background: #f1f3f4; /* gray-100 */
+    transform: translateZ(0);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.12);
+  }
+  .app-frame .h-dvh {
+    height: 100%;
+  }
+}

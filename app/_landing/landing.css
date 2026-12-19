@@ -1,0 +1,121 @@
+/* 랜딩 아이폰 목업 움직임 (12-19)
+   - 한 바퀴 5초, 한 동작 0.15~0.3초. 누르기(동그라미) → 화면 바뀜 → 결과(토스트 등) 순서로 반복
+   - 화면에 보일 때만 재생 : Phone.tsx가 보일 때 data-play를 붙임. 없으면 멈춤
+   - 움직임 줄이기 설정이면 움직이지 않고 data-rm="show"인 것만 보이는 한 장 */
+
+.lp-anim {
+  animation-duration: var(--lp-dur, 5s); /* 목업마다 다르게 할 때 Phone duration */
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+.lp-phone:not([data-play]) .lp-anim {
+  animation-play-state: paused;
+}
+
+/* 누르기 표시 : 손가락 자리 동그라미. animation-delay로 누르는 때를 정함 */
+.lp-tap {
+  animation-name: lp-tap;
+  animation-timing-function: ease-out;
+}
+@keyframes lp-tap {
+  0% { opacity: 0; transform: scale(0.6); }
+  2% { opacity: 1; transform: scale(1); }
+  5% { opacity: 1; transform: scale(0.85); }
+  8%, 100% { opacity: 0; transform: scale(1.2); }
+}
+
+/* 보이기(w) · 숨기기(x) 창 : 이름의 숫자가 한 바퀴 중 보이는 구간(%) */
+@keyframes lp-w-18-92 { 0%, 15% { opacity: 0; } 18%, 90% { opacity: 1; } 95%, 100% { opacity: 0; } }
+@keyframes lp-x-18-92 { 0%, 15% { opacity: 1; } 18%, 90% { opacity: 0; } 95%, 100% { opacity: 1; } }
+@keyframes lp-w-18-52 { 0%, 15% { opacity: 0; } 18%, 49% { opacity: 1; } 52%, 100% { opacity: 0; } }
+@keyframes lp-w-52-92 { 0%, 49% { opacity: 0; } 52%, 90% { opacity: 1; } 95%, 100% { opacity: 0; } }
+@keyframes lp-x-52-92 { 0%, 49% { opacity: 1; } 52%, 90% { opacity: 0; } 95%, 100% { opacity: 1; } }
+@keyframes lp-w-16-60 { 0%, 13% { opacity: 0; } 16%, 58% { opacity: 1; } 62%, 100% { opacity: 0; } }
+@keyframes lp-w-20-92 { 0%, 17% { opacity: 0; } 20%, 90% { opacity: 1; } 95%, 100% { opacity: 0; } }
+@keyframes lp-x-20-92 { 0%, 17% { opacity: 1; } 20%, 90% { opacity: 0; } 95%, 100% { opacity: 1; } }
+@keyframes lp-w-16-92 { 0%, 13% { opacity: 0; } 16%, 90% { opacity: 1; } 95%, 100% { opacity: 0; } }
+@keyframes lp-w-9-92 { 0%, 6% { opacity: 0; } 9%, 90% { opacity: 1; } 95%, 100% { opacity: 0; } }
+@keyframes lp-dim-36-58 { 0%, 35% { opacity: 0; } 41%, 56% { opacity: 1; } 62%, 100% { opacity: 0; } }
+
+/* 아래에서 올라오는 것 (버튼 줄·토스트) */
+@keyframes lp-up-20-36 {
+  0%, 17% { opacity: 0; transform: translateY(16px); }
+  23%, 34% { opacity: 1; transform: none; }
+  38%, 100% { opacity: 0; transform: translateY(16px); }
+}
+@keyframes lp-up-62-92 {
+  0%, 60% { opacity: 0; transform: translateY(16px); }
+  66%, 89% { opacity: 1; transform: none; }
+  94%, 100% { opacity: 0; transform: translateY(16px); }
+}
+@keyframes lp-up-22-86 {
+  0%, 20% { opacity: 0; transform: translateY(16px); }
+  26%, 83% { opacity: 1; transform: none; }
+  88%, 100% { opacity: 0; transform: translateY(16px); }
+}
+@keyframes lp-up-22-50 {
+  0%, 20% { opacity: 0; transform: translateY(16px); }
+  26%, 47% { opacity: 1; transform: none; }
+  52%, 100% { opacity: 0; transform: translateY(16px); }
+}
+@keyframes lp-up-52-90 {
+  0%, 50% { opacity: 0; transform: translateY(16px); }
+  56%, 87% { opacity: 1; transform: none; }
+  92%, 100% { opacity: 0; transform: translateY(16px); }
+}
+@keyframes lp-up-20-40 {
+  0%, 18% { opacity: 0; transform: translateY(16px); }
+  24%, 37% { opacity: 1; transform: none; }
+  42%, 100% { opacity: 0; transform: translateY(16px); }
+}
+/* 메신저 화면 : 오른쪽에서 밀려 들어왔다 사라짐 (퇴근길 물어보기) */
+@keyframes lp-in-55-92 {
+  0%, 53% { opacity: 0; transform: translateX(40%); }
+  58%, 90% { opacity: 1; transform: none; }
+  95%, 100% { opacity: 0; transform: none; }
+}
+/* 처음 한 번 (6초) : 좋아하는 메뉴 → 못 먹는 것·알레르기 → 초대 → 메신저. 장면 바꾸기와 켜짐 시점 */
+@keyframes lp-s1 { 0%, 31% { opacity: 1; transform: none; } 35%, 95% { opacity: 0; transform: translateX(-20%); } 100% { opacity: 1; transform: none; } }
+@keyframes lp-s2 { 0%, 31% { opacity: 0; transform: translateX(30%); } 35%, 64% { opacity: 1; transform: none; } 68%, 100% { opacity: 0; transform: translateX(-20%); } }
+@keyframes lp-s3 { 0%, 64% { opacity: 0; transform: translateX(30%); } 68%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes lp-s4 { 0%, 80% { opacity: 0; transform: translateX(40%); } 84%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes lp-on-10 { 0%, 8% { opacity: 0; } 10%, 96% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes lp-off-10 { 0%, 8% { opacity: 1; } 10%, 96% { opacity: 0; } 98%, 100% { opacity: 1; } }
+@keyframes lp-on-10-22 { 0%, 8% { opacity: 0; } 10%, 20% { opacity: 1; } 22%, 100% { opacity: 0; } }
+@keyframes lp-on-22 { 0%, 20% { opacity: 0; } 22%, 96% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes lp-off-22 { 0%, 20% { opacity: 1; } 22%, 96% { opacity: 0; } 98%, 100% { opacity: 1; } }
+@keyframes lp-on-45 { 0%, 43% { opacity: 0; } 45%, 96% { opacity: 1; } 98%, 100% { opacity: 0; } }
+
+/* 주말 (6초) : 카드 고르기 → [바로 정하기] → 정한 메뉴 카드 → [장보기] → 장보기 시트에서 재료 하나 체크 */
+@keyframes lp-k-9-36 { 0%, 7% { opacity: 0; } 9%, 34% { opacity: 1; } 36%, 100% { opacity: 0; } }
+@keyframes lp-up-12-36 {
+  0%, 10% { opacity: 0; transform: translateY(16px); }
+  15%, 33% { opacity: 1; transform: none; }
+  37%, 100% { opacity: 0; transform: translateY(16px); }
+}
+@keyframes lp-sa { 0%, 34% { opacity: 1; } 37%, 97% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes lp-sb { 0%, 34% { opacity: 0; } 37%, 95% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes lp-up-38-56 {
+  0%, 36% { opacity: 0; transform: translateY(16px); }
+  41%, 53% { opacity: 1; transform: none; }
+  57%, 100% { opacity: 0; transform: translateY(16px); }
+}
+@keyframes lp-dim-60-95 { 0%, 58% { opacity: 0; } 64%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes lp-sheet-60-95 { 0%, 58% { transform: translateY(100%); } 65%, 93% { transform: none; } 99%, 100% { transform: translateY(100%); } }
+@keyframes lp-on-82 { 0%, 80% { opacity: 0; } 82%, 96% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes lp-off-82 { 0%, 80% { opacity: 1; } 82%, 96% { opacity: 0; } 98%, 100% { opacity: 1; } }
+
+/* 바텀시트 : 올라왔다 내려감 */
+@keyframes lp-sheet-36-58 {
+  0%, 35% { transform: translateY(100%); }
+  42%, 55% { transform: none; }
+  61%, 100% { transform: translateY(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-anim { animation: none !important; }
+  .lp-phone [data-rm="show"] { opacity: 1 !important; transform: none !important; }
+  .lp-phone [data-rm="hide"] { opacity: 0 !important; }
+  .lp-phone [data-rm="off"] { display: none !important; } /* 여러 장면 목업에서 한 장만 남길 때 */
+}

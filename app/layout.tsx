@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { preconnect } from "react-dom";
 import "./globals.css";
+import AppFrame from "@/components/AppFrame";
 
 export const metadata: Metadata = {
+  // 링크 미리보기 그림 주소를 전체 주소로 만들 때 쓰는 사이트 주소 (12-19 랜딩). Vercel 배포 주소, 없으면 내 컴퓨터
+  metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
   // 탭 제목 : 첫 화면은 "밥해먹자", 다른 화면은 "화면 이름 · 밥해먹자"
   title: { default: "밥해먹자", template: "%s · 밥해먹자" },
   description: "오늘 저녁은 간단하게, 주말엔 넉넉하게",
@@ -19,7 +22,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="ko" className="h-full antialiased">
       <body className="min-h-full flex flex-col">
         <link rel="stylesheet" href={PRETENDARD} precedence="default" />
-        {children}
+        {/* PC에서는 서비스 화면을 폰 틀 안에 (랜딩은 제외, components/AppFrame.tsx) */}
+        <AppFrame>{children}</AppFrame>
       </body>
     </html>
   );
