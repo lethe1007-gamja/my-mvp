@@ -1,6 +1,6 @@
 # 인수인계 (다른 AI 도구로 이어서 작업할 때)
 
-2026-12-18 기준. 다른 AI 도구(GPT 등)나 **다른 계정·다른 PC의 Claude**로 이어서 작업할 때 읽는 문서예요.
+2026-12-21 기준. 다른 AI 도구(GPT 등)나 **다른 계정·다른 PC의 Claude**로 이어서 작업할 때 읽는 문서예요.
 새 도구는 **이 문서 → `CLAUDE.md` → `docs/design.md` → `docs/04_prd.md`** 순서로 읽고 시작해요.
 (`CLAUDE.md`는 이름만 Claude용이고 내용은 이 프로젝트의 공통 규칙이에요.)
 
@@ -17,14 +17,14 @@
   - `bash scripts/dev-local.sh` : 원본 → `~/Desktop/my-mvp-run.nosync`로 1초마다 맞추고 그 복사본에서 개발 서버(3000번)를 켬. **고치는 건 항상 원본**
   - `globals.css`를 고쳤는데 화면에 안 바뀌면 개발 서버를 껐다 켜요 (Turbopack이 다시 안 읽는 경우가 있음)
   - 타입 검사 : 복사본에서 `npx tsc --noEmit -p .`
-- Node : nvm의 v24.21 (`~/.nvm/versions/node/v24.21.0/bin`)
+- Node : nvm의 v24.21 (`~/.nvm/versions/node/v24.21.0/bin`). 집 PC는 v26.14 (`~/.nvm/versions/node/v26.14.0/bin`)로도 잘 돌아감
 - 비밀 값은 `.env.local`에만 (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `KMA_SERVICE_KEY`). **절대 커밋하지 않음**
   - 공개 키라서 DB는 **읽기만** 됨. DB를 바꾸는 SQL은 Supabase 대시보드 → SQL Editor에서 실행 (작성자가 직접 하거나, 작성자가 브라우저에 열어 주면 그 창에서)
   - 정식 DB 변경은 `supabase/migrations/`, 데이터는 `supabase/seed/`, 시험용 SQL은 `scripts/test-sql/`(GitHub에 안 올림)
 
 ## 2-1. 다른 계정·다른 PC에서 이어갈 때 (12-18)
 같은 Drive 폴더를 열면 **코드·문서·`.env.local`·작업 로그는 그대로** 보여요. 아래는 계정(컴퓨터 사용자)마다 따로라서 새로 맞춰야 해요.
-- **Claude 대화 기록·메모리** : 계정마다 `~/.claude`에 따로 있어서 안 따라옴. 대신 이 문서와 `Obsidian Vault/90_Claude/Logs/`의 최신 로그(지금은 `2026-12-18 HuddlingClub 로그인 화면.md`)를 먼저 읽기
+- **Claude 대화 기록·메모리** : 계정마다 `~/.claude`에 따로 있어서 안 따라옴. 대신 이 문서와 `Obsidian Vault/90_Claude/Logs/`의 최신 로그(지금은 `2026-12-21 HuddlingClub 다크 마무리.md`, 그 전 `2026-12-20 HuddlingClub 3주차 제출.md`)를 먼저 읽기
 - **apple-design 스킬** : 12-18 회사 PC 계정에만 설치함. 새 계정에서도 쓰려면 아래를 한 번 실행 (MIT, 글로 된 디자인 안내서)
   `mkdir -p ~/.claude/skills/apple-design && gh api repos/emilkowalski/skills/contents/skills/apple-design/SKILL.md --jq '.content' | base64 -d > ~/.claude/skills/apple-design/SKILL.md`
 - **오대리 스킬** : `50_오대리/.claude/skills/` 아래 네 폴더를 `~/.claude/skills/`에 다시 심링크 (볼트 `CLAUDE.md` 참고)
@@ -44,10 +44,20 @@
 - 와이어프레임(`app/wireframe*`)은 건드리지 않음
 
 ## 4. 커밋에서 빼야 하는 로컬 전용 변경
-- `scripts/test-sql/` : 커밋 안 함
+- `scripts/test-sql/`, `docs/3주차-캡처/` : 커밋 안 함
 - 예전에 작성자 PC에만 있던 "아이폰 17 틀(402×874)"은 12-17에 지움. 이제 커밋에서 따로 뺄 화면 코드는 없음
 
-## 5. 지금 상태 (12-18 저녁, 회사 PC에서 마감 → 집 PC에서 이어감)
+## 5. 지금 상태 (12-21 저녁, 집 PC에서 마감 → 회사 PC에서 이어감)
+- 마지막 푸시 커밋 `76d0889` (Vercel 배포 성공). 회사 PC에서 시작할 때 **먼저 `git pull`**
+- 12-20~21에 바꾼 것 (모두 푸시·배포됨, 자세한 건 작업 로그)
+  - **다크모드** : 프로필 "화면 테마"(시스템 기본·라이트·다크, 기기마다 localStorage). 색은 `app/themes.css`(뉴트럴 블랙, `html[data-theme="dark-a"]`), 첫 칠 전에 `utils/theme.ts` 스크립트가 테마를 붙임. 랜딩은 늘 라이트. 다크 선택됨·세컨더리 면은 옅은 회색 `#d1d1d6`
+  - 로그인 음식 그림은 라이트·다크 모두 배경 없는 그림 한 벌 (`public/login/dish-1~5.webp`)
+  - 추천 태그(오늘 저녁·주말) 11px, 태그 글자 세로 가운데(`.tag-pill`, iOS 18.2+), 랜덤 카드 모서리 32px, 앱 화면 튕김 막기(바텀 메뉴 고정)
+  - 랜딩 : 휴대폰 로고는 문장 위, 첫 화면 [시작하기]는 흰 라인, 맨 아래 흰 바탕 + 메뉴 사진 띠(`app/_landing/MenuMarquee.tsx`, 점선 칸에 한 칸씩)
+- 남은 확인 : 아이폰에서 기록 화면 바텀 메뉴·태그 가운데·시트 끌기, 로그인 상태로 다크 기록 화면·짝꿍 사진, 주황 버튼 흰 글자 대비(약 3.4 : 1) 결정
+- 아래는 12-18 기록
+
+## 5-0. 12-18 상태 (회사 PC에서 마감 → 집 PC에서 이어감)
 - 기능은 거의 다 들어감 (`docs/slices.md` 슬라이스 대부분 [x]). 남은 큰 일 : 둘이 실제로 써 보고 흐름 고치기, 디자인 다듬기
 - 12-18 저녁에 바꾼 것 (모두 푸시됨, 자세한 값은 `docs/design.md`)
   - 홈 : 후보 카드 누르기 = 담기, 레시피는 책 아이콘 "레시피 보기" 링크. 오늘 저녁·주말 밀프렙 **정한 메뉴는 검은 카드**(안에서 레시피·빼기·바꾸기·보관한 번 수), 주말은 정한 뒤에도 후보 목록 늘 보임. 오늘 저녁 탭에는 주말 띠 대신 만들어 둔 뒤 "보관 중인 주말 메뉴" 카드만
