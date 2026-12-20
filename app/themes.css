@@ -15,7 +15,7 @@ html[data-theme="dark-a"] {
   --gray-500: #8e8e93;
   --gray-600: #aeaeb2;
   --gray-900: #f5f5f7; /* 글자 */
-  --strong: #f5f5f7;   /* 선택됨·세컨더리 면 */
+  --strong: #d1d1d6;   /* 선택됨·세컨더리 면 (12-21 작성자 : 흰색 #f5f5f7이 눈부셔서 옅은 회색으로) */
   --on-strong: #161616;
   --orange-600: #ec5f3a;
   --orange-50: #3b1d13;
@@ -119,12 +119,8 @@ html[data-theme^="dark"] .aspect-square.bg-white:has(img) {
   --img-filter: none;
   color: #161616;
 }
-/* 로그인 음식 그림 (다크) : 배경 없는(투명) 그림으로 바꿔 끼움 (12-20 작성자, Figma Section 3 node 2884:2)
-   라이트는 흰 바탕 그림 + multiply 그대로. 그림은 LoginDishes.tsx에서 두 벌, 테마에 맞는 쪽만 보임(안 보이는 쪽은 안 받음 : loading lazy)
+/* 로그인 음식 그림 : 라이트·다크 모두 배경 없는(투명) 그림 한 벌 (12-21 작성자, Figma Section 3 node 2884:2)
    김·그림자는 검정 계열이라 다크 바탕에선 안 보여서 흰 계열로 */
-.login-dish-dark { display: none; }
-html[data-theme^="dark"] .login-dish-light { display: none; }
-html[data-theme^="dark"] .login-dish-dark { display: block; }
 html[data-theme^="dark"] .login-wisp { stroke: rgba(255, 255, 255, 0.14); }
 html[data-theme^="dark"] .login-dish-shadow { background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0)) !important; }
 /* 글자 로고 : 검정으로 칠해져 있어서 다크에선 글자색으로 */
