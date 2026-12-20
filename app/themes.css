@@ -7,7 +7,7 @@
 /* A. 뉴트럴 블랙 : 가장 깊은 검정. 선택됨·세컨더리는 흰색으로 뒤집음 */
 html[data-theme="dark-a"] {
   --toast: #3a3a3c; /* 토스트 바탕 (12-20) */
-  --gray-0: #1c1c1e;   /* 카드·시트·탭바 */
+  --gray-0: #222224;   /* 카드·시트·탭바 (12-20 작성자 : 미세하게 밝게 #1c1c1e → #222224) */
   --gray-50: #2c2c2e;  /* 카드 위 칩·입력칸 */
   --gray-100: #0b0b0c; /* 화면 바탕 */
   --gray-200: #2c2c2e;
@@ -139,7 +139,7 @@ html[data-theme^="dark"] svg [fill="#161616"] { fill: var(--gray-900); }
    이름 줄은 사진과 8px 띄움. 라이트는 그대로 (사진 꽉 참, 여백 없음) */
 html[data-theme^="dark"] .grid > .press.rounded-card:has(> .relative > [role="checkbox"]) > .relative {
   margin: 8px 8px 0;
-  border-radius: var(--radius-mid);
+  border-radius: 14px; /* 12-20 작성자 : 10 → 14px */
   overflow: hidden;
 }
 html[data-theme^="dark"] .grid > .press.rounded-card:has(> .relative > [role="checkbox"]) > .px-3 {
@@ -159,7 +159,7 @@ html[data-theme^="dark"] .bg-primary\/80 {
 html[data-theme^="dark"] .grid > a.rounded-card:has(> span.aspect-square) > span.aspect-square {
   width: auto;
   margin: 8px 8px 0;
-  border-radius: var(--radius-mid);
+  border-radius: 14px; /* 12-20 작성자 : 주말·오늘 카드와 같이 10 → 14px */
   overflow: hidden;
   background-color: #ffffff;
 }
@@ -194,7 +194,7 @@ html[data-theme^="dark"] button[aria-pressed="true"][aria-label^="스크랩"] {
   color: #fff;
 }
 /* 시안별 카드색 (사진 칸 안에선 --gray-0이 흰색으로 바뀌어서 따로 둠) */
-html[data-theme="dark-a"] { --dark-card: #1c1c1e; }
+html[data-theme="dark-a"] { --dark-card: #222224; }
 html[data-theme="dark-b"] { --dark-card: #211e1b; }
 html[data-theme="dark-c"] { --dark-card: #1b2027; }
 /* 랜덤메뉴 카드 위 별 (다크만, 12-20 작성자 "그림자 빼고 더 연한 그레이") : 안 누름 = 연한 회색 동그라미 + 진한 별, 그림자·유리 없음 */
@@ -260,3 +260,5 @@ html[data-theme^="dark"] .inset-0.bg-black\/40 { background-color: rgb(0 0 0 / 0
 html[data-theme^="dark"] .btn-tertiary.btn-loading::after {
   background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.12) 50%, transparent 100%);
 }
+/* 오늘 저녁 카드 사진 모서리 (다크만, 12-20 작성자 : 주말 카드와 같이 10 → 14px) */
+html[data-theme^="dark"] .rounded-card.px-5.py-3:has(> .flex > .h-\[120px\]) > .flex > .h-\[120px\] { border-radius: 14px; }

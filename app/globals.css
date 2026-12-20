@@ -277,3 +277,14 @@ main > [data-header] ~ .overflow-y-auto::before {
   .login-dish { animation-name: dish-fade; }
   .login-dish-shadow, .login-steam { display: none; }
 }
+
+/* 앱 화면(Screen, 높이 고정 h-dvh)에서 페이지 전체가 튕기지 않게 (12-20 작성자 "기록 화면 스크롤 때 바텀 메뉴가 움직임")
+   - 휴대폰(특히 아이폰)은 안쪽 목록이 짧거나 맨 끝에 닿은 채 더 끌면 화면 전체가 같이 끌려가서, 바닥에 붙은 바텀 메뉴도 같이 움직였음
+   - 바깥(문서)은 튕김 끔, 안쪽 목록은 자기 안에서만 튕김. 문서 전체를 스크롤하는 랜딩은 그대로 */
+html:has(main.h-dvh),
+html:has(main.h-dvh) body {
+  overscroll-behavior: none;
+}
+main.h-dvh > .overflow-y-auto {
+  overscroll-behavior-y: contain;
+}
