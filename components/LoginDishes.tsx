@@ -1,4 +1,5 @@
 // 로그인 화면 위쪽 음식 그림 5장 반복 (2026-12-18, 그림 원본 : Figma "my mvp - design" Section 1 node 2868:111)
+// 다크모드 그림 : 배경 없는 판 /login/dish-N-dark.webp (12-20, Figma Section 3 node 2884:2)
 // 움직임은 app/globals.css .login-dish (12-19 : 접시 내려놓기 + 따뜻한 메뉴 김 + 숨쉬기). 흰 바탕 그림이라 mix-blend-multiply로 회색 바탕에 녹임
 // hot : 김이 어울리는 따뜻한 메뉴 (파스타·비빔밥은 김 없음)
 const DISHES = [
@@ -35,14 +36,28 @@ export default function LoginDishes() {
                 animationDelay: delay,
               }}
             />
+            {/* 라이트 : 흰 바탕 그림을 multiply로 회색 바탕에 녹임. 다크 : 배경 없는 그림 (12-20, 테마에 맞는 쪽만 보임 app/themes.css)
+                loading lazy : 안 보이는(display none) 쪽 그림은 받지 않게 */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={d.src}
               alt=""
               width={240}
               height={240}
+              loading="lazy"
               fetchPriority={i === 0 ? "high" : "low"}
-              className="login-dish absolute inset-0 h-full w-full mix-blend-multiply"
+              className="login-dish login-dish-light absolute inset-0 h-full w-full mix-blend-multiply"
+              style={{ animationDelay: delay }}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={d.src.replace(".webp", "-dark.webp")}
+              alt=""
+              width={240}
+              height={240}
+              loading="lazy"
+              fetchPriority={i === 0 ? "high" : "low"}
+              className="login-dish login-dish-dark absolute inset-0 h-full w-full"
               style={{ animationDelay: delay }}
             />
             {d.hot && (

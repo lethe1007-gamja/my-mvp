@@ -119,20 +119,14 @@ html[data-theme^="dark"] .aspect-square.bg-white:has(img) {
   --img-filter: none;
   color: #161616;
 }
-/* 로그인 음식 그림 : 그림은 흰 바탕을 multiply로 지우는 방식이라 다크 바탕에선 검게 묻힘
-   [임시] 작성자가 배경 없앤(투명) 그림을 주면 이 동그라미와 LoginDishes의 mix-blend-multiply를 같이 뺌 (12-20)
-   → 접시 뒤에만 흰 동그라미를 깔아 접시는 라이트처럼, 동그라미 밖 흰 바탕은 어둠에 녹게 (12-20). 위 로고·아래 문구와 겹치지 않는 크기 */
-html[data-theme^="dark"] .relative.aspect-square:has(> div > .login-dish)::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 51%;
-  width: 70%;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: #ffffff;
-}
+/* 로그인 음식 그림 (다크) : 배경 없는(투명) 그림으로 바꿔 끼움 (12-20 작성자, Figma Section 3 node 2884:2)
+   라이트는 흰 바탕 그림 + multiply 그대로. 그림은 LoginDishes.tsx에서 두 벌, 테마에 맞는 쪽만 보임(안 보이는 쪽은 안 받음 : loading lazy)
+   김·그림자는 검정 계열이라 다크 바탕에선 안 보여서 흰 계열로 */
+.login-dish-dark { display: none; }
+html[data-theme^="dark"] .login-dish-light { display: none; }
+html[data-theme^="dark"] .login-dish-dark { display: block; }
+html[data-theme^="dark"] .login-wisp { stroke: rgba(255, 255, 255, 0.14); }
+html[data-theme^="dark"] .login-dish-shadow { background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0)) !important; }
 /* 글자 로고 : 검정으로 칠해져 있어서 다크에선 글자색으로 */
 html[data-theme^="dark"] svg [fill="#161616"] { fill: var(--gray-900); }
 /* 주말 밀프렙 후보 카드 (다크만, 12-20 작성자) : 카드는 오늘 저녁 카드처럼 다크 카드 색, 사진은 카드 안쪽으로 8px 여백 + 모서리 10px(오늘 저녁 사진과 같음)
