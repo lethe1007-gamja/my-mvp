@@ -137,8 +137,9 @@ export default function RandomDeck({ first, guest, scrapedIds }: { first: Random
               // 바탕 흰색 : 메뉴 그림이 흰 바탕이라 사진이 늦게 떠도 색이 안 바뀜 (12-18, 예전 회색 바탕)
               // 생동감 (12-18 작성자) : 놓으면 살짝 튕기듯 자리 잡음(끝에서 조금 넘쳤다 돌아오는 곡선, 0.45초) → 가운데로 오는 카드는 커지다 살짝 더 커졌다 제자리
               // 끄는 동안은 곡선 없이 손을 바로 따라감. 동작 줄이기 설정이면 움직임 없음
+              // 모서리 32px (12-20 작성자 : 다크에서 먼저 키워 보고 라이트에도. 예전 rounded-card 20px)
               className={
-                "absolute left-1/2 top-1/2 aspect-square h-[calc(100%-16px)] overflow-hidden rounded-card bg-white shadow-float motion-reduce:transition-none " +
+                "absolute left-1/2 top-1/2 aspect-square h-[calc(100%-16px)] overflow-hidden rounded-[32px] bg-white shadow-float motion-reduce:transition-none " +
                 (drag !== null ? "transition-none " : "transition-[transform,opacity] duration-[450ms] ease-[cubic-bezier(0.34,1.4,0.64,1)] ") +
                 (hidden ? "pointer-events-none opacity-0" : "opacity-100")
               }

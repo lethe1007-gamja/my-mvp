@@ -174,9 +174,8 @@ html[data-theme^="dark"] .rounded-card.px-5.py-3:has(> .flex > .h-\[120px\]) { p
 html[data-theme^="dark"] .rounded-card.px-5.py-3:has(> .flex > .h-\[120px\]) > span.absolute.left-3.top-3 { left: 15px; top: 15px; }
 /* 오늘 저녁 카드 사진과 글자 사이 (다크만, 12-20 작성자) : 12px → 16px */
 html[data-theme^="dark"] .rounded-card.px-5.py-3:has(> .flex > .h-\[120px\]) > .flex { column-gap: 16px; }
-/* 랜덤메뉴 카드 (다크만, 12-20 작성자 : 라운드·그림자 더) : 모서리 20 → 32px, 그림자 진하고 넓게 (어두운 바탕에서도 떠 보이게) */
-html[data-theme^="dark"] .absolute.aspect-square.rounded-card.bg-white.shadow-float {
-  border-radius: 32px;
+/* 랜덤메뉴 카드 (다크만, 12-20 작성자 : 그림자 더) : 그림자 진하고 넓게 (어두운 바탕에서도 떠 보이게). 모서리 32px는 라이트·다크 같이 RandomDeck.tsx에 */
+html[data-theme^="dark"] .absolute.aspect-square.rounded-\[32px\].bg-white.shadow-float {
   box-shadow: 0 16px 40px rgb(0 0 0 / 0.6), 0 4px 12px rgb(0 0 0 / 0.4);
 }
 /* 스크랩 별 버튼 (다크만, 12-20 작성자 "다크모드에 맞춰줘")
@@ -241,7 +240,8 @@ html[data-theme^="dark"] main[data-no-frame] svg [fill="#161616"] { fill: #16161
     box-shadow: 0 0 0 2px #3a3a3c, 0 24px 60px rgba(0, 0, 0, 0.6);
   }
   html[data-theme^="dark"] .app-frame-status { color: var(--gray-900); }
-  html[data-theme^="dark"] .app-frame-home { background: var(--gray-900); }
+  /* 홈 막대 : 글자색(거의 흰색) 그대로면 눈에 거슬려서 흰색 40%로 눌러 회색 (12-20 작성자) */
+  html[data-theme^="dark"] .app-frame-home { background: rgb(255 255 255 / 0.4); }
   html[data-theme^="dark"] .app-frame-bg:has([data-no-frame]:not([style*="none"])) { background: none; }
 }
 
