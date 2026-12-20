@@ -256,3 +256,10 @@ html[data-theme^="dark"] .btn-tertiary.btn-loading::after {
 }
 /* 오늘 저녁 카드 사진 모서리 (다크만, 12-20 작성자 : 주말 카드와 같이 10 → 14px) */
 html[data-theme^="dark"] .rounded-card.px-5.py-3:has(> .flex > .h-\[120px\]) > .flex > .h-\[120px\] { border-radius: 14px; }
+/* 홈 위 "우리 집" 알약의 두 번째(짝꿍) 동그라미 (다크만, 12-20 작성자) : 비어 있을 때 바탕이 알약과 거의 같아서 한 단계 밝게 */
+html[data-theme^="dark"] a[href="/profile"].h-11 > span > :nth-child(2):not(:has(img)) { background-color: #3a3a3c; }
+/* 오늘 저녁 "오늘의 추천" 태그 (다크만, 12-20 작성자) : 라이트와 같은 연한 주황 바탕 + 진한 주황 글자 (주말 "추천" 태그와 같음) */
+html[data-theme^="dark"] .rounded-card.px-5.py-3:has(> .flex > .h-\[120px\]) > span.absolute.left-3.top-3 {
+  background-color: #fef3ee;
+  color: #c2410c;
+}

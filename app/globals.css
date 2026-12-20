@@ -288,3 +288,15 @@ html:has(main.h-dvh) body {
 main.h-dvh > .overflow-y-auto {
   overscroll-behavior-y: contain;
 }
+
+/* 알약 태그 글자 세로 가운데 (12-20 작성자 "아이폰에서 태그 글자가 가운데에 안 맞는 느낌")
+   - 줄 높이 안에서 글자가 놓이는 자리가 글꼴 위아래 여백 때문에 소수점 픽셀로 떨어져, 아이폰(사파리)에선 반올림으로 살짝 위·아래로 치우쳐 보임
+   - 지원하는 브라우저(사파리 18.2+, 크롬 133+)는 글자 위아래 여백을 잘라(text-box) 글자 몸통 기준으로 가운데 맞춤. 높이는 그대로 22px 안팎
+   - 지원 안 하면 예전 그대로 */
+@supports (text-box: trim-both cap alphabetic) {
+  .tag-pill {
+    text-box: trim-both cap alphabetic;
+    padding-top: 6.75px; /* 글자 몸통 약 8.5px + 위아래 6.75px = 예전과 같은 22px */
+    padding-bottom: 6.75px;
+  }
+}

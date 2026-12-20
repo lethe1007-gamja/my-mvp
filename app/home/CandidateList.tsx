@@ -243,7 +243,7 @@ export default function CandidateList({
                   <Link href={`/recipes/${it.id}`} className="press flex items-center gap-2 py-3">
                     <span className={"min-w-0 flex-1 truncate text-[15px] " + (ok ? "font-semibold text-gray-900" : "text-gray-400")}>{it.name}</span>
                     {ok && (
-                      <span className="flex shrink-0 items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-ink">
+                      <span className="flex shrink-0 items-center gap-1 tag-pill rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-ink">
                         <ThumbsUp size={12} aria-hidden />
                         {partner}
                       </span>
@@ -318,7 +318,7 @@ export default function CandidateList({
         // 여백 위아래 12px · 좌우 20px, 사진 120px, 사진과 글자 사이 12px (12-17 작성자)
         return (
           <Card key={r.id} selected={on} pad="px-5 py-3" onClick={() => toggle(r.id)} className="relative">
-            {r.recommended && !weekendDecided && <span className="absolute left-3 top-3 z-10 rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-ink">{T.top}</span>}
+            {r.recommended && !weekendDecided && <span className="absolute left-3 top-3 z-10 tag-pill rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-ink">{T.top}</span>}
             <div className="flex items-center gap-3">
               <Thumb src={r.image_url} name={r.name} size="h-[120px] w-[120px]" />
               {/* 글자 영역은 사진 높이 가운데 정렬. 아래 여백이 위보다 넓어 보여서 위에 12px을 더해 글자 묶음을 6px 아래로 (아래 여백 6px 줄어듦, 12-18 작성자 : 4px → 2px 더) */}
@@ -696,7 +696,7 @@ function WeekendGrid({ list, picked, toggle, debug }: { list: Candidate[]; picke
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {r.image_url ? <img src={smallImg(r.image_url) ?? undefined} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <span className="px-2 text-center">{r.name}</span>}
                 </div>
-                {r.recommended && <span className="absolute left-2 top-2 rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-ink">추천</span>}
+                {r.recommended && <span className="absolute left-2 top-2 tag-pill rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-ink">추천</span>}
                 <span
                   role="checkbox"
                   aria-checked={on}

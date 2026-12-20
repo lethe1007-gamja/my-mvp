@@ -190,7 +190,7 @@ export function Tags({ items, onBg, small }: { items: (string | false | null | u
   return (
     <div className={"mt-1 flex flex-wrap gap-1 text-gray-600 " + (small ? "text-[12px] font-normal" : "text-[14px] font-semibold")}>
       {items.filter((t): t is string => !!t).map((t) => (
-        <span key={t} className={"rounded-full " + (onBg ? "bg-gray-200 px-3 py-1" : "bg-gray-50 px-2 py-0.5")}>{t}</span>
+        <span key={t} className={"rounded-full " + (onBg ? "bg-gray-200 px-3 py-1" : "tag-pill bg-gray-50 px-2 py-0.5")}>{t}</span> /* tag-pill : 글자 세로 가운데 (globals.css, 12-20) */
       ))}
     </div>
   );
