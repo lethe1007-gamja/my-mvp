@@ -1,0 +1,262 @@
+/* ───────────────────────────────────────────────
+   다크모드 시안 3개 (2026-12-20, 아직 고르는 중 : /drafts/dark 에서 비교)
+   <html data-theme="dark-a|dark-b|dark-c"> 일 때만 켜짐. 속성이 없으면 아무 일도 안 함 (지금 라이트 그대로)
+   방식 : 화면 코드는 그대로, globals.css 토큰(--gray-* 등) 값만 바꿔 끼움
+   ─────────────────────────────────────────────── */
+
+/* A. 뉴트럴 블랙 : 가장 깊은 검정. 선택됨·세컨더리는 흰색으로 뒤집음 */
+html[data-theme="dark-a"] {
+  --toast: #3a3a3c; /* 토스트 바탕 (12-20) */
+  --gray-0: #1c1c1e;   /* 카드·시트·탭바 */
+  --gray-50: #2c2c2e;  /* 카드 위 칩·입력칸 */
+  --gray-100: #0b0b0c; /* 화면 바탕 */
+  --gray-200: #2c2c2e;
+  --gray-300: #48484a;
+  --gray-500: #8e8e93;
+  --gray-600: #aeaeb2;
+  --gray-900: #f5f5f7; /* 글자 */
+  --strong: #f5f5f7;   /* 선택됨·세컨더리 면 */
+  --on-strong: #161616;
+  --orange-600: #ec5f3a;
+  --orange-50: #3b1d13;
+  --orange-700: #ff9b74;
+  --error: #ff6b5e;
+  --error-soft: #3a1714;
+  --nav-glass: rgba(44, 44, 46, 0.6);
+  --img-filter: none;
+}
+
+/* B. 웜 차콜 : 갈색빛이 도는 따뜻한 검정. 선택됨은 뒤집지 않고 한 단계 밝은 면 */
+html[data-theme="dark-b"] {
+  --toast: #4a443e; /* 토스트 바탕 (12-20) */
+  --gray-0: #211e1b;
+  --gray-50: #2c2825;
+  --gray-100: #151311;
+  --gray-200: #34302c;
+  --gray-300: #4a4540;
+  --gray-500: #918980;
+  --gray-600: #b6ada3;
+  --gray-900: #f4efe8;
+  --strong: #423c36;
+  --on-strong: #f4efe8;
+  --orange-600: #f06a45;
+  --cta-from: #ee4d3c;
+  --cta-to: #f27742;
+  --orange-50: #3d2217;
+  --orange-700: #ffa27c;
+  --error: #ff6f5f;
+  --error-soft: #3b1a15;
+  --nav-glass: rgba(52, 48, 44, 0.6);
+  --img-filter: none; /* 12-20 작성자 : 음식 그림 흰 바탕은 라이트와 같이 흰색 (처음 시안은 86%로 어둡게) */
+}
+
+/* C. 쿨 슬레이트 : 푸른빛 회색. 카드와 바탕 차이를 크게, 선택됨은 흰색으로 뒤집음 */
+html[data-theme="dark-c"] {
+  --toast: #38404b; /* 토스트 바탕 (12-20) */
+  --gray-0: #1b2027;
+  --gray-50: #252b33;
+  --gray-100: #0e1115;
+  --gray-200: #2b323b;
+  --gray-300: #3d4550;
+  --gray-500: #7f8894;
+  --gray-600: #a6aeb9;
+  --gray-900: #eaeef2;
+  --strong: #eaeef2;
+  --on-strong: #12161b;
+  --orange-600: #ec5f3a;
+  --orange-50: #3a1e16;
+  --orange-700: #ff9c76;
+  --error: #ff6b5e;
+  --error-soft: #39181a;
+  --nav-glass: rgba(43, 50, 59, 0.6);
+  --img-filter: none;
+}
+
+/* ── 세 시안 공통 ── */
+html[data-theme^="dark"] {
+  color-scheme: dark;
+  --shadow-float: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+/* 흰 글자는 흰색 그대로 (주황 버튼·사진 위). Tailwind white가 카드 색 토큰을 같이 써서 따로 고정 */
+html[data-theme^="dark"] .text-white { color: #fff; }
+html[data-theme^="dark"] .text-white\/60 { color: rgb(255 255 255 / 0.6); }
+/* 진한 면(선택됨·세컨더리·정한 메뉴 카드) : 시안마다 --strong */
+html[data-theme^="dark"] :is(.bg-primary, .bg-gray-900) { background-color: var(--strong); }
+html[data-theme^="dark"] :is(.bg-primary, .bg-gray-900):is(.text-white, .text-white\/60),
+html[data-theme^="dark"] :is(.bg-primary, .bg-gray-900) :is(.text-white, .text-white\/60) { color: var(--on-strong); }
+html[data-theme^="dark"] :is(.bg-primary, .bg-gray-900) .text-white\/60 { opacity: 0.6; }
+/* 정한 메뉴 카드 안 공유 버튼(흰 15%) */
+html[data-theme^="dark"] :is(.bg-primary, .bg-gray-900) .bg-white\/15 { background-color: color-mix(in oklab, var(--on-strong) 12%, transparent); }
+/* 하단 탭바 유리 */
+html[data-theme^="dark"] [data-bottom-nav] > div > div {
+  background-color: var(--nav-glass);
+  --tw-ring-color: rgb(255 255 255 / 0.08);
+}
+/* 레시피 별 버튼 꺼짐 면 */
+html[data-theme^="dark"] .bg-\[\#EFEFEF\] { background-color: var(--gray-200); }
+/* 음식 그림 */
+html[data-theme^="dark"] main img { filter: var(--img-filter); }
+/* 하단 탭 고른 칸 알약 (라이트 : 흰 70%) → 바탕보다 밝은 회색 */
+html[data-theme^="dark"] [data-bottom-nav] .bg-white\/70 { background-color: color-mix(in oklab, var(--gray-900) 16%, transparent); }
+/* 세 시안 모두 : 주말 밀프렙 후보 카드의 사진 칸은 라이트 그대로 (12-20 작성자 : A → C → B 순서로 같이. 카드 전체였다가 다크 카드 + 사진만 라이트로 바꿈) (12-20 작성자 : 흰 카드 + 검은 글자, 고르기 동그라미도 라이트와 같음 — 안 고름 흰 원, 고름 검은 원 + 체크)
+   카드 안에서만 색 토큰을 라이트 값으로 되돌림 */
+html[data-theme^="dark"] .grid > .press.rounded-card:has(> .relative > [role="checkbox"]) > .relative,
+/* 흰 바탕 음식 그림 칸(정사각) : 그 위 체크·별·테두리는 라이트와 같게 (12-20 작성자 : "흰색 이미지에 올라간 체크는 다 같게") — 입맛 고르기·랜덤 카드 */
+html[data-theme^="dark"] .aspect-square.bg-white:has(img) {
+  --gray-0: #ffffff;
+  --gray-50: #f3f5f7;
+  --gray-100: #f1f3f4;
+  --gray-200: #e4e6e8;
+  --gray-300: #d3d6d9;
+  --gray-500: #8a8d91;
+  --gray-600: #6b6e72;
+  --gray-900: #161616;
+  --color-white: #ffffff;
+  --strong: #161616;
+  --on-strong: #ffffff;
+  --orange-50: #fef3ee;
+  --orange-700: #c2410c;
+  --img-filter: none;
+  color: #161616;
+}
+/* 로그인 음식 그림 : 그림은 흰 바탕을 multiply로 지우는 방식이라 다크 바탕에선 검게 묻힘
+   [임시] 작성자가 배경 없앤(투명) 그림을 주면 이 동그라미와 LoginDishes의 mix-blend-multiply를 같이 뺌 (12-20)
+   → 접시 뒤에만 흰 동그라미를 깔아 접시는 라이트처럼, 동그라미 밖 흰 바탕은 어둠에 녹게 (12-20). 위 로고·아래 문구와 겹치지 않는 크기 */
+html[data-theme^="dark"] .relative.aspect-square:has(> div > .login-dish)::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 51%;
+  width: 70%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #ffffff;
+}
+/* 글자 로고 : 검정으로 칠해져 있어서 다크에선 글자색으로 */
+html[data-theme^="dark"] svg [fill="#161616"] { fill: var(--gray-900); }
+/* 주말 밀프렙 후보 카드 (다크만, 12-20 작성자) : 카드는 오늘 저녁 카드처럼 다크 카드 색, 사진은 카드 안쪽으로 8px 여백 + 모서리 10px(오늘 저녁 사진과 같음)
+   이름 줄은 사진과 8px 띄움. 라이트는 그대로 (사진 꽉 참, 여백 없음) */
+html[data-theme^="dark"] .grid > .press.rounded-card:has(> .relative > [role="checkbox"]) > .relative {
+  margin: 8px 8px 0;
+  border-radius: var(--radius-mid);
+  overflow: hidden;
+}
+html[data-theme^="dark"] .grid > .press.rounded-card:has(> .relative > [role="checkbox"]) > .px-3 {
+  padding-top: 12px; /* 12-20 작성자 : 8 → 12px */
+}
+/* 고른 카드 테두리 (라이트 : 검정 2px) : 다크에선 글자색 그대로면 너무 하얘서 눈부심 → 글자색 45%로 눌러 중간 회색 (12-20 작성자 "선택 흰색이 눈아파") */
+html[data-theme^="dark"] .press.rounded-card:is(.ring-primary, .ring-gray-900) {
+  --tw-ring-color: color-mix(in oklab, var(--gray-900) 45%, transparent);
+}
+/* 토스트 (라이트 : 검정 80% + 흰 글자) : 다크에선 검정이 밝은 글자색으로 뒤집혀 흰 글자가 안 보였음 → 카드보다 두 단계 밝은 진한 회색 92% + 흰 글자 (12-20) */
+html[data-theme^="dark"] .bg-primary\/80 {
+  background-color: color-mix(in oklab, var(--toast) 92%, transparent);
+  color: #fff;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 24px rgb(0 0 0 / 0.5);
+}
+/* 제철식재료 재료 카드 (다크만, 12-20 작성자 : 주말 밀프렙 카드처럼) : 다크 카드 색 + 그림은 안쪽 8px 여백·모서리 10px, 이름은 그림과 8px 띄움 */
+html[data-theme^="dark"] .grid > a.rounded-card:has(> span.aspect-square) > span.aspect-square {
+  width: auto;
+  margin: 8px 8px 0;
+  border-radius: var(--radius-mid);
+  overflow: hidden;
+  background-color: #ffffff;
+}
+html[data-theme^="dark"] .grid > a.rounded-card:has(> span.aspect-square) > span:last-child {
+  padding-top: 8px;
+}
+/* 재료 레시피 목록 머리 재료 그림 (다크만, 12-20) : 목록 사진·재료 카드 그림과 같은 모서리 10px */
+html[data-theme^="dark"] span.h-\[72px\].w-\[72px\].rounded-card.bg-white:has(img) { border-radius: var(--radius-mid); }
+/* 오늘 저녁 후보 카드 (다크만, 12-20 작성자) : 사진 왼쪽 여백 20px → 위아래와 같은 12px (다크에선 흰 사진 칸 테두리가 보여서 여백 차이가 눈에 띔). 오른쪽은 그대로 20px */
+html[data-theme^="dark"] .rounded-card.px-5.py-3:has(> .flex > .h-\[120px\]) { padding-left: 12px; }
+/* 오늘 저녁 카드 "오늘의 추천" 태그 (다크만, 12-20 작성자) : 사진 안쪽에 넣음, 사진 왼쪽·위에서 3px (사진이 카드 끝에서 12px이라 12 + 3 = 15px) */
+html[data-theme^="dark"] .rounded-card.px-5.py-3:has(> .flex > .h-\[120px\]) > span.absolute.left-3.top-3 { left: 15px; top: 15px; }
+/* 오늘 저녁 카드 사진과 글자 사이 (다크만, 12-20 작성자) : 12px → 16px */
+html[data-theme^="dark"] .rounded-card.px-5.py-3:has(> .flex > .h-\[120px\]) > .flex { column-gap: 16px; }
+/* 랜덤메뉴 카드 (다크만, 12-20 작성자 : 라운드·그림자 더) : 모서리 20 → 32px, 그림자 진하고 넓게 (어두운 바탕에서도 떠 보이게) */
+html[data-theme^="dark"] .absolute.aspect-square.rounded-card.bg-white.shadow-float {
+  border-radius: 32px;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.6), 0 4px 12px rgb(0 0 0 / 0.4);
+}
+/* 스크랩 별 버튼 (다크만, 12-20 작성자 "다크모드에 맞춰줘")
+   안 누름 : 시안 카드색 유리 동그라미 + 밝은 별 / 누름 : 주황 + 흰 별 (흰 그림 위에서 흰색으로 뒤집히면 안 보여서 주황으로) */
+html[data-theme^="dark"] button[aria-pressed][aria-label^="스크랩"].rounded-full[aria-pressed="false"] {
+  background-color: color-mix(in oklab, #1c1c1e 78%, transparent);
+  background-color: color-mix(in oklab, var(--dark-card, #1c1c1e) 78%, transparent);
+  color: #f5f5f7;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 4px 12px rgb(0 0 0 / 0.35);
+}
+html[data-theme^="dark"] button[aria-pressed="true"][aria-label^="스크랩"] {
+  background-color: var(--orange-600);
+  background-image: linear-gradient(90deg, var(--cta-from), var(--cta-to));
+  color: #fff;
+}
+/* 시안별 카드색 (사진 칸 안에선 --gray-0이 흰색으로 바뀌어서 따로 둠) */
+html[data-theme="dark-a"] { --dark-card: #1c1c1e; }
+html[data-theme="dark-b"] { --dark-card: #211e1b; }
+html[data-theme="dark-c"] { --dark-card: #1b2027; }
+/* 랜덤메뉴 카드 위 별 (다크만, 12-20 작성자 "그림자 빼고 더 연한 그레이") : 안 누름 = 연한 회색 동그라미 + 진한 별, 그림자·유리 없음 */
+html[data-theme^="dark"] .aspect-square.bg-white button[aria-label^="스크랩"][aria-pressed="false"] {
+  background-color: #efeff1;
+  color: #161616;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html[data-theme^="dark"] .aspect-square.bg-white button[aria-label^="스크랩"][aria-pressed="true"] { box-shadow: none; }
+
+/* ── 실제 적용 (12-20 작성자 : 시안 A 뉴트럴 블랙으로, 프로필에서 시스템 기본·라이트·다크) ── */
+/* 랜딩(/landing)은 소개 화면이라 늘 라이트 : 그 안에서만 토큰을 라이트 값으로 되돌림 */
+html[data-theme^="dark"] main[data-no-frame] {
+  color-scheme: light;
+  --gray-0: #ffffff;
+  --gray-50: #f3f5f7;
+  --gray-100: #f1f3f4;
+  --gray-200: #e4e6e8;
+  --gray-300: #d3d6d9;
+  --gray-500: #8a8d91;
+  --gray-600: #6b6e72;
+  --gray-900: #161616;
+  --color-white: #ffffff;
+  --strong: #161616;
+  --on-strong: #ffffff;
+  --orange-50: #fef3ee;
+  --orange-700: #c2410c;
+  --img-filter: none;
+  background-color: #f1f3f4;
+  color: #161616;
+}
+html[data-theme^="dark"] body:has(main[data-no-frame]:not([style*="none"])) { background: #f1f3f4; }
+html[data-theme^="dark"] main[data-no-frame] svg [fill="#161616"] { fill: #161616; }
+
+/* PC 폰 틀 (components/app-frame.css) : 다크면 틀 안 바탕·상태 표시줄·홈 막대도 다크, 틀 바깥은 더 어둡게 */
+@media (min-width: 768px) {
+  html[data-theme^="dark"] .app-frame-bg { background: #000000; }
+  html[data-theme^="dark"] .app-frame {
+    background: var(--gray-100);
+    border-color: #000000;
+    box-shadow: 0 0 0 2px #3a3a3c, 0 24px 60px rgba(0, 0, 0, 0.6);
+  }
+  html[data-theme^="dark"] .app-frame-status { color: var(--gray-900); }
+  html[data-theme^="dark"] .app-frame-home { background: var(--gray-900); }
+  html[data-theme^="dark"] .app-frame-bg:has([data-no-frame]:not([style*="none"])) { background: none; }
+}
+
+/* ── 빠진 곳 점검 (12-20) ── */
+/* 우리 색 토큰에 없는 회색 2개 (Tailwind 기본값이 그대로 쓰여서 다크에서 안 맞던 것)
+   - gray-700 : 탈퇴 시트 안내 글자. 기본값이 진한 회색이라 다크 시트 위에서 거의 안 보였음 → 밝은 회색
+   - gray-400 : 화살표(›)·"그림 준비 중" 글자. 다크 기준 중간 회색으로 맞춤 */
+html[data-theme^="dark"] {
+  --color-gray-700: #d1d1d6;
+  --color-gray-400: #6c6c70;
+}
+/* 시트 뒤 어둡게 깔리는 막 : 다크 바탕에선 40%면 시트와 뒤 화면이 구분이 잘 안 돼서 60% */
+html[data-theme^="dark"] [role="dialog"][aria-modal="true"] { box-shadow: 0 -8px 32px rgb(0 0 0 / 0.5); }
+html[data-theme^="dark"] .inset-0.bg-black\/40 { background-color: rgb(0 0 0 / 0.6); }
+/* 흰 버튼(터셔리) 누르고 기다릴 때 빛줄기 : 라이트는 옅은 검정 줄기라 다크 버튼 위에서 안 보여서 옅은 흰 줄기 */
+html[data-theme^="dark"] .btn-tertiary.btn-loading::after {
+  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.12) 50%, transparent 100%);
+}

@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { preconnect } from "react-dom";
 import "./globals.css";
+import "./themes.css"; // 다크모드 (html data-theme 있을 때만, 12-20. 고른 시안 A 뉴트럴 블랙)
 import AppFrame from "@/components/AppFrame";
+import Script from "next/script";
+import { THEME_SCRIPT } from "@/utils/theme";
 
 export const metadata: Metadata = {
   // 링크 미리보기 그림 주소를 전체 주소로 만들 때 쓰는 사이트 주소 (12-19 랜딩). Vercel 배포 주소, 없으면 내 컴퓨터
@@ -19,7 +22,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   // 글꼴 CDN에 미리 연결 (12-18 속도) : 글꼴 파일을 받기 전 연결 준비 시간을 줄임. 글꼴은 CORS로 받아서 crossOrigin
   preconnect("https://cdn.jsdelivr.net", { crossOrigin: "anonymous" });
   return (
-    <html lang="ko" className="h-full antialiased">
+    // suppressHydrationWarning : 아래 테마 스크립트가 그려지기 전에 html에 data-theme을 붙여서 (12-20 다크모드)
+    <html lang="ko" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        {/* 화면 테마 (시스템 기본·라이트·다크) : 그리기 전에 붙여서 깜빡임 없음 (utils/theme.ts). 맨 처음(beforeInteractive) 한 번만 실행 */}
+        <Script id="theme" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <link rel="stylesheet" href={PRETENDARD} precedence="default" />
         {/* PC에서는 서비스 화면을 폰 틀 안에 (랜딩은 제외, components/AppFrame.tsx) */}

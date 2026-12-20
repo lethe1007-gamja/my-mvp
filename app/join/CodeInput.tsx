@@ -31,12 +31,13 @@ export default function CodeInput() {
                 .slice(0, 6),
             )
           }
-          placeholder="K7P2QX"
+          // 12-20 작성자 : 예시 코드(K7P2QX)는 진짜 코드처럼 보여서 "여기에 입력" 안내 문구로. 안내 문구는 글자 간격 없이 보통 크기
+          placeholder="받은 코드 6자리 입력"
           autoCapitalize="characters"
           autoComplete="off"
           aria-label="초대 코드 6자리"
           /* 면만, 쓸 때 검정 테두리 (design.md 5장 16번, 12-19 검수). Card 안이라 gray-50 면 */
-          className="mt-4 h-[60px] w-full rounded-cta bg-gray-50 px-4 text-center text-2xl tracking-[0.4em] text-gray-900 outline-none placeholder:text-gray-500 focus:ring-[1.5px] focus:ring-gray-900"
+          className="mt-4 h-[60px] w-full rounded-cta bg-gray-50 px-4 text-center text-2xl tracking-[0.4em] text-gray-900 outline-none placeholder:text-[16px] placeholder:tracking-normal placeholder:text-gray-500 focus:ring-[1.5px] focus:ring-gray-900"
         />
         <div className="mt-3">
           <Btn type="submit" disabled={code.length !== 6}>
