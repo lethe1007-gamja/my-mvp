@@ -119,3 +119,9 @@
   .lp-phone [data-rm="hide"] { opacity: 0 !important; }
   .lp-phone [data-rm="off"] { display: none !important; } /* 여러 장면 목업에서 한 장만 남길 때 */
 }
+
+/* 맨 아래 메뉴 그림 띠 양 끝 흐리게 (12-21, 움직임은 MenuMarquee.tsx) */
+.lp-marquee {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}

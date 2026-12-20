@@ -5,10 +5,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogoMark, Wordmark } from "@/components/Logo";
+import MenuMarquee from "./MenuMarquee";
 import { TasteMock, TodayMock, TodayPickMock, WeekendMock } from "./Mockups";
 
 // 랜딩 [시작하기] : 글자 길이에 맞춘 주황 캡슐 (12-19 작성자, 맨 위·맨 아래 같이)
 const START_PILL = "inline-flex h-12 items-center rounded-full bg-brand bg-cta px-7 text-[16px] font-bold text-white transition-transform active:scale-[0.97]";
+// 첫 화면 사진 위 [시작하기] : 투명 바탕 + 흰 라인 (12-21 작성자). 크기는 START_PILL과 같음
+const HERO_START = "inline-flex h-12 items-center rounded-full border border-white bg-transparent px-7 text-[16px] font-bold text-white transition-[transform,background-color] hover:bg-white/10 active:scale-[0.97]";
 
 const FEATURES: { who: string; title: string; desc: [string, string]; mock: ReactNode }[] = [
   {
@@ -48,10 +51,14 @@ export default function Landing() {
         {/* 덮개 : 휴대폰은 사진 위 글자가 차지하는 자리가 넓어서 더 진하게 (12-19 작성자), PC는 그대로 */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/30 md:from-black/75 md:via-black/35 md:to-black/20" />
         <div className="relative mx-auto flex h-full max-w-[1040px] flex-col px-6 pb-10 pt-7 md:pb-14 md:pt-10">
-          <h1>
+          {/* 로고 : PC는 맨 위, 휴대폰은 문장 위 68px (12-21 작성자가 표시한 자리)에 두고 PC보다 약 5% 작게 (12-21 작성자 : 10% 줄였다가 5% 다시 키움, 26 → 23.4 → 24.6) */}
+          <h1 className="hidden md:block">
             <Wordmark size={26} ink="#FFFFFF" />
           </h1>
           <div className="mt-auto">
+            <h1 className="mb-[68px] md:hidden">
+              <Wordmark size={24.6} ink="#FFFFFF" />
+            </h1>
             <p className="break-keep text-[30px] font-bold leading-[1.25] tracking-[-0.03em] [text-shadow:0_1px_12px_rgba(0,0,0,0.35)] md:text-[48px]">
               퇴근길 &ldquo;오늘 뭐 먹지?&rdquo;
               <br />
@@ -59,10 +66,10 @@ export default function Landing() {
               <br />
               밥해먹자가 대신해요
             </p>
-            {/* 사진 위 [시작하기] : 꽉 찬 CTA 대신 캡슐 (START_PILL) */}
+            {/* 사진 위 [시작하기] : 투명 바탕 + 흰 라인 캡슐 (HERO_START) */}
             <Link
               href="/login"
-              className={"mt-6 " + START_PILL}
+              className={"mt-6 " + HERO_START}
             >
               시작하기
             </Link>
@@ -104,15 +111,23 @@ export default function Landing() {
         ))}
       </div>
 
-      {/* 맨 아래 */}
-      <section className="mx-auto flex max-w-[1040px] flex-col items-center px-6 pb-24 pt-24 text-center md:pb-32 md:pt-32">
-        <h2 className="break-keep text-[24px] font-bold leading-[1.3] tracking-[-0.02em] md:text-[30px]">오늘 뭐 먹을지, 이제 고민 덜고 정해요</h2>
+      {/* 맨 아래 : 화면 폭 꽉 찬 흰 바탕 (12-21 작성자) */}
+      <div className="mt-16 bg-white">
+      <section className="mx-auto flex max-w-[1040px] flex-col items-center px-6 pt-20 text-center md:pt-24">
+        <h2 className="break-keep text-[24px] font-bold leading-[1.3] tracking-[-0.02em] md:text-[30px]">오늘 뭐 먹을지,{" "}<br className="md:hidden" />이제 고민 덜고 정해요</h2>{/* 휴대폰은 쉼표 뒤 줄바꿈 (12-21 작성자) */}
         {/* 서브 문구 (12-19 작성자 요청 "고민하던 저녁 메뉴를 대신 추천" 느낌) */}
-        <p className="mt-3 break-keep text-[15px] leading-[1.6] text-gray-600 md:text-[17px]">매일 하던 저녁 메뉴 고민은 밥해먹자에게 맡기고, 맛있게 해 먹기만 하세요</p>
-        <Link href="/login" className={"mt-7 " + START_PILL}>
+        <p className="mt-3 break-keep text-[15px] leading-[1.6] text-gray-600 md:text-[17px]">매일 하던 저녁 메뉴 고민은 밥해먹자에게 맡기고,{" "}<br className="md:hidden" />맛있게 해 먹기만 하세요</p>
+      </section>
+      {/* 좋아하는 메뉴 사진 띠 : 한 칸씩 왼쪽 → 오른쪽 (12-21 작성자, MenuMarquee.tsx) */}
+      <div className="mt-10 md:mt-12">
+        <MenuMarquee />
+      </div>
+      <div className="flex justify-center px-6 pb-24 pt-10 md:pb-32 md:pt-12">
+        <Link href="/login" className={START_PILL}>
           시작하기
         </Link>
-      </section>
+      </div>
+      </div>
     </main>
   );
 }
