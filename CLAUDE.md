@@ -27,7 +27,7 @@ Claude는 작업을 시작하기 전에 이 파일을 먼저 읽어요.
 - docs/03_domain-story.md 도메인 스토리
 - docs/04_prd.md PRD
 - docs/05_content-sources.md 콘텐츠 소스
-- docs/06_promo.md 홍보 (4주차 홍보 카드·과제)
+- docs/06_promo.md 홍보 (4주차 USP 카드·홍보 카드·과제)
 - docs/design.md 디자인 규칙 (화면을 만들거나 고치기 전에 먼저 읽기. 무드·색은 docs/mood.md)
 
 ## 내 서비스 (필요하면 나중에 채워요)
