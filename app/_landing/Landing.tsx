@@ -69,6 +69,8 @@ export default function Landing() {
             {/* 사진 위 [시작하기] : 투명 바탕 + 흰 라인 캡슐 (HERO_START) */}
             <Link
               href="/login"
+              data-ga="start_click"
+              data-ga-place="hero"
               className={"mt-6 " + HERO_START}
             >
               시작하기
@@ -123,7 +125,7 @@ export default function Landing() {
         <MenuMarquee />
       </div>
       <div className="flex justify-center px-6 pb-24 pt-10 md:pb-32 md:pt-12">
-        <Link href="/login" className={START_PILL}>
+        <Link href="/login" data-ga="start_click" data-ga-place="bottom" className={START_PILL}>
           시작하기
         </Link>
       </div>

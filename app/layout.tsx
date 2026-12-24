@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { preconnect } from "react-dom";
 import "./globals.css";
 import "./themes.css"; // 다크모드 (html data-theme 있을 때만, 12-20. 고른 시안 A 뉴트럴 블랙)
+import Analytics from "@/components/Analytics";
 import AppFrame from "@/components/AppFrame";
 import Script from "next/script";
 import { THEME_SCRIPT } from "@/utils/theme";
@@ -32,6 +34,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="stylesheet" href={PRETENDARD} precedence="default" />
         {/* PC에서는 서비스 화면을 폰 틀 안에 (랜딩은 제외, components/AppFrame.tsx) */}
         <AppFrame>{children}</AppFrame>
+        {/* 방문 측정 (GA4) : 실제 사이트에서만 보냄. 주소를 읽는 부품이라 Suspense로 감쌈 */}
+        <Suspense>
+          <Analytics live={process.env.VERCEL_ENV === "production"} />
+        </Suspense>
       </body>
     </html>
   );
