@@ -17,13 +17,13 @@ export type RecipeDraft = {
   steps: (string | Step)[];
 };
 
-const ing = (name: string, amount: number | null, unit: string | null, note: string | null = null, allergens: string[] = []) => ({
+export const ing = (name: string, amount: number | null, unit: string | null, note: string | null = null, allergens: string[] = []) => ({
   amount,
   unit,
   note,
   ingredients: { name, ingredient_allergens: allergens.map((allergen) => ({ allergen })) },
 });
-const sorted = (list: Omit<Ing, "sort">[]): Ing[] => list.map((i, n) => ({ ...i, sort: n + 1 }));
+export const sorted = (list: Omit<Ing, "sort">[]): Ing[] => list.map((i, n) => ({ ...i, sort: n + 1 }));
 
 export const RECIPE_DRAFTS: Record<number, RecipeDraft> = {
   // 불고기덮밥
