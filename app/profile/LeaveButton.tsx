@@ -31,9 +31,10 @@ export default function LeaveButton({ partner }: { partner: string | null }) {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="text-xs text-gray-600 underline">
+      {/* 글자 링크 → 캡슐 (2026-12-25 작성자) */}
+      <Btn ghost pill fit size="md" onClick={() => setOpen(true)}>
         탈퇴하기
-      </button>
+      </Btn>
       {/* 확인 창 (12-19 작성자 : 바텀시트 가이드로 통일. 머리 SheetHeader 18px + X, 설명 15px, 프라이머리 [탈퇴하기] + 터셔리 [취소]) */}
       <Sheet
         open={open}

@@ -8,6 +8,7 @@ import { getViewer } from "@/utils/supabase/household";
 import { avatarLabel, partnerName } from "@/utils/profile";
 import { Arrow, Avatar, BottomNav, Card, LinkBtn, Screen, Thumb } from "@/components/ui";
 import LogoutButton from "../LogoutButton";
+import FeedbackButton from "./FeedbackButton";
 import LeaveButton from "./LeaveButton";
 import InviteCopyRow from "./InviteCopyRow";
 import ThemePicker from "./ThemePicker";
@@ -121,7 +122,11 @@ async function Body() {
         ) : (
           <p className="text-xs text-gray-500">{user?.email}</p>
         )}
-        <div className="flex justify-center gap-4">
+        {/* 사용 후기 : 탈퇴하기 위 (2026-12-25 작성자) */}
+        <div className="flex justify-center">
+          <FeedbackButton />
+        </div>
+        <div className="flex items-center justify-center gap-4">
           {/* 비회원(익명 계정)은 로그아웃하면 기록을 다시 열 수 없어서 숨김 (2026-12-16) */}
           {!user?.isAnon && <LogoutButton />}
           <LeaveButton partner={joined ? youName : null} />

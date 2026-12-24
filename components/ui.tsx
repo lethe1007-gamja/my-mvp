@@ -4,7 +4,7 @@
 // 디자인 규칙은 docs/design.md, 색·모서리·그림자 값은 app/globals.css 한 곳에 있음
 // 디자인을 고칠 때 : design.md를 먼저 고치고 → 값은 globals.css, 부품 모양은 이 파일만 고침 (화면 파일은 건드리지 않음)
 
-import { useEffect, useRef, useState, type InputHTMLAttributes, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type InputHTMLAttributes, type TextareaHTMLAttributes, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { smallImg } from "@/utils/thumbs";
@@ -282,6 +282,25 @@ export function Input({ error, onCard, className = "", ...rest }: InputHTMLAttri
         aria-invalid={!!error}
         className={
           "h-[50px] w-full rounded-cta px-4 text-[15px] text-gray-900 outline-none placeholder:text-gray-500 disabled:bg-gray-300 disabled:text-gray-500 " +
+          (onCard ? "bg-gray-50 " : "bg-white ") +
+          (error ? "ring-[1.5px] ring-error " : "focus:ring-[1.5px] focus:ring-gray-900 ") +
+          className
+        }
+      />
+      {error && <p className="mt-1 text-[13px] text-error">{error}</p>}
+    </div>
+  );
+}
+
+// 여러 줄 입력칸 : Input과 같은 면·테두리·오류 글자 (2026-12-25, 사용 후기). 글자 16px : 아이폰에서 누를 때 화면이 확대되지 않게
+export function Textarea({ error, onCard, className = "", ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement> & { error?: string | null; onCard?: boolean }) {
+  return (
+    <div className="w-full">
+      <textarea
+        {...rest}
+        aria-invalid={!!error}
+        className={
+          "block w-full resize-none rounded-cta px-4 py-3 text-[16px] leading-[1.5] text-gray-900 outline-none placeholder:text-gray-500 disabled:text-gray-500 " +
           (onCard ? "bg-gray-50 " : "bg-white ") +
           (error ? "ring-[1.5px] ring-error " : "focus:ring-[1.5px] focus:ring-gray-900 ") +
           className
