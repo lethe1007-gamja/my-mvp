@@ -405,7 +405,7 @@ export function TodayPickMock() {
             <span className="text-sm font-semibold">오늘은 간단하게</span>
             <span className="text-xs text-gray-500">32개</span>
           </div>
-          <span className="mt-0.5 block text-xs text-gray-500">30분, 냄비나 팬 하나면 오늘 저녁 끝</span>
+          <span className="mt-0.5 block text-xs text-gray-500">퇴근하고도 부담 없이, 간편하게 해 먹어요</span>
         </div>
         {TODAY.map((r) => (
           <div key={r.id} className="relative rounded-card bg-white px-5 py-3">
@@ -556,7 +556,7 @@ export function TodayMock() {
 
         <div className="mt-7 px-1">
           <span className="block text-[17px] font-semibold tracking-[-0.02em]">오늘은 간단하게</span>
-          <span className="mt-0.5 block text-[13px] text-gray-600">30분, 냄비나 팬 하나면 오늘 저녁 끝</span>
+          <span className="mt-0.5 block text-[13px] text-gray-600">퇴근하고도 부담 없이, 간편하게 해 먹어요</span>
         </div>
         <div className="mt-3 flex gap-4 rounded-card bg-white p-4">
           <span className="h-24 w-24 shrink-0 overflow-hidden rounded-mid">

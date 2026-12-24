@@ -1,14 +1,15 @@
 // S9 : 레시피 화면 (와이어프레임 recipe). 공개된 레시피만 보임 (DB 읽기 규칙이 비공개를 막음)
-import { fmtAmount } from "@/utils/amount";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 import { kstToday, kstWeekStart } from "@/utils/kst";
 import { getViewerOrNull } from "@/utils/supabase/household";
-import { recipeTags } from "@/utils/recipeTags";
+import { recipeTags, servingText } from "@/utils/recipeTags";
+import { RECIPE_DRAFTS } from "@/utils/recipeDrafts";
 import { BackHeader, Screen, Tags } from "@/components/ui";
 import { Skeleton } from "@/components/Loading";
 import RecipeActions from "./RecipeActions";
+import { Ingredients, Steps, type Ing, type Step } from "./RecipeBody";
 
 // 출처 글자 정리 (12-19 작성자) : DB에는 관리용 꼬리표까지 적혀 있어서 화면에는 출처 이름만
 // - "식약처 조리식품의 레시피 DB · 279번" → "식약처 조리식품의 레시피"
@@ -20,10 +21,15 @@ function sourceName(s: string | null) {
     .trim();
 }
 
-export default function Page({ params }: PageProps<"/recipes/[id]">) {
+export default function Page({ params, searchParams }: PageProps<"/recipes/[id]">) {
   return (
     <Screen>
-      <Suspense fallback={<RecipeLoading />}>{params.then(({ id }) => <Recipe id={id} />)}</Suspense>
+      <Suspense fallback={<RecipeLoading />}>
+        {/* ?draft=1 : DB에 넣기 전 새 틀 초안 보기. 개발 서버에서만 (12-24) */}
+        {Promise.all([params, searchParams]).then(([{ id }, sp]) => (
+          <Recipe id={id} preview={process.env.NODE_ENV !== "production" && sp.draft === "1"} />
+        ))}
+      </Suspense>
     </Screen>
   );
 }
@@ -46,16 +52,30 @@ function RecipeLoading() {
   );
 }
 
-type Ing = { amount: number | null; unit: string | null; note: string | null; sort: number; ingredients: { name: string; ingredient_allergens: { allergen: string }[] } | null };
+const EMPTY_RECIPE = {
+  name: "",
+  kind: "today",
+  minutes: null,
+  cookware: null,
+  cookware_count: null,
+  freezable: false,
+  storage: null,
+  image_url: null,
+  servings: null,
+  steps: [],
+  source: null,
+  source_url: null,
+  recipe_ingredients: [],
+};
 
-async function Recipe({ id }: { id: string }) {
+async function Recipe({ id, preview }: { id: string; preview: boolean }) {
   // 로그인 안 한 사람도 볼 수 있음 (비회원·링크로 받은 사람)
   // 로그인 확인과 레시피 읽기를 동시에 (12-18 속도)
   if (!/^\d+$/.test(id)) return <NotFound />;
   // 요청 때 그린다고 맨 앞에서 알림 : 로그인 확인(Supabase)도 지금 시각을 써서, 아래에 두면 "Date.now() while prerendering" 오류가 남 (12-19, 12-18엔 로그인 분기 안에 있었음)
   await connection();
   const supabase = await createClient();
-  const [viewer, { data: r }] = await Promise.all([
+  const [viewer, { data: row }] = await Promise.all([
     getViewerOrNull(),
     supabase
     .from("recipes")
@@ -65,11 +85,26 @@ async function Recipe({ id }: { id: string }) {
     .eq("id", Number(id))
     .maybeSingle(),
   ]);
-  if (!r) return <NotFound />;
+  const draft = preview ? RECIPE_DRAFTS[Number(id)] : undefined;
+  // DB에 아직 없는 새 메뉴 초안은 빈 레시피에 초안을 얹어 보여 줌 (미리보기에서만)
+  const base = row ?? (draft ? { ...EMPTY_RECIPE, id: Number(id) } : null);
+  if (!base) return <NotFound />;
+  const r = draft ? {
+        ...base,
+        name: draft.name ?? base.name,
+        image_url: draft.image_url ?? base.image_url,
+        minutes: draft.minutes,
+        cookware: draft.cookware ?? base.cookware,
+        cookware_count: draft.cookware_count ?? base.cookware_count,
+        servings: draft.servings,
+        source: draft.source,
+        steps: draft.steps,
+      }
+    : base;
 
-  const ings = ((r.recipe_ingredients ?? []) as unknown as Ing[]).sort((a, b) => a.sort - b.sort);
+  const ings = (draft?.ings ?? ((r.recipe_ingredients ?? []) as unknown as Ing[])).sort((a, b) => a.sort - b.sort);
   const allergens = [...new Set(ings.flatMap((i) => i.ingredients?.ingredient_allergens.map((a) => a.allergen) ?? []))];
-  const steps = Array.isArray(r.steps) ? (r.steps as string[]) : [];
+  const steps = Array.isArray(r.steps) ? (r.steps as (string | Step)[]) : [];
 
   // 아래 버튼 : 이미 정한 메뉴인지, 몇 개 더 정할 수 있는지 (오늘 저녁은 그날, 주말은 이번 주)
   let decided = false;
@@ -116,45 +151,17 @@ async function Recipe({ id }: { id: string }) {
         </div>
         <div className="mt-5 rounded-card bg-white px-5 py-4">
           <p className="text-[15px] font-semibold">들어 있는 알레르기 : {allergens.length ? allergens.join(", ") : "없음"}</p>
-          <p className="mt-1 break-keep text-xs text-gray-500">알레르기 재료는 확인용 안내예요. 최종 확인은 직접 해 주세요</p>
+          <p className="mt-1 break-keep text-xs text-gray-500">확인용 안내이며 최종 확인은 직접 해 주세요</p>
         </div>
-        <section className="mt-3 rounded-card bg-white p-5">
-          <h2 className="flex items-baseline justify-between">
-            <span className="text-[17px] font-bold">재료</span>
-            {r.servings ? <span className="text-xs text-gray-500">{r.servings}번 분량</span> : null}
-          </h2>
-          <ul className="mt-2 divide-y divide-gray-200 text-[15px]">
-            {ings.map((i, n) => (
-              <li key={n} className="flex justify-between gap-4 py-3">
-                <span>{i.ingredients?.name}</span>
-                <span className="text-right text-gray-600">
-                  {i.amount !== null ? fmtAmount(Number(i.amount), i.unit) : (i.unit ?? "")}
-                  {i.note ? ` (${i.note})` : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-        {steps.length > 0 && (
-          <section className="mt-3 rounded-card bg-white p-5">
-            <h2 className="text-[17px] font-bold">만드는 법</h2>
-            <ol className="mt-4 space-y-4">
-              {steps.map((s, n) => (
-                <li key={n} className="flex gap-3">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-50 text-xs font-semibold">{n + 1}</span>
-                  <span className="text-[15px] leading-[1.6]">{s}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
+        <Ingredients ings={ings} serving={servingText(r.servings)} />
+        <Steps steps={steps} />
         {r.storage && (
           <section className="mt-3 rounded-card bg-white p-5">
             <h2 className="text-[17px] font-bold">보관·해동</h2>
             <p className="mt-2 text-[15px] leading-[1.6]">{r.storage}</p>
           </section>
         )}
-        <p className="mt-5 text-xs text-gray-500">
+        <p className="mt-5 break-keep text-xs leading-[1.6] text-gray-500">
           출처 :{" "}
           {r.source_url ? (
             <a href={r.source_url} className="underline" target="_blank" rel="noreferrer">
@@ -165,7 +172,7 @@ async function Recipe({ id }: { id: string }) {
           )}
         </p>
       </div>
-      {(r.kind === "today" || r.kind === "weekend" || r.kind === "seasonal") && viewer && (
+      {(r.kind === "today" || r.kind === "weekend" || r.kind === "seasonal") && viewer && row && (
         <RecipeActions id={r.id} name={r.name} tab={r.kind} guest={viewer.guest} decided={decided} room={room} scraped={scraped} />
       )}
     </>

@@ -319,7 +319,7 @@ export async function scoreAndMent(
     if (popularIds.has(r.id)) add(1, "인기", { k: "popular" });
     if (kind === "today" && isMonday && r.minutes !== null && r.minutes <= 20)
       add(1, "월요일", { k: "monday", minutes: r.minutes });
-    // 오늘 저녁 약속("30분, 냄비나 팬 하나면") 밖 : 보이되 아래로 (12-19 작성자 결정 "점수로 뒤로 보내기")
+    // 오늘 저녁은 간편한 메뉴가 먼저 (30분 넘거나 냄비·팬 2개면 보이되 아래로. 12-24 화면 문구에서는 "30분"을 뺌) (12-19 작성자 결정 "점수로 뒤로 보내기")
     // −3은 날씨 +3과 맞섬 → 기준 안 국물 메뉴가 기준 밖 국물 메뉴보다 늘 위. 좋아하는 메뉴(+3·+5)는 그래도 올라올 수 있음 [가정 : 숫자는 테스트하며 조정]
     if (kind === "today") {
       if (r.minutes !== null && r.minutes > 30) add(-3, "30분 넘음");
