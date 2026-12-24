@@ -153,7 +153,7 @@ async function Recipe({ id, preview }: { id: string; preview: boolean }) {
           </div>
         </div>
         <div className="mt-5 rounded-card bg-white px-5 py-4">
-          <p className="text-[15px] font-semibold">들어 있는 알레르기 : {allergens.length ? allergens.join(", ") : "없음"}</p>
+          <p className="break-keep text-[15px] font-semibold">들어 있는 알레르기 : {allergens.length ? allergens.join(", ") : "없음"}</p>
           <p className="mt-1 break-keep text-xs text-gray-500">확인용 안내이며 최종 확인은 직접 해 주세요</p>
         </div>
         <Ingredients ings={ings} serving={servingText(r.servings)} />
