@@ -115,6 +115,19 @@ async function Body() {
         <ThemePicker />
       </Section>
 
+      {/* 사용 후기 : 부탁 글 + [후기 쓰기] 카드 (2026-12-25 작성자) */}
+      <Section title="사용 후기">
+        <div className="flex flex-col items-center px-5 py-6 text-center">
+          <p className="text-[15px] font-semibold text-gray-900">사용후기 부탁드립니다</p>
+          <p className="mb-4 mt-1.5 text-[13px] leading-[1.6] text-gray-600">
+            좋았던 점, 불편했던 점, 먹고 싶은 메뉴까지
+            <br />
+            한 줄만 남겨 주셔도 큰 힘이 돼요
+          </p>
+          <FeedbackButton />
+        </div>
+      </Section>
+
       {/* 계정 줄 : 이메일 · [로그아웃 · 탈퇴하기] · 탈퇴 안내 사이 12px (12-19 작성자 : 8 → 12) */}
       <div className="space-y-3 pt-2 text-center">
         {user?.isAnon ? (
@@ -122,10 +135,6 @@ async function Body() {
         ) : (
           <p className="text-xs text-gray-500">{user?.email}</p>
         )}
-        {/* 사용 후기 : 탈퇴하기 위 (2026-12-25 작성자) */}
-        <div className="flex justify-center">
-          <FeedbackButton />
-        </div>
         <div className="flex items-center justify-center gap-4">
           {/* 비회원(익명 계정)은 로그아웃하면 기록을 다시 열 수 없어서 숨김 (2026-12-16) */}
           {!user?.isAnon && <LogoutButton />}

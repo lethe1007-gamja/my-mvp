@@ -1,4 +1,4 @@
-// 사용 후기 (2026-12-25) : 프로필 [사용후기 부탁드립니다] → 시트에서 쓰기 → /api/feedback → 메일
+// 사용 후기 (2026-12-25) : 프로필 사용 후기 카드 [후기 쓰기] → 시트에서 쓰기 → /api/feedback → 메일
 export const FEEDBACK_MAX = 1000;
 
 const TO = "bobmadeplus@gmail.com";

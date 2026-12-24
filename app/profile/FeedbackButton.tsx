@@ -1,5 +1,5 @@
 "use client";
-// [사용후기 부탁드립니다] → 바텀시트에서 쓰기 → [후기 보내기] → 메일 (2026-12-25 작성자 요청, app/api/feedback)
+// 사용 후기 카드의 [후기 쓰기] → 바텀시트에서 쓰기 → [후기 보내기] → 메일 (2026-12-25 작성자 요청, app/api/feedback)
 // 시트를 닫거나 보내지 못해도 쓰던 글은 남겨 둠
 import { useState } from "react";
 import { Btn, Sheet, SheetHeader, Textarea, Toast } from "@/components/ui";
@@ -36,8 +36,8 @@ export default function FeedbackButton() {
 
   return (
     <>
-      <Btn ghost pill fit size="md" onClick={() => setOpen(true)}>
-        사용후기 부탁드립니다
+      <Btn secondary pill fit size="md" onClick={() => setOpen(true)}>
+        후기 쓰기
       </Btn>
       <Sheet open={open} onClose={close} noDrag header={<SheetHeader title="사용 후기" sub="좋았던 점이나 불편했던 점을 편하게 적어 주세요" onClose={close} />}>
         <Textarea
