@@ -1,10 +1,10 @@
 "use client";
-// 방문 측정 (GA4, 2026-12-25) : 화면이 바뀔 때마다 page_view, data-ga="이름"이 붙은 버튼을 누르면 그 이름의 이벤트
+// 방문 측정 (GA4, 2026-12-25) : 화면이 바뀔 때마다 page_view, data-ga="이름"이 붙은 버튼을 누르면 그 이름의 이벤트, 가입 표시 쿠키가 있으면 sign_up 한 번
 // - 실제 사이트(live)에서만 구글로 보냄. 내 컴퓨터·미리보기 배포에서는 window.dataLayer에 쌓기만 해서 확인용으로 씀
 // - 화면 이동은 여기서 직접 보내므로, GA4 "향상된 측정"은 꺼 둠 (켜면 두 번 세고, 가리지 않은 주소가 나갈 수 있음)
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { cleanReferrer, cleanUrl, GA_ID, skipPath } from "@/utils/analytics";
+import { cleanReferrer, cleanUrl, GA_ID, SIGNUP_COOKIE, skipPath } from "@/utils/analytics";
 
 type GaWindow = Window & { dataLayer?: unknown[] };
 
@@ -47,6 +47,11 @@ export default function Analytics({ live }: { live: boolean }) {
       if (last === page.page_location) return;
       last = page.page_location;
       gtag("event", "page_view", { ...page, page_title: document.title });
+      const method = document.cookie.split("; ").find((c) => c.startsWith(SIGNUP_COOKIE + "="))?.slice(SIGNUP_COOKIE.length + 1);
+      if (method) {
+        document.cookie = `${SIGNUP_COOKIE}=; path=/; max-age=0`;
+        gtag("event", "sign_up", { method });
+      }
     }, 300);
     return () => clearTimeout(t);
   }, [pathname, live]);

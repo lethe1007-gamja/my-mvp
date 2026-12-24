@@ -14,10 +14,11 @@ export default function Page() {
       <section className="space-y-2">
         <h2 className="font-semibold">1. 모으는 정보</h2>
         <ul className="list-disc space-y-1 pl-5">
-          <li>구글 로그인 정보 : 이메일 주소, 이름, 프로필 사진</li>
+          <li>구글로 로그인할 때 : 이메일 주소, 이름, 프로필 사진</li>
+          <li>카카오로 로그인할 때 : 닉네임, 프로필 사진 (이메일은 받지 않아요)</li>
           <li>서비스를 쓰면서 남기는 정보 : 좋아하는 메뉴·피하는 재료·알레르기 설정, 메뉴 기록, 별점, 스크랩</li>
           <li>로그인 유지를 위한 쿠키</li>
-          <li>방문 기록 : 본 화면, 들어온 경로, 누른 버튼, 기기와 브라우저 종류, 대략적인 지역 (Google 애널리틱스 쿠키 사용)</li>
+          <li>방문 기록 : 본 화면, 들어온 경로, 누른 버튼, 가입 여부와 방법(구글·카카오), 기기와 브라우저 종류, 대략적인 지역 (Google 애널리틱스 쿠키 사용)</li>
         </ul>
       </section>
 
@@ -37,6 +38,7 @@ export default function Page() {
           <li>Supabase : 데이터 저장과 로그인 처리</li>
           <li>Vercel : 사이트 운영</li>
           <li>Google : 구글 계정 로그인, 방문 기록 분석(Google 애널리틱스)</li>
+          <li>카카오 : 카카오 계정 로그인</li>
         </ul>
       </section>
 

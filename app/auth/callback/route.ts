@@ -3,6 +3,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/utils/supabase/server";
+import { newMemberMethod, SIGNUP_COOKIE } from "@/utils/analytics";
 import { GUEST_COOKIE, JOIN_COOKIE, NEXT_COOKIE, parseGuest } from "@/utils/guest";
 
 export async function GET(request: NextRequest) {
@@ -26,6 +27,10 @@ export async function GET(request: NextRequest) {
   if (error) return NextResponse.redirect(origin + (next ? next + "?linkError=1" : "/login?error=1"));
 
   const jar = await cookies();
+
+  // 가입 수 세기 (GA4) : 처음 가입이면 표시만 남기고, 보내는 것은 다음 화면에서
+  const method = newMemberMethod(auth.user.identities, Date.now());
+  if (method) jar.set(SIGNUP_COOKIE, method, { path: "/", maxAge: 300, sameSite: "lax" });
 
   // S7 : 초대 링크에서 로그인했으면 우리 집을 새로 만들지 않고 초대 확인 화면으로 (들어갈지는 거기서 정함)
   const joinCode = jar.get(JOIN_COOKIE)?.value;
