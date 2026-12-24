@@ -198,21 +198,21 @@ function SelMark() {
 }
 
 // ② 주말 밀프렙 (한 바퀴 6초) : 후보 카드 고르기 → [바로 정하기] → 정한 메뉴 검은 카드 + "이번 주말 메뉴를 정했어요" → [장보기] → 장보기 시트에서 재료 하나 체크
-// 실제 화면 : 홈 주말 탭(CandidateList) · 장보기 시트(components/ShoppingSheet). 재료는 시금치된장전골 실제 재료 앞 6줄 (양은 fmtAmount 표기)
+// 실제 화면 : 홈 주말 탭(CandidateList) · 장보기 시트(components/ShoppingSheet). 재료는 간장찜닭 실제 재료 17개 중 앞 6줄 (양은 fmtAmount 표기). 메뉴는 12-25 지금 공개 중인 것으로 바꿈
 // 움직임 줄이기 : 장보기 시트가 열린 한 장
 const WEEKEND = [
-  { id: 20, name: "시금치된장전골", meta: "40분 · 2번 분량" },
-  { id: 443, name: "닭가슴살 채소조림", meta: "40분 · 2번 분량" },
-  { id: 338, name: "닭 버섯 조림", meta: "50분 · 2번 분량" },
-  { id: 353, name: "수삼돈육조림", meta: "35분 · 2번 분량" },
+  { img: "prep-soy-chicken", name: "간장찜닭", meta: "45분 · 3번 분량" },
+  { img: "prep-meat-sauce", name: "미트소스 스파게티", meta: "50분 · 3번 분량" },
+  { img: "recipe-641", name: "돼지갈비찜", meta: "75분 · 3번 분량" },
+  { img: "prep-butter-chicken", name: "버터치킨커리", meta: "50분 · 3번 분량" },
 ];
 const SHOP = [
-  { name: "표고버섯", sub: "마른", amount: "6개" },
-  { name: "소고기", sub: "불고기용", amount: "240g" },
-  { name: "느타리버섯", amount: "200g" },
-  { name: "양파", amount: "반 개" },
-  { name: "대파", sub: "다진", amount: "24cm" },
-  { name: "시금치", sub: "=140g", amount: "2줌" },
+  { name: "닭다리살", amount: "900g" },
+  { name: "감자", sub: "중간 크기", amount: "2개" },
+  { name: "당근", amount: "1개" },
+  { name: "양파", amount: "1개" },
+  { name: "표고버섯", amount: "4개" },
+  { name: "대파", amount: "1대" },
 ];
 const VISIBLE_H = 541; // 812의 2/3 : 이 아래는 잘려서 안 보임. 떠 있는 것은 이 선 위에 둠
 
@@ -226,14 +226,14 @@ export function WeekendMock() {
         <div {...anim("lp-sa", "hide")} className="lp-anim">
           <div className="flex items-baseline justify-between px-1">
             <span className="text-[17px] font-semibold tracking-[-0.02em]">이번 주말에 넉넉히 만들 메뉴</span>
-            <span className="text-[13px] text-gray-500">21개</span>
+            <span className="text-[13px] text-gray-500">20개</span>
           </div>
           <p className="mt-0.5 px-1 text-[13px] text-gray-600">1시간 남짓이면 만들고, 소분해 얼려 두면 평일 저녁 해결</p>
           <div className="mt-3 grid grid-cols-2 gap-3">
             {WEEKEND.map((r, i) => (
-              <div key={r.id} className="relative overflow-hidden rounded-card bg-white">
+              <div key={r.img} className="relative overflow-hidden rounded-card bg-white">
                 <div className="relative aspect-square bg-gray-200">
-                  <Img src={sm(`recipe-${r.id}`)} />
+                  <Img src={sm(r.img)} />
                   <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-300">
                     <Check size={16} />
                     {i === 0 && (
@@ -270,11 +270,11 @@ export function WeekendMock() {
             </div>
             <div className="mt-3 flex items-center gap-3 rounded-xl bg-white py-3 pl-3 pr-2 text-gray-900">
               <span className="h-12 w-12 overflow-hidden rounded-mid bg-gray-200">
-                <Img src={sm("recipe-20")} />
+                <Img src={sm("prep-soy-chicken")} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-semibold">시금치된장전골</span>
-                <span className="block text-[13px] text-gray-500">40분 · 큰 냄비 1개</span>
+                <span className="block truncate text-[15px] font-semibold">간장찜닭</span>
+                <span className="block text-[13px] text-gray-500">45분 · 냄비 1개</span>
               </span>
               <span className="flex items-center text-[13px] text-gray-500">
                 레시피
@@ -284,13 +284,13 @@ export function WeekendMock() {
           </div>
           <div className="mt-7 flex items-baseline justify-between px-1">
             <span className="text-[17px] font-semibold tracking-[-0.02em]">이번 주말에 넉넉히 만들 메뉴</span>
-            <span className="text-[13px] text-gray-500">20개</span>
+            <span className="text-[13px] text-gray-500">19개</span>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-3">
             {WEEKEND.slice(1, 3).map((r) => (
-              <div key={r.id} className="overflow-hidden rounded-card bg-white">
+              <div key={r.img} className="overflow-hidden rounded-card bg-white">
                 <div className="aspect-square bg-gray-200">
-                  <Img src={sm(`recipe-${r.id}`)} />
+                  <Img src={sm(r.img)} />
                 </div>
               </div>
             ))}
@@ -317,20 +317,20 @@ export function WeekendMock() {
             <div className="mt-4 flex items-start justify-between">
               <span>
                 <span className="block text-[18px] font-bold tracking-[-0.02em]">장보기</span>
-                <span className="mt-1 block text-[13px] text-gray-600">주말 밀프렙 · 시금치된장전골</span>
+                <span className="mt-1 block text-[13px] text-gray-600">주말 밀프렙 · 간장찜닭</span>
               </span>
               <X size={24} strokeWidth={1.75} />
             </div>
             <div className="mt-5 flex items-baseline justify-between">
               <span className="text-[15px] font-semibold">
-                <Swap before="10개" after="9개" hide="lp-off-82" show="lp-on-82" /> 남았어요
+                <Swap before="17개" after="16개" hide="lp-off-82" show="lp-on-82" /> 남았어요
               </span>
               <span className="text-[13px] text-gray-500">
-                <Swap before="0" after="1" hide="lp-off-82" show="lp-on-82" /> / 10
+                <Swap before="0" after="1" hide="lp-off-82" show="lp-on-82" /> / 17
               </span>
             </div>
             <div className="relative mt-2 h-1 w-full overflow-hidden rounded-full bg-gray-200">
-              <div {...anim("lp-on-82", "show")} className="lp-anim h-full w-[10%] rounded-full bg-warm" />
+              <div {...anim("lp-on-82", "show")} className="lp-anim h-full w-[6%] rounded-full bg-warm" />
             </div>
             <div className="mt-4 flex gap-2">
               <span className={chipCls + "bg-primary text-white"}>재료별</span>
@@ -379,7 +379,7 @@ function Messenger({ name, text, children, bubble = "lp-up-62-92" }: { name: str
       <div className="flex flex-col items-end gap-2 px-4 pt-4">
         <span className="text-[11px] text-gray-500">오후 6:12</span>
         <div {...anim(bubble, "show")} className="lp-anim flex max-w-[260px] flex-col items-end gap-2">
-          <span className="rounded-[18px] rounded-tr-md bg-white px-4 py-2.5 text-[15px] leading-[1.45]">{text}</span>
+          <span className="break-keep rounded-[18px] rounded-tr-md bg-white px-4 py-2.5 text-[15px] leading-[1.45]">{text}</span>
           <span className="w-[240px] overflow-hidden rounded-[18px] bg-white">{children}</span>
         </div>
       </div>
@@ -390,9 +390,9 @@ function Messenger({ name, text, children, bubble = "lp-up-62-92" }: { name: str
 // ① 오늘 저녁 후보 (퇴근길) : 카드 2개 고르기 → [2개 짝꿍에게 물어보기] → 시트 [카카오톡·메신저로 물어보기] → 메신저에 보낸 말풍선
 // 메신저 화면은 가상 : 특정 메신저의 색·로고를 쓰지 않은 일반 채팅 화면. 보내는 글은 실제 앱 공유 문구와 같음 (CandidateList : "오늘 저녁 뭐 먹을까? … 중에 골라 줘")
 const TODAY = [
-  { id: 23, name: "팥스프", meta: ["30분", "냄비 1개"], tap: 0.3, show: "lp-w-9-92" },
-  { id: 292, name: "감자죽", meta: ["25분", "팬 1개"], tap: 0.75, show: "lp-w-18-92" },
-  { id: 229, name: "차돌박이미나리덮밥", meta: ["30분", "팬 1개"] },
+  { id: 636, name: "불고기덮밥", meta: ["20분", "팬 1개"], tap: 0.3, show: "lp-w-9-92" },
+  { id: 639, name: "버섯순두부찌개", meta: ["20분", "냄비 1개"], tap: 0.75, show: "lp-w-18-92" },
+  { id: 229, name: "차돌박이미나리덮밥", meta: ["15분", "팬 1개"] },
 ];
 
 export function TodayPickMock() {
@@ -403,7 +403,7 @@ export function TodayPickMock() {
         <div className="px-1">
           <div className="flex items-baseline justify-between">
             <span className="text-sm font-semibold">오늘은 간단하게</span>
-            <span className="text-xs text-gray-500">32개</span>
+            <span className="text-xs text-gray-500">25개</span>
           </div>
           <span className="mt-0.5 block text-xs text-gray-500">퇴근하고도 부담 없이, 간편하게 해 먹어요</span>
         </div>
@@ -455,7 +455,7 @@ export function TodayPickMock() {
               <X size={24} strokeWidth={1.75} />
             </div>
             <div className="mt-4 flex gap-2">
-              {["recipe-23", "recipe-292"].map((t) => (
+              {["recipe-636", "recipe-639"].map((t) => (
                 <span key={t} className="h-14 w-14 overflow-hidden rounded-mid bg-gray-200">
                   <Img src={sm(t)} />
                 </span>
@@ -470,10 +470,10 @@ export function TodayPickMock() {
         </div>
       </div>
 
-      <Messenger name="lp-in-55-92" text="오늘 저녁 뭐 먹을까? 팥스프, 감자죽 중에 골라 줘">
+      <Messenger name="lp-in-55-92" text="오늘 저녁 뭐 먹을까? 불고기덮밥, 버섯순두부찌개 중에 골라 줘">
         <span className="flex h-[110px]">
-          <Img src={sm("recipe-23")} className="w-1/2" />
-          <Img src={sm("recipe-292")} className="w-1/2" />
+          <Img src={sm("recipe-636")} className="w-1/2" />
+          <Img src={sm("recipe-639")} className="w-1/2" />
         </span>
         <span className="block px-4 py-3">
           <span className="block text-[14px] font-semibold">오늘 저녁 뭐 먹을까?</span>
@@ -510,7 +510,7 @@ export function TodayMock() {
             <div className="flex items-center gap-3 py-2.5">
               <div className="min-w-0 flex-1">
                 <span className="inline-flex items-center text-[15px] font-semibold">
-                  시금치된장전골
+                  간장찜닭
                   <ChevronRight size={16} className="text-gray-400" />
                 </span>
                 <div className="mt-1 flex items-center gap-2">
@@ -518,13 +518,12 @@ export function TodayMock() {
                     {seg(false)}
                     {seg(false)}
                     {seg(false, true)}
-                    {seg(true)}
                   </span>
                   <span className="text-[12px] text-gray-500">
                     <b className="font-semibold text-gray-900">
                       남은 <Swap before="3" after="2" hide="lp-x-20-92" show="lp-w-20-92" />
                     </b>
-                    /4번
+                    /3번
                   </span>
                 </div>
               </div>
@@ -536,16 +535,17 @@ export function TodayMock() {
             <div className="flex items-center gap-3 py-2.5">
               <div className="min-w-0 flex-1">
                 <span className="inline-flex items-center text-[15px] font-semibold">
-                  과일갈비찜
+                  미트소스 스파게티
                   <ChevronRight size={16} className="text-gray-400" />
                 </span>
                 <div className="mt-1 flex items-center gap-2">
                   <span className="flex w-24 gap-0.5">
                     {seg(false)}
                     {seg(false)}
+                    {seg(true)}
                   </span>
                   <span className="text-[12px] text-gray-500">
-                    <b className="font-semibold text-gray-900">남은 2</b>/2번
+                    <b className="font-semibold text-gray-900">남은 2</b>/3번
                   </span>
                 </div>
               </div>
@@ -560,20 +560,20 @@ export function TodayMock() {
         </div>
         <div className="mt-3 flex gap-4 rounded-card bg-white p-4">
           <span className="h-24 w-24 shrink-0 overflow-hidden rounded-mid">
-            <Img src={sm("recipe-35")} />
+            <Img src={sm("recipe-495")} />
           </span>
           <span className="min-w-0 pt-1">
             <span className="block truncate text-[12px] text-gray-600">찬 바람 부는 날 몸을 녹여 줄</span>
-            <span className="block text-[16px] font-semibold">도토리온국수</span>
+            <span className="block text-[16px] font-semibold">황태콩나물국</span>
             <span className="mt-1 flex gap-1 text-[12px] text-gray-600">
-              <span className="rounded-full bg-gray-50 px-2 py-0.5">30분</span>
-              <span className="rounded-full bg-gray-50 px-2 py-0.5">팬 1개</span>
+              <span className="rounded-full bg-gray-50 px-2 py-0.5">25분</span>
+              <span className="rounded-full bg-gray-50 px-2 py-0.5">냄비 1개</span>
             </span>
           </span>
         </div>
       </div>
       <div className="absolute inset-x-0 top-0" style={{ height: VISIBLE_H }}>
-        <Toast name="lp-up-22-86" undo text="시금치된장전골 1번 꺼내 먹었어요" />
+        <Toast name="lp-up-22-86" undo text="간장찜닭 1번 꺼내 먹었어요" />
       </div>
     </Phone>
   );
