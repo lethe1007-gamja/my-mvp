@@ -64,7 +64,6 @@ const EMPTY_RECIPE = {
   servings: null,
   steps: [],
   source: null,
-  source_url: null,
   recipe_ingredients: [],
 };
 
@@ -80,7 +79,7 @@ async function Recipe({ id, preview }: { id: string; preview: boolean }) {
     supabase
     .from("recipes")
     .select(
-      "id, name, kind, minutes, cookware, cookware_count, servings, freezable, storage, steps, image_url, source, source_url, recipe_ingredients(amount, unit, note, sort, ingredients(name, ingredient_allergens(allergen)))",
+      "id, name, kind, minutes, cookware, cookware_count, servings, freezable, storage, steps, image_url, source, recipe_ingredients(amount, unit, note, sort, ingredients(name, ingredient_allergens(allergen)))",
     )
     .eq("id", Number(id))
     .maybeSingle(),
@@ -161,16 +160,8 @@ async function Recipe({ id, preview }: { id: string; preview: boolean }) {
             <p className="mt-2 text-[15px] leading-[1.6]">{r.storage}</p>
           </section>
         )}
-        <p className="mt-5 break-keep text-xs leading-[1.6] text-gray-500">
-          출처 :{" "}
-          {r.source_url ? (
-            <a href={r.source_url} className="underline" target="_blank" rel="noreferrer">
-              {sourceName(r.source)}
-            </a>
-          ) : (
-            sourceName(r.source)
-          )}
-        </p>
+        {/* 12-25 작성자 : 출처 링크는 빼고 글자만 (주소는 DB source_url에 남아 있음) */}
+        <p className="mt-5 break-keep text-xs leading-[1.6] text-gray-500">출처 : {sourceName(r.source)}</p>
       </div>
       {(r.kind === "today" || r.kind === "weekend" || r.kind === "seasonal") && viewer && row && (
         <RecipeActions id={r.id} name={r.name} tab={r.kind} guest={viewer.guest} decided={decided} room={room} scraped={scraped} />
