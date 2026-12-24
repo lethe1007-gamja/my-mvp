@@ -12,6 +12,8 @@ export const SEASONAL_DRAFTS: Record<number, RecipeDraft> = {
     cookware: "냄비",
     cookware_count: 1,
     servings: 1,
+    freezable: true,
+    storage: "냉장 3일 · 냉동 4주. 한 김 식혀 2시간 안에 넣어요. 얼린 것은 전날 냉장실로 옮겨 녹이고, 물을 조금 넣어 닭고기 속까지 뜨거워지게 데워요.",
     source: "농식품 올바로 레시피를 참고해 집밥으로 새로 썼어요",
     ings: sorted([
       ing("고구마", 1, "개", "중간 크기"),
@@ -190,6 +192,8 @@ export const SEASONAL_DRAFTS: Record<number, RecipeDraft> = {
     cookware: "냄비",
     cookware_count: 1,
     servings: 1,
+    freezable: true,
+    storage: "냉장 3일 · 냉동 4주. 밥은 빼고 카레만 한 김 식혀 2시간 안에 넣어요. 얼린 것은 전날 냉장실로 옮겨 녹이고, 저어 가며 팔팔 끓여 데워요.",
     source: "농식품 올바로 레시피를 집에서 하기 쉽게 정리했어요",
     ings: sorted([
       ing("밤", 9, "개", "깐 것"),
@@ -1038,6 +1042,8 @@ export const SEASONAL_DRAFTS: Record<number, RecipeDraft> = {
     cookware: "팬",
     cookware_count: 1,
     servings: 1,
+    freezable: true,
+    storage: "냉장 3일 · 냉동 4주. 구운 것은 한 김 식혀 2시간 안에 넣어요. 얼린 것은 전날 냉장실로 옮겨 녹이고, 속까지 뜨거워지게 데워요. 빚은 채로 얼린 것은 녹인 뒤 속까지 익혀요.",
     source: "농식품 올바로 레시피를 집에서 하기 쉽게 정리했어요",
     ings: sorted([
       ing("다진돼지고기", 400, "g", null, ["돼지고기"]),

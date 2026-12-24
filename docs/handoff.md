@@ -53,7 +53,7 @@
   - DB에 넣음 : 재료 6개의 빠진 알레르기 9건 (`supabase/seed/allergens_fix_12_25.sql`)
   - **DB에 넣음 (12-25)** : 새 레시피 25개 · 새 그림 연결 · 메뉴 구성. `supabase/seed/today_25_apply.sql`, 되돌리기 `today_25_restore.sql` (되돌리기는 실행해 본 적 없음). 두 파일 모두 기본이 연습 실행(`v_practice := true`)
   - 이제 레시피 글은 DB가 원본. `utils/recipeDrafts.ts`는 미리보기용 초안이고, `today_25_apply.sql`을 다시 실행하면 그 뒤에 DB에서 고친 내용이 덮어써짐
-  - 남은 일 : 간·시간은 추정이라 만들어 보기 · 주말 밀프렙 22개를 새 틀로 · 제철은 12-25 DB에 83개 반영 + 4개 숨김(`supabase/seed/seasonal_83_apply.sql`, 다시 실행하면 그 뒤에 고친 내용이 덮어써짐). 새 그림 16장과 기본 프로필 그림도 12-25 바꿈. 그림과 재료가 다른 6개는 그림에 맞춰 12-25 DB에 반영함(`supabase/seed/seasonal_6_picture_apply.sql`, 83개 SQL을 다시 돌렸으면 이것도 다시 실행) (`docs/decisions.md` "제철 레시피 87개")
+  - 남은 일 : 간·시간은 추정이라 만들어 보기 · 주말 밀프렙은 20개로 다시 짬(`docs/decisions.md` "주말 밀프렙 메뉴 20개"), 초안 20개 다 씀(`utils/recipeDraftsWeekend.ts`, DB 반영 전) · 제철은 12-25 DB에 83개 반영 + 4개 숨김(`supabase/seed/seasonal_83_apply.sql`, 다시 실행하면 그 뒤에 고친 내용이 덮어써짐). 새 그림 16장과 기본 프로필 그림도 12-25 바꿈. 그림과 재료가 다른 6개는 그림에 맞춰 12-25 DB에 반영함(`supabase/seed/seasonal_6_picture_apply.sql`, 83개 SQL을 다시 돌렸으면 이것도 다시 실행) (`docs/decisions.md` "제철 레시피 87개")
 - 이전 푸시 커밋 `76d0889` (12-21, Vercel 배포 성공)
 - 12-20~21에 바꾼 것 (모두 푸시·배포됨, 자세한 건 작업 로그)
   - **다크모드** : 프로필 "화면 테마"(시스템 기본·라이트·다크, 기기마다 localStorage). 색은 `app/themes.css`(뉴트럴 블랙, `html[data-theme="dark-a"]`), 첫 칠 전에 `utils/theme.ts` 스크립트가 테마를 붙임. 랜딩은 늘 라이트. 다크 선택됨·세컨더리 면은 옅은 회색 `#d1d1d6`

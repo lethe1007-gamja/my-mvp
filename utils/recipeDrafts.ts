@@ -12,6 +12,8 @@ export type RecipeDraft = {
   cookware?: string;
   cookware_count?: number;
   servings: number;
+  freezable?: boolean; // 주말 밀프렙 초안에서 씀 (12-25)
+  storage?: string; // "보관·해동" 칸. 주말 밀프렙 초안에서 씀 (12-25)
   source: string;
   ings: Ing[];
   steps: (string | Step)[];
@@ -745,6 +747,7 @@ export const RECIPE_DRAFTS: Record<number, RecipeDraft> = {
   // 김치볶음밥 : 새로 씀. DB에 아직 없어 임시 번호
   9001: {
     name: "김치볶음밥",
+    image_url: "/thumbs/recipe-647.webp",
     minutes: 15,
     cookware: "팬",
     cookware_count: 1,
@@ -776,6 +779,7 @@ export const RECIPE_DRAFTS: Record<number, RecipeDraft> = {
   // 마파두부 : 새로 씀. DB에 아직 없어 임시 번호
   9002: {
     name: "마파두부",
+    image_url: "/thumbs/recipe-648.webp",
     minutes: 20,
     cookware: "팬",
     cookware_count: 1,

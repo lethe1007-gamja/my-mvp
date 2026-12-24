@@ -7,6 +7,7 @@ import { getViewerOrNull } from "@/utils/supabase/household";
 import { recipeTags, servingText } from "@/utils/recipeTags";
 import { RECIPE_DRAFTS } from "@/utils/recipeDrafts";
 import { SEASONAL_DRAFTS } from "@/utils/recipeDraftsSeasonal";
+import { WEEKEND_DRAFTS } from "@/utils/recipeDraftsWeekend";
 import { BackHeader, Screen, Tags } from "@/components/ui";
 import { Skeleton } from "@/components/Loading";
 import RecipeActions from "./RecipeActions";
@@ -85,7 +86,7 @@ async function Recipe({ id, preview }: { id: string; preview: boolean }) {
     .eq("id", Number(id))
     .maybeSingle(),
   ]);
-  const draft = preview ? (RECIPE_DRAFTS[Number(id)] ?? SEASONAL_DRAFTS[Number(id)]) : undefined;
+  const draft = preview ? (RECIPE_DRAFTS[Number(id)] ?? SEASONAL_DRAFTS[Number(id)] ?? WEEKEND_DRAFTS[Number(id)]) : undefined;
   // DB에 아직 없는 새 메뉴 초안은 빈 레시피에 초안을 얹어 보여 줌 (미리보기에서만)
   const base = row ?? (draft ? { ...EMPTY_RECIPE, id: Number(id) } : null);
   if (!base) return <NotFound />;
@@ -97,6 +98,8 @@ async function Recipe({ id, preview }: { id: string; preview: boolean }) {
         cookware: draft.cookware ?? base.cookware,
         cookware_count: draft.cookware_count ?? base.cookware_count,
         servings: draft.servings,
+        freezable: draft.freezable ?? base.freezable,
+        storage: draft.storage ?? base.storage,
         source: draft.source,
         steps: draft.steps,
       }
